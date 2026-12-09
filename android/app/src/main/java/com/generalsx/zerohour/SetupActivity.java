@@ -727,14 +727,35 @@ public class SetupActivity extends Activity {
         UiKit.chip(about, R.drawable.ic_gzh_check, versionLabel(),
             R.color.gzh_primary, R.color.gzh_surface_container_high);
 
-        buildSupportSection(page);
+        buildLegalSection(page);
 
         LinearLayout help = UiKit.card(page);
         UiKit.sectionHeader(help, R.drawable.ic_gzh_doc,
             getString(R.string.setup_card_how_it_works), false);
         UiKit.supporting(help, getString(R.string.setup_how_it_works_body));
     }
-
+    // Rights and legal notice (replaces the upstream "Support the project" card).
+    private void buildLegalSection(LinearLayout page) {
+        LinearLayout card = UiKit.card(page);
+        UiKit.sectionHeader(card, R.drawable.ic_gzh_doc, "الحقوق والنشر / Legal Notice", false);
+        UiKit.listRow(card, R.drawable.ic_gzh_info, "Developer", "Eng Zain", null);
+        UiKit.listRow(card, R.drawable.ic_gzh_info, "Original port developer", "MYSOREZ", null);
+        UiKit.divider(card);
+        UiKit.supporting(card,
+            "Command & Conquer: Generals — Zero Hour is © 2003 Electronic Arts Inc. Command & Conquer, Generals and Zero Hour are trademarks or registered trademarks of Electronic Arts Inc. All game assets remain the property of their respective rights holders.\n\n"
+            + "This is an unofficial, non-commercial fan project. It is not affiliated with, endorsed by, sponsored by or produced by Electronic Arts, Westwood Studios or any other rights holder. No game assets are included or distributed by this app; you must supply your own legally obtained copy of the game.\n\n"
+            + "The engine source code originates from Electronic Arts' GPL v3 source release and from the community ports built on it, including TheSuperHackers, Fighter19, fbraz3/GeneralsX and MYSOREZ/GeneralsZH-Android-Port. Zain Build is a derivative work of MYSOREZ/GeneralsZH-Android-Port. The upstream port and its contributors retain authorship and ownership of their work.\n\n"
+            + "Zain Build's original additions are © 2026 Zain Build Team and are released under the GNU General Public License version 3, together with Electronic Arts' additional terms. Nothing in this notice claims exclusive ownership of the base engine, the upstream port, the original game or its assets. You may study, modify and redistribute the GPL-covered source under those licences.\n\n"
+            + "Source code and licence: https://github.com/bbjyh8791-dot/GeneralsZH-Android-Port (this version) and https://github.com/MYSOREZ/GeneralsZH-Android-Port (upstream).\n\n"
+            + "Third-party components include SDL3, DXVK, OpenAL Soft, FFmpeg, GameNetworkingSockets and their dependencies. Each remains under its own licence and copyright; see the source tree and the corresponding projects for details.\n\n"
+            + "This software is provided \"as is\", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and non-infringement. In no event shall the authors or copyright holders be liable for any claim, damages or other liability arising from the use of this software.");
+        UiKit.listRow(card, R.drawable.ic_gzh_globe, "Source code (this version)",
+            "https://github.com/bbjyh8791-dot/GeneralsZH-Android-Port",
+            () -> openSupportLink("https://github.com/bbjyh8791-dot/GeneralsZH-Android-Port"));
+        UiKit.listRow(card, R.drawable.ic_gzh_globe, "Upstream port",
+            "https://github.com/MYSOREZ/GeneralsZH-Android-Port",
+            () -> openSupportLink("https://github.com/MYSOREZ/GeneralsZH-Android-Port"));
+    }
     // GeneralsX @feature Android port 03/10/2026 README "Support the project", in the launcher.
     // On the Help page, next to the version, rather than on Home: Home is for getting into the game,
     // and nothing here should stand between a player and the Play button. Text, languages and
