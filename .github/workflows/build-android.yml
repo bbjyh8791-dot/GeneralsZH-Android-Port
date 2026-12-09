@@ -70,7 +70,7 @@ jobs:
   build-android:
     name: apk@${{ inputs.preset || 'android-vulkan' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     env:
       PRESET: ${{ inputs.preset || 'android-vulkan' }}
       # Pinned exact NDK release (not "latest") so a cross-compile that works
@@ -278,6 +278,21 @@ jobs:
       # and run #2 sailed straight past a fatal configure error into "success"
       # — exactly the pipeline-masking failure the porting playbook warns
       # about. The Verify step caught it; now the failing step reports itself.
+      - name: Build 60 Hz engine (first pass)
+        run: |
+          set -euo pipefail
+          mkdir -p logs engine60
+          cmake --preset ${{ env.PRESET }} \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DANDROID_CI_BUILD_NUMBER=${{ github.run_number }} \
+            -DSAGE_HIGH_FPS_SIM=ON
+          cmake --build build/${{ env.PRESET }} --target z_generals
+          cp build/${{ env.PRESET }}/GeneralsMD/Code/Main/libmain.so engine60/libmain60.so
+          STRIP="$(ls "${ANDROID_NDK_HOME}"/toolchains/llvm/prebuilt/*/bin/llvm-strip | head -1)"
+          "$STRIP" --strip-unneeded engine60/libmain60.so
+          cmake --preset ${{ env.PRESET }} -DSAGE_HIGH_FPS_SIM=OFF
+          echo "GX_SECOND_GAME_LIB=${{ github.workspace }}/engine60/libmain60.so" >> "$GITHUB_ENV"
       - name: Configure CMake (Android)
         run: |
           set -o pipefail
