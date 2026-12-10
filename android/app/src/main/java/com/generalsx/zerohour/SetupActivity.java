@@ -298,7 +298,7 @@ public class SetupActivity extends Activity {
         refreshDiagnosticsSwitches();
         refreshUpdatesStatus();
         // Once per process, not on every return to this screen.
-        if (!sAutoUpdateCheckedThisProcess && UpdateManager.isAutoCheckEnabled(this)) {
+        if (false) {
             sAutoUpdateCheckedThisProcess = true;
             runUpdateCheck(false);
         }
