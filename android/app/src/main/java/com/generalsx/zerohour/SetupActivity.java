@@ -455,8 +455,10 @@ public class SetupActivity extends Activity {
                 buildControlSchemeSection(page);
                 break;
             case TAB_TOOLS:
+                buildUpdatesSection(page);
+                buildModsSection(page);
                 buildLogsSection(page);
-                buildDiagnosticsSection(page);
+                buildDiagnosticsSection(page);              
                 break;
             case TAB_HELP:
                 buildHelpSection(page);
@@ -524,24 +526,7 @@ public class SetupActivity extends Activity {
         skipIntro.setChecked(isSkipIntroEnabled(this));
         skipIntro.setOnCheckedChangeListener((button, checked) ->
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putBoolean(PREF_SKIP_INTRO, checked).apply());
-
-        // GeneralsX @feature Android port 18/10/2026 The Mods screen (ModManagerActivity): which mods
-        // the next game starts with, and in what order.
-        // GeneralsX @tweak Android port 19/10/2026 Installed but all off is not "No mods" (owner read
-        // it as the mods being gone after an update).
-        java.util.List<ModManager.Mod> installedMods = ModManager.listMods(this);
-        int modsOn = 0;
-        for (ModManager.Mod mod : installedMods) {
-            if (mod.enabled) {
-                modsOn++;
-            }
-        }
-        UiKit.listRow(game, R.drawable.ic_gzh_folder, getString(R.string.mods_title),
-            installedMods.isEmpty() ? getString(R.string.mods_home_none)
-                : modsOn == 0 ? getString(R.string.mods_home_all_off, installedMods.size())
-                : getString(R.string.mods_home_enabled, modsOn),
-            () -> startActivityForResult(new Intent(this, ModManagerActivity.class), REQUEST_MODS));
-
+        
         // The one thing this app exists to do, as the first thing on it.
         UiKit.button(page, UiKit.BTN_PRIMARY, R.drawable.ic_gzh_play,
             getString(R.string.setup_button_launch_game), this::onLaunchGame);
@@ -573,7 +558,6 @@ public class SetupActivity extends Activity {
         // people want right after picking their game folder, not something to
         // bury under settings most players never touch.
         buildGeneralsOnlineSection(page);
-        buildUpdatesSection(page);
     }
 
     // GeneralsX @feature Android port 18/10/2026 PLAN-030: where each game takes what its own folder
@@ -955,6 +939,23 @@ public class SetupActivity extends Activity {
         }
     }
 
+    // ------------------------------------------------------------ Mods entry
+
+    private void buildModsSection(LinearLayout page) {
+        LinearLayout card = UiKit.card(page);
+        java.util.List<ModManager.Mod> installedMods = ModManager.listMods(this);
+        int modsOn = 0;
+        for (ModManager.Mod mod : installedMods) {
+            if (mod.enabled) {
+                modsOn++;
+            }
+        }
+        UiKit.listRow(card, R.drawable.ic_gzh_folder, getString(R.string.mods_title),
+            installedMods.isEmpty() ? getString(R.string.mods_home_none)
+                : modsOn == 0 ? getString(R.string.mods_home_all_off, installedMods.size())
+                : getString(R.string.mods_home_enabled, modsOn),
+            () -> startActivityForResult(new Intent(this, ModManagerActivity.class), REQUEST_MODS));
+    }   
     // ------------------------------------------------------------ Logs entry
 
     private void buildLogsSection(LinearLayout page) {
