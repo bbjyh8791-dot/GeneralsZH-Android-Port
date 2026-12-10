@@ -135,157 +135,162 @@ so a tap on a panel never falls through to the map underneath.
 
 | Gesture | Action |
 |---|---|
-| Tap on the map | Select what is under your finger, or — with units selected — give them the order that point implies (move, attack, enter, repair …) |
-| Tap a unit you own | Select it. If the engine says your current selection has a *specific* interaction with it (get in, repair), that happens instead |
-| Double-tap | Select every unit of that type on screen |
-| Press and hold, then drag | Selection box |
-| Drag | Pan the camera (direct, no mouse involved) |
-| Two fingers | Pan and zoom together |
-| Long press on the map (~0.6s, no movement) | Cancel an armed ability or a pending building; otherwise clear the selection |
-| Two-finger tap | The same cancel |
-| Tap on the minimap | As on a PC, a left click: with units selected it sends them there; with nothing selected it moves the camera there |
-| Press and hold on the minimap (~0.6s), then release | Move the camera there even with units selected (the PC's right click) |
-| Tap a UI button | Press it |
-| Hold a UI button | Read its description, without pressing it |
-| **With an ability armed**: touch the map, drag, release | Aim it — the radius circle follows your finger; release fires it where you let go; a second finger cancels |
-| **With a building picked**: tap where it goes | Place it. The ghost appears under your finger, not before you point |
-| Drag inside a list (games, players, chat, maps) | Scroll it |
-| Arrow button, bottom right of a builder's command bar | Flip to the second page of structures |
-| Force-attack / waypoint buttons on the command bar | The touch equivalents of Ctrl-click and Alt-click |
+| Tap onEZ General
 
-More on how gestures are classified, why screen-edge scrolling is off on touch, the **Touch
-input overlay** for reporting control problems, and how to add a gesture:
-[`docs/port/TOUCH_CONTROLS.md`](docs/port/TOUCH_CONTROLS.md).
+Command & Conquer: Generals Zero Hour – Android Edition
 
-## Quick start — Android
+Developed & Optimized by Engineer Zain
 
-DirectX 8 → DXVK → **Vulkan native**, or the OpenGL ES renderer below. DXVK's own minimum was lowered from Vulkan
-1.3 to **Vulkan 1.1**, with an adaptive feature/extension fallback path, so
-it now runs on a much wider range of hardware: Snapdragon with Adreno
-7xx/8xx (native 1.3), older Adreno below 1.3 (via an optional bundled Mesa
-Turnip fallback driver), and Vulkan-1.1-only Arm Mali GPUs (Mali-G76,
-Mali-G57, and similar Bifrost/Valhall chips — e.g. the Redmi Note 8 Pro) are
-all supported. A device with no usable Vulkan driver at all still gets a
-clear on-screen message instead of silently closing. Frame rate on
-Vulkan-1.1-only / older-CPU devices is CPU-bound, not GPU-bound — expect
-lower FPS and occasional freezes on weaker phones; see the doc for the full
-device/driver matrix and driver-replacement options.
+EZ General is an enhanced fork of the original Generals Zero Hour Android Port, bringing the classic real-time strategy experience to Android devices with additional performance optimizations, stability improvements, and engine-level fixes.
 
-**If Vulkan doesn't work on your phone, there is a second renderer.** The
-Setup app has a **Render Backend** picker with three options: *Vulkan*
-(DXVK), *OpenGL ES* (the default) and *OpenGL ES + ANGLE*. The GLES options do
-not use DXVK or Vulkan at all — they run DirectX 8 through a translation
-layer written for this port
-([`Core/Libraries/Source/d3d8gles/`](Core/Libraries/Source/d3d8gles)) straight
-onto OpenGL ES 3.0, which every Android GPU speaks. That covers devices whose
-Vulkan driver exists but can't carry DXVK, which previously had nothing to
-fall back on. Switching backends needs no rebuild: change it in Setup and
-restart the game. GLES is the default because it works on every device tested
-so far; Vulkan can be faster where the driver handles DXVK well.
+The project preserves the original port's features while introducing independent improvements focused on gameplay performance and reliability.
 
-**Simplest option — no build, no CI**: grab a prebuilt APK from the
-[Releases page](../../releases/latest) and sideload it.
+---
 
-Every build is signed with the same committed key, so a newer APK installs
-**over** an older one without uninstalling. A fork can also build in GitHub
-Actions (**Actions tab → Build Android → Run workflow**, manual only), though
-that workflow ships the 30 Hz engine only.
+🚀 Features
 
-**No adb needed, for setup or logs**: the game's icon opens a launcher with an
-in-app folder picker (point it at wherever you copied your own game files —
-Downloads, an SD card, anywhere), a log viewer with Clear/Share buttons, the
-GeneralsOnline account and network data, language packs and updates. See [docs/port/ANDROID_PORT.md §4](docs/port/ANDROID_PORT.md#4-game-data-and-first-run--the-in-app-setup-flow-no-adb-no-pc-needed)
-for the full first-run walkthrough. A default log is small and readable —
-if a bug report needs more (frame-timing breakdown, full trace, DXVK HUD
-counters, Vulkan validation), see [**Diagnostic marker files**](docs/port/ANDROID_PORT.md#diagnostic-marker-files-opt-in-extra-logging)
-for which plain-text file to drop into the game folder and what it turns on.
+🎮 Core Gameplay
 
-Building locally instead needs the Android NDK (r26+), vcpkg, meson/ninja:
+- Native ARM64 Android support.
+- Full Campaign mode.
+- Skirmish mode.
+- Generals Challenge.
+- Classic Generals Zero Hour gameplay.
+- Offline gameplay support.
 
-```sh
-cd GeneralsX
-git submodule update --init references/fbraz3-dxvk
-export ANDROID_NDK_HOME=~/Android/Sdk/ndk/<version>
-./scripts/build/android/build-dual-hz.sh           # both engines (30 Hz + 60 Hz) and the APK
-```
+🌐 Online Multiplayer
 
-**→ The full guide (device/driver matrix, storage layout, multiplayer
-architecture, bring-up log): [docs/port/ANDROID_PORT.md](docs/port/ANDROID_PORT.md)**
+- Generals Online multiplayer.
+- Custom Match.
+- Quickmatch.
+- Multiplayer Lobby.
+- Friends & Social features.
+- Player Statistics and Ranking.
+- LAN Multiplayer over Wi-Fi.
+- Online performance optimizations.
 
-## Where things are
+⚙️ Graphics & Rendering
 
-| Path | What it is |
-|---|---|
-| [`docs/port/ANDROID_PORT.md`](docs/port/ANDROID_PORT.md) | The Android port: architecture, GeneralsOnline multiplayer backend, device/driver matrix, build + bring-up log |
-| [`docs/port/PORT_STORY.md`](docs/port/PORT_STORY.md) | How the port went: GameSpy's death, async callbacks, storage, the allocator hunt |
-| [`docs/port/TOUCH_CONTROLS.md`](docs/port/TOUCH_CONTROLS.md) | How touch gestures are recognised, and the input overlay for bug reports |
-| [`languages/`](languages/README.md) | Game-text language packs, and how to add one |
-| [`docs/port/APPLE_PLATFORMS.md`](docs/port/APPLE_PLATFORMS.md) | The macOS / iOS / iPadOS builds inherited from the original project — not maintained here |
-| `docs/port/RELEASE_CHECKLIST.md` | Gate for public release |
-| `scripts/get-assets.sh` | Steam asset fetcher (your own copy; app 2732960) |
-| `scripts/build/android/` | Android build and packaging |
-| `android/` | Gradle shell app (SDLActivity) that packages `libmain.so` + DXVK into an APK, plus the Setup/FolderPicker/LogViewer/GeneralsOnline-account activities |
-| `GeneralsMD/Code/GameEngine/Source/GameNetwork/GeneralsOnline/` | The GeneralsOnline multiplayer client: auth, lobby, rooms, stats, matchmaking, social — talks to a REST + WebSocket backend, not GameSpy |
-| `Core/Libraries/Source/d3d8gles/` | The DirectX 8 → OpenGL ES 3.0 renderer: device/state emulation, fixed-function-to-GLSL shader generation, texture upload (including a software BC1-3 decoder for GPUs without S3TC) |
-| `Patches/dxvk-android.patch` | DXVK changes the Android d3d8/d3d9 `.so` builds are built from |
+- OpenGL ES 3.0 Renderer.
+- Vulkan Renderer.
+- DXVK Support.
+- ANGLE Support.
+- Adreno GPU support.
+- Mali GPU support.
+- Graphics upscaling options.
 
-## Known issues
+📱 Touch Controls
 
-- Android on Vulkan-1.1-only GPUs (Mali-G76, Mali-G57, and similar) is
-  CPU-bound: expect lower frame rates and occasional freezes on weaker/older
-  phones, especially during map/mission loading, and please share logs if you
-  hit something worse than that — see
-  [docs/port/ANDROID_PORT.md §2](docs/port/ANDROID_PORT.md#2-the-device--driver-matrix-read-this-before-filing-black-screen-bugs)
-  for the device/driver matrix.
-- Vulkan renders corrupted graphics on some GPU drivers, and no setting in
-  Setup can fix it — the corruption is below the game. Magenta patches,
-  distorted geometry and duplicated/overlapping menu elements have been
-  reported on PowerVR BXM and Samsung Xclipse. This is why OpenGL ES is the
-  default; if Vulkan looks wrong on your device, switch back to it in Setup →
-  Render Backend, which also now shows your GPU's own name.
-- Magenta textures are usually a game-files problem rather than a renderer
-  one, and the build says which: `[gxmiss] magenta substituted (<reason>):
-  <file>` names the file and why (no thumbnail, archive missing, unreadable),
-  and `[d3d8gles] MAGENTA:` names an unsupported texture format. Zero Hour is
-  an expansion — if base *Generals* archives (`Terrain.big`, `Textures.big`,
-  `W3D.big`) are absent, most of the artwork has nowhere to come from. Setup
-  lists any missing archive by name and can be pointed at a separate base-game
-  folder.
-- One GeneralsOnline account per device: the service keeps one active sign-in per
-  account, so signing in on a second phone (or on the PC) with the same account signs
-  the first one out, and its game then asks you to sign in again. Use a separate
-  account on each device.
-- Cross-play with PC players is turned off at the GeneralsOnline developers'
-  request: Android clients cannot join PC games, and PC clients cannot join
-  Android games. Online play between Android players works as before.
+- Touch-based RTS controls.
+- Tap to Select.
+- Double Tap Selection.
+- Drag Box Selection.
+- Two-Finger Camera Movement.
+- Pinch to Zoom.
+- Minimap Interaction.
+- Touch-Based Ability Targeting.
 
-## Support the project
+🔧 Additional Features
 
-This port is developed with [Claude Code](https://claude.com/claude-code) (Anthropic's Claude),
-and the subscription is paid out of pocket. If the port is useful to you and you'd like to help
-keep it going, donations are welcome — they go to that subscription.
+- Multiple language support.
+- Arabic language and RTL support.
+- Audio support.
+- Video and Cutscene support.
+- Integrated Game Launcher.
+- Game File Manager.
+- Log Viewer.
+- In-App Updates.
+- Custom Interface Scaling.
+- Chat Text Input.
 
-**[Boosty](https://boosty.to/antikeks_m/donate)** (a Patreon-like platform; sending a tip needs a
-Boosty account) takes a bank card, from Russia and from abroad
-(the amount is shown in your currency and converted automatically). Or send USDT:
+---
 
-| Currency and network | Address |
-|---|---|
-| **USDT — TRON (TRC20)** | `TAQHCF733ovKpvBjUgvkE6wHxkntnKZ6br` |
-| **USDT — BSC (BEP20)** | `0x52c05c81485d68367385ff389cf19a453f036310` |
-| **USDT — TON** (no memo needed) | `UQAOdBpFSPhlgbvUIJ2O2w2NuwWashaNjFWDsOirDqH9kGbR` |
+⚡ EZ General Improvements
 
-Send **USDT only, and only over the network written next to the address** — any other token,
-or USDT over a different network, will be lost. Donations support development only: the game
-and every build stay free, and nothing is unlocked by donating. *Command & Conquer* is a
-trademark of Electronic Arts; this is an unofficial fan project.
+EZ General introduces additional improvements developed by Engineer Zain.
 
-Boosty keeps about $0.25 of a donation when it is paid out, so a tip of that size or
-smaller does not reach the subscription.
+1. 60Hz Architecture Fixes
 
-### Heroes of the project
+- Fixes and improvements to the 60Hz architecture.
+- Improved high-refresh-rate gameplay handling.
 
-Everyone who has supported the port, month by month (amounts in US dollars, approximate where the
+2. Online Performance Optimization
+
+- Performance improvements during online multiplayer sessions.
+- Additional optimizations for multiplayer gameplay.
+
+3. Offline Stability Improvements
+
+- Improved stability during offline gameplay.
+- Additional reliability improvements.
+
+---
+
+🖥️ Graphics Compatibility
+
+The project supports multiple graphics rendering paths:
+
+Renderer| Description
+OpenGL ES 3.0| Main Android rendering path
+Vulkan| Alternative graphics rendering path
+DXVK| DirectX-to-Vulkan translation
+ANGLE| OpenGL translation support
+
+GPU compatibility depends on the device and graphics driver.
+
+---
+
+📥 Installation
+
+1. Download the latest EZ General APK from the Releases section.
+2. Install the APK on your Android device.
+3. Obtain the original Generals Zero Hour game files.
+4. Import or locate the required game files using the launcher.
+5. Configure graphics and controls.
+6. Launch the game and enjoy.
+
+Note: Original game data files are not included. A legally obtained copy of the original game is required.
+
+---
+
+👨‍💻 Development
+
+EZ General Edition
+
+Developed and maintained by:
+
+Engineer Zain
+
+This fork focuses on:
+
+- Engine-level improvements.
+- 60Hz architecture fixes.
+- Online multiplayer performance.
+- Offline gameplay stability.
+
+---
+
+❤️ Credits & Acknowledgements
+
+EZ General is based on the original Generals Zero Hour Android Port.
+
+All original developers, contributors, copyright notices, and license terms are acknowledged and respected.
+
+Original Project:
+
+https://github.com/bbjyh8791-dot/GeneralsZH-Android-Port
+
+EZ General is an independent community fork and is not officially affiliated with Electronic Arts.
+
+---
+
+📜 Disclaimer
+
+Command & Conquer and Generals Zero Hour are trademarks and properties of their respective owners.
+
+This project is an unofficial, community-developed Android port and is not affiliated with or endorsed by Electronic Arts.
+
+All original intellectual property rights remain with their respective owners. month (amounts in US dollars, approximate where the
 donation was in another currency). The launcher shows the current month only; at the end of every
 month its heroes move here. Thank you!
 
