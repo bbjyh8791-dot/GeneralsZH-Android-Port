@@ -19,10 +19,18 @@ android {
     // sign anything meant for a store listing.
     signingConfigs {
         debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+            def ezKeystore = System.getenv('EZ_KEYSTORE_FILE')
+            if (ezKeystore) {
+                storeFile file(ezKeystore)
+                storePassword System.getenv('EZ_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('EZ_KEY_ALIAS')
+                keyPassword System.getenv('EZ_KEY_PASSWORD')
+            } else {
+                storeFile file('debug.keystore')
+                storePassword 'android'
+                keyAlias 'androiddebugkey'
+                keyPassword 'android'
+            }
         }
     }
 
