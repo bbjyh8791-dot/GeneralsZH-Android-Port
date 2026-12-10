@@ -455,7 +455,7 @@ public class SetupActivity extends Activity {
                 buildControlSchemeSection(page);
                 break;
             case TAB_TOOLS:
-                buildUpdatesSection(page);
+                //buildUpdatesSection(page);
                 buildModsSection(page);
                 buildLogsSection(page);
                 buildDiagnosticsSection(page);              
