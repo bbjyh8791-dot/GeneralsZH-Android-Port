@@ -300,6 +300,7 @@ final class UpdateManager {
      */
     static Result check(Context ctx, boolean withEngine) {
         Result r = new Result();
+        withEngine = false; // EZ Generals: never replace the bundled engine from upstream        
         try {
             byte[] manifestBytes = download(baseUrl(ctx) + "manifest.json", 256 * 1024);
             byte[] signatureText = download(baseUrl(ctx) + "manifest.json.sig", 16 * 1024);
