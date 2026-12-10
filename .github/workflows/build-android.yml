@@ -449,6 +449,15 @@ jobs:
           echo "version_name=${{ inputs.version_name || '' }}" >> "$GITHUB_OUTPUT"
           echo "apk_name=GeneralsXZH-android-run${{ github.run_number }}.apk" >> "$GITHUB_OUTPUT"
 
+      - name: Prepare signing key
+        env:
+          EZ_KEYSTORE_B64: ${{ secrets.EZ_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$EZ_KEYSTORE_B64" ]; then
+            echo "$EZ_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/ez.p12"
+            echo "EZ_KEYSTORE_FILE=$RUNNER_TEMP/ez.p12" >> "$GITHUB_ENV"
+          fi
+
       - name: Package APK
         env:
           # scripts/build/android/package-android-zh.sh uses these to stage
@@ -461,6 +470,9 @@ jobs:
           GX_ANDROID_STAGING: ${{ github.workspace }}/android-staging
           GX_ANDROID_VERSION_CODE: ${{ steps.artifact.outputs.version_code }}
           GX_ANDROID_VERSION_NAME: ${{ steps.artifact.outputs.version_name }}
+          EZ_KEYSTORE_PASSWORD: ${{ secrets.EZ_KEYSTORE_PASSWORD }}
+          EZ_KEY_ALIAS: ${{ secrets.EZ_KEY_ALIAS }}
+          EZ_KEY_PASSWORD: ${{ secrets.EZ_KEY_PASSWORD }}          
         run: |
           ./scripts/build/android/package-android-zh.sh
 
@@ -478,7 +490,10 @@ jobs:
       # package-android-zh.sh only warned, and nothing checked the actual APK
       # contents against what libmain.so declares it needs. Do that here:
       # every non-system DT_NEEDED of libmain.so must be a real file inside
-      # the APK's lib/arm64-v8a/, or the build is not actually shippable.
+      # the APK's lib/arm64-v8a/, or the build is not actually shippab
+      - name: Show APK signing certificate
+        run: |
+          /opt/android-sdk/build-tools/35.0.0/apksigner verify --print-certs "${{ steps.locate.outputs.path }}" | grep "SHA-256"      
       - name: Verify APK contains every library libmain.so needs
         run: |
           set -euo pipefail
