@@ -72,6 +72,10 @@ struct AnimatedCursor {
 #if (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE) || defined(__ANDROID__)
 	std::array<Image*, MAX_2D_CURSOR_ANIM_FRAMES> m_gxImages = {};
 	std::array<TextureClass*, MAX_2D_CURSOR_ANIM_FRAMES> m_gxTextures = {};
+	// GeneralsX @bugfix Android port 11/12/2026 Frames enlarged by the launcher's cursor size, used
+	// for the cursor Android draws for a real mouse (m_cursor). m_frameSurfaces stay at their
+	// original size, because draw() scales those itself.
+	std::array<SDL_Surface*, MAX_2D_CURSOR_ANIM_FRAMES> m_sdlSurfaces = {};
 #endif
 
 	~AnimatedCursor()
@@ -89,6 +93,16 @@ struct AnimatedCursor {
 			SDL_DestroyCursor(m_cursor);
 			m_cursor = nullptr;
 		}
+#if (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE) || defined(__ANDROID__)
+		for (int i = 0; i < MAX_2D_CURSOR_ANIM_FRAMES; i++)
+		{
+			if (m_sdlSurfaces[i])
+			{
+				SDL_DestroySurface(m_sdlSurfaces[i]);
+				m_sdlSurfaces[i] = nullptr;
+			}
+		}
+#endif
 
 		for (int i = 0; i < MAX_2D_CURSOR_ANIM_FRAMES; i++)
 		{
@@ -193,6 +207,59 @@ SDL3Mouse::~SDL3Mouse(void)
 	// GeneralsX @bugfix BenderAI 18/02/2026 Temporarily disable debug logging (Phase 1.8)
 	// fprintf(stderr, "DEBUG: SDL3Mouse::~SDL3Mouse() destroyed\n");
 }
+
+#if (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE) || defined(__ANDROID__)
+/**
+ * GeneralsX @bugfix Android port 11/12/2026 The size factor of the pointer Android draws for a real
+ * mouse. The same formula as SDL3Mouse::draw() uses for the touchpad pointer (screen height against
+ * 800x600, the interface size, the launcher's cursor-size slider), so the slider works for both.
+ */
+static float gxMouseCursorScale(SDL_Window *window)
+{
+	float height = 0.0f;
+	if (TheDisplay != nullptr) {
+		height = (float)TheDisplay->getHeight();
+	}
+	if (height <= 0.0f && window != nullptr) {
+		int w = 0, h = 0;
+		SDL_GetWindowSizeInPixels(window, &w, &h);
+		height = (float)h;
+	}
+	if (height <= 0.0f) {
+		return 1.0f;
+	}
+	float scale = height / 600.0f * 0.8f;
+	const char *uiScale = getenv("GX_UI_SCALE");
+	if (uiScale != nullptr && atoi(uiScale) > 0) {
+		scale *= (float)atoi(uiScale) / 100.0f;
+	}
+	scale *= (float)GXMouseCursorPercent() / 100.0f;
+	if (scale < 0.5f) scale = 0.5f;
+	if (scale > 6.0f) scale = 6.0f;
+	return scale;
+}
+
+// A copy of a cursor frame at the given size, or nullptr.
+static SDL_Surface *gxScaledCursorSurface(SDL_Surface *src, int newW, int newH)
+{
+	SDL_Surface *rgba = SDL_ConvertSurface(src, SDL_PIXELFORMAT_RGBA32);
+	if (rgba == nullptr) {
+		return nullptr;
+	}
+	SDL_Surface *dst = SDL_CreateSurface(newW, newH, SDL_PIXELFORMAT_RGBA32);
+	if (dst == nullptr) {
+		SDL_DestroySurface(rgba);
+		return nullptr;
+	}
+	if (!SDL_BlitSurfaceScaled(rgba, nullptr, dst, nullptr, SDL_SCALEMODE_LINEAR)) {
+		SDL_DestroySurface(dst);
+		SDL_DestroySurface(rgba);
+		return nullptr;
+	}
+	SDL_DestroySurface(rgba);
+	return dst;
+}
+#endif
 
 /**
  * Load cursor from ANI file (fighter19 pattern with RIFF parsing)
@@ -334,8 +401,61 @@ AnimatedCursor* SDL3Mouse::loadCursorFromFile(const char* filepath)
 
 				cursor->m_hotX = hot_spot_x;
 				cursor->m_hotY = hot_spot_y;
+
+				int sdl_hot_x = hot_spot_x;
+				int sdl_hot_y = hot_spot_y;
+				#if (defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE) || defined(__ANDROID__)
+				// GeneralsX @bugfix Android port 11/12/2026 With a real mouse, Android draws the
+				// cursor from these frames and draw() does not run, so the launcher's cursor size
+				// only counted for the touchpad pointer. Hand SDL enlarged copies, and a hot spot
+				// that moves with them. A side of 128 pixels is the most Android takes.
+				{
+					float sdl_scale = gxMouseCursorScale(m_Window);
+					SDL_Surface *base = cursor->m_frameSurfaces[0];
+					if (base != nullptr && base->w > 0 && base->h > 0) {
+						const float maxSide = (float)(base->w > base->h ? base->w : base->h);
+						if (sdl_scale * maxSide > 128.0f) {
+							sdl_scale = 128.0f / maxSide;
+						}
+					}
+					if (sdl_scale > 0.01f && (sdl_scale < 0.99f || sdl_scale > 1.01f)) {
+						bool all_ok = true;
+						for (int i = 0; i < frame_index; ++i)
+						{
+							SDL_Surface *src = cursor->m_frameSurfaces[i];
+							int nw = (int)(src->w * sdl_scale + 0.5f);
+							int nh = (int)(src->h * sdl_scale + 0.5f);
+							if (nw < 1) nw = 1;
+							if (nh < 1) nh = 1;
+							cursor->m_sdlSurfaces[i] = gxScaledCursorSurface(src, nw, nh);
+							if (cursor->m_sdlSurfaces[i] == nullptr) {
+								all_ok = false;
+								break;
+							}
+						}
+						if (all_ok) {
+							for (int i = 0; i < frame_index; ++i)
+							{
+								frame_infos[i].surface = cursor->m_sdlSurfaces[i];
+							}
+							sdl_hot_x = (int)(hot_spot_x * sdl_scale + 0.5f);
+							sdl_hot_y = (int)(hot_spot_y * sdl_scale + 0.5f);
+							if (sdl_hot_x >= cursor->m_sdlSurfaces[0]->w) sdl_hot_x = cursor->m_sdlSurfaces[0]->w - 1;
+							if (sdl_hot_y >= cursor->m_sdlSurfaces[0]->h) sdl_hot_y = cursor->m_sdlSurfaces[0]->h - 1;
+						} else {
+							for (int i = 0; i < MAX_2D_CURSOR_ANIM_FRAMES; ++i)
+							{
+								if (cursor->m_sdlSurfaces[i]) {
+									SDL_DestroySurface(cursor->m_sdlSurfaces[i]);
+									cursor->m_sdlSurfaces[i] = nullptr;
+								}
+							}
+						}
+					}
+				}
+				#endif
 				// GeneralsX @bugfix felipebraz 28/04/2026 Use SDL native animated cursor to ensure frame playback.
-				cursor->m_cursor = SDL_CreateAnimatedCursor(frame_infos, frame_index, hot_spot_x, hot_spot_y);
+				cursor->m_cursor = SDL_CreateAnimatedCursor(frame_infos, frame_index, sdl_hot_x, sdl_hot_y);
 				if (!cursor->m_cursor)
 				{
 					DEBUG_LOG(("SDL3Mouse::loadCursorFromFile: SDL_CreateAnimatedCursor failed [%s]", SDL_GetError()));
