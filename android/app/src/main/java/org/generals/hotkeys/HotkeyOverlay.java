@@ -1,5 +1,6 @@
 package org.generals.hotkeys;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ClipData;
@@ -11,10 +12,13 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Region;
+import android.graphics.Shader;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -91,7 +95,7 @@ import java.util.Map;
  *   }
  */
 public class HotkeyOverlay {
-    private enum Shape { CIRCLE, SQUARE, RECT, HEX }
+    private enum Shape { CIRCLE, SQUARE, RECT, HEX, SQUIRCLE, DIAMOND, OCTAGON, PILL, SHIELD, CUT }
 
     /** CLICK: held while touched. TOGGLE: tap on / tap off. GROUP: tap = recall, hold = assign
      *  (CTRL+key). MACRO: sends a sequence of keys. PANEL: shows / hides keys of a panel. */
@@ -99,11 +103,19 @@ public class HotkeyOverlay {
 
     private static final int ACCENT = 0xFFE0B550;
     private static final int TEAL = 0xFF6FB3BD;
-    private static final int PANEL_BG = 0xEE12171C;
-    private static final int LINE = 0xFF35525A;
+    private static final int PANEL_BG = 0xF0141920;
+    private static final int LINE = 0xFF2E3A46;
     private static final int GREEN = 0xFF2E7D6B;
     private static final int RED = 0xFFE57373;
     private static final int LATCH_ON = 0xFF7CE08A;
+    // design tokens used by the dialogs
+    private static final int CARD = 0xFF161B22;
+    private static final int SURFACE = 0xFF1E252E;
+    private static final int SURFACE_HI = 0xFF2A343F;
+    private static final int OUTLINE = 0xFF36414E;
+    private static final int TXT = 0xFFEEF2F6;
+    private static final int DIM = 0xFF8F9BA8;
+    private static final int PRIMARY = 0xFF2FBF9F;
     private static final int REQ_IMPORT = 7731;
     private static final String DEFAULT_PROFILE = "الافتراضي";
 
@@ -134,7 +146,8 @@ public class HotkeyOverlay {
             "ضغطة = اختيار المجموعة، وضغطة مطولة = حفظها (CTRL + المفتاح)",
             "يرسل المفاتيح بالترتيب. WAIT300 = انتظار 300 ms",
             "ضغطة تُظهر أو تُخفي الأزرار التابعة للوحة المختارة"};
-    private static final String[] SHAPE_NAMES = {"دائرة", "مربع", "مستطيل", "سداسي"};
+    private static final String[] SHAPE_NAMES = {"دائرة", "مربع", "مستطيل", "سداسي", "مربع ناعم", "معيّن",
+            "ثماني", "كبسولة", "درع", "تكتيكي"};
     private static final String[] COLOR_NAMES = {
             "افتراضي (حسب الثيم)", "أزرق", "أحمر", "أخضر", "ذهبي", "بنفسجي", "برتقالي", "وردي"};
     private static final int[] COLOR_VALUES = {
@@ -149,6 +162,9 @@ public class HotkeyOverlay {
     private static final String[] TARGET_NAMES = {"لوحة 1", "لوحة 2", "لوحة 3"};
     private static final String[] DELAY_NAMES = {"30 ms (سريع جداً)", "60 ms", "100 ms", "200 ms", "400 ms (بطيء)"};
     private static final int[] DELAYS = {30, 60, 100, 200, 400};
+    private static final String[] TYPE_SHORT = {"عادي", "تثبيت", "مجموعة", "ماكرو", "لوحة"};
+    private static final String[] PANEL_SHORT = {"دائماً", "لوحة 1", "لوحة 2", "لوحة 3"};
+    private static final String[] DELAY_SHORT = {"30", "60", "100", "200", "400"};
 
     private static class Theme {
         final int fill, fillDown, stroke, text;
@@ -170,6 +186,91 @@ public class HotkeyOverlay {
         int g = Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t);
         int bl = Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t);
         return Color.argb(Color.alpha(a), r, g, bl);
+    }
+
+    /** Builds the outline of a button shape inside r. Shared by the keys and the picker previews. */
+    private static void shapePath(Path path, RectF r, Shape s, float d) {
+        path.reset();
+        float w = r.width(), h = r.height(), m = Math.min(w, h);
+        switch (s) {
+            case CIRCLE:
+                path.addOval(r, Path.Direction.CW);
+                break;
+            case HEX:
+                path.moveTo(r.left + w * 0.25f, r.top);
+                path.lineTo(r.left + w * 0.75f, r.top);
+                path.lineTo(r.right, r.centerY());
+                path.lineTo(r.left + w * 0.75f, r.bottom);
+                path.lineTo(r.left + w * 0.25f, r.bottom);
+                path.lineTo(r.left, r.centerY());
+                path.close();
+                break;
+            case RECT:
+                path.addRoundRect(r, 6 * d, 6 * d, Path.Direction.CW);
+                break;
+            case SQUIRCLE:
+                path.addRoundRect(r, m * 0.36f, m * 0.36f, Path.Direction.CW);
+                break;
+            case DIAMOND:
+                path.moveTo(r.centerX(), r.top);
+                path.lineTo(r.right, r.centerY());
+                path.lineTo(r.centerX(), r.bottom);
+                path.lineTo(r.left, r.centerY());
+                path.close();
+                break;
+            case OCTAGON: {
+                float c = m * 0.29f;
+                path.moveTo(r.left + c, r.top);
+                path.lineTo(r.right - c, r.top);
+                path.lineTo(r.right, r.top + c);
+                path.lineTo(r.right, r.bottom - c);
+                path.lineTo(r.right - c, r.bottom);
+                path.lineTo(r.left + c, r.bottom);
+                path.lineTo(r.left, r.bottom - c);
+                path.lineTo(r.left, r.top + c);
+                path.close();
+                break;
+            }
+            case PILL:
+                path.addRoundRect(r, m / 2f, m / 2f, Path.Direction.CW);
+                break;
+            case SHIELD:
+                path.moveTo(r.left, r.top + h * 0.14f);
+                path.lineTo(r.centerX(), r.top);
+                path.lineTo(r.right, r.top + h * 0.14f);
+                path.lineTo(r.right, r.top + h * 0.55f);
+                path.quadTo(r.right, r.top + h * 0.86f, r.centerX(), r.bottom);
+                path.quadTo(r.left, r.top + h * 0.86f, r.left, r.top + h * 0.55f);
+                path.close();
+                break;
+            case CUT: {
+                float c = m * 0.24f;
+                path.moveTo(r.left + c, r.top);
+                path.lineTo(r.right, r.top);
+                path.lineTo(r.right, r.bottom - c);
+                path.lineTo(r.right - c, r.bottom);
+                path.lineTo(r.left, r.bottom);
+                path.lineTo(r.left, r.top + c);
+                path.close();
+                break;
+            }
+            default: // SQUARE
+                path.addRoundRect(r, 10 * d, 10 * d, Path.Direction.CW);
+        }
+    }
+
+    /** Fraction of the button width the label may use, so text never leaves the shape. */
+    private static float textFrac(Shape s) {
+        switch (s) {
+            case CIRCLE: return 0.68f;
+            case HEX: return 0.66f;
+            case OCTAGON: return 0.70f;
+            case DIAMOND: return 0.50f;
+            case SHIELD: return 0.64f;
+            case SQUIRCLE: return 0.74f;
+            case PILL: return 0.82f;
+            default: return 0.82f;
+        }
     }
 
     // ------------------------------------------------------------ key model
@@ -265,11 +366,14 @@ public class HotkeyOverlay {
         Runnable pending;
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint tag = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Path path = new Path();
         private final Region region = new Region();
+        private Shader shader;
+        private int shTop, shBot, shH = -1;
 
         KeyView(Context c, Key key, float density, Theme theme) {
             super(c);
@@ -278,6 +382,7 @@ public class HotkeyOverlay {
             this.theme = theme;
             fill.setStyle(Paint.Style.FILL);
             stroke.setStyle(Paint.Style.STROKE);
+            glow.setStyle(Paint.Style.STROKE);
             tag.setStyle(Paint.Style.FILL);
             tag.setTextAlign(Paint.Align.CENTER);
             tag.setFakeBoldText(true);
@@ -287,28 +392,9 @@ public class HotkeyOverlay {
         }
 
         private void buildPath(int w, int h) {
-            float i = Math.max(1f, density) * 2;
+            float i = Math.max(1f, density) * 3;
             RectF r = new RectF(i, i, w - i, h - i);
-            path.reset();
-            switch (key.shape) {
-                case CIRCLE:
-                    path.addOval(r, Path.Direction.CW);
-                    break;
-                case HEX:
-                    path.moveTo(r.left + r.width() * 0.25f, r.top);
-                    path.lineTo(r.left + r.width() * 0.75f, r.top);
-                    path.lineTo(r.right, r.centerY());
-                    path.lineTo(r.left + r.width() * 0.75f, r.bottom);
-                    path.lineTo(r.left + r.width() * 0.25f, r.bottom);
-                    path.lineTo(r.left, r.centerY());
-                    path.close();
-                    break;
-                case RECT:
-                    path.addRoundRect(r, 6 * density, 6 * density, Path.Direction.CW);
-                    break;
-                default:
-                    path.addRoundRect(r, 10 * density, 10 * density, Path.Direction.CW);
-            }
+            shapePath(path, r, key.shape, density);
             region.setPath(path, new Region(0, 0, Math.max(w, 1), Math.max(h, 1)));
         }
 
@@ -356,29 +442,51 @@ public class HotkeyOverlay {
                 baseDown = mix(baseDown, key.color, 0.55f);
                 sc = key.color;
             }
-            fill.setColor(on ? baseDown : base);
-            canvas.drawPath(path, fill);
-            stroke.setStrokeWidth(Math.max(1f, density) * (selected ? 2.5f : 1f));
             boolean latch = key.type == Type.TOGGLE || key.type == Type.PANEL;
-            stroke.setColor(selected ? ACCENT : (latch && on ? LATCH_ON : sc));
-            canvas.drawPath(path, stroke);
-
+            int ring = selected ? ACCENT : (latch && on ? LATCH_ON : sc);
             float w = getWidth(), h = getHeight();
-            String shown = key.label.isEmpty() ? key.name : key.label;
-            text.setColor(theme.text);
-            float availW = w * (key.shape == Shape.CIRCLE || key.shape == Shape.HEX ? 0.68f : 0.82f);
-            if (!key.icon.isEmpty()) {
-                iconPaint.setTextSize(Math.min(w, h) * 0.44f);
-                Paint.FontMetrics im = iconPaint.getFontMetrics();
-                canvas.drawText(key.icon, w / 2f, h * 0.40f - (im.ascent + im.descent) / 2f, iconPaint);
-                drawLabel(canvas, shown, Math.min(w, h) * 0.2f, availW, w / 2f, h * 0.76f);
-            } else {
-                drawLabel(canvas, shown, Math.min(w, h) * 0.38f, availW, w / 2f, h / 2f);
+
+            // soft glow while pressed / latched / selected
+            if (on || selected) {
+                glow.setStrokeWidth(density * 4f);
+                glow.setColor((ring & 0x00FFFFFF) | 0x55000000);
+                canvas.drawPath(path, glow);
             }
 
-            // type marker, top right
+            // vertical gradient fill: a lighter top edge gives the button some depth
+            int c = on ? baseDown : base;
+            int top = mix(c, 0xFFFFFFFF, 0.14f);
+            if (shader == null || shTop != top || shBot != c || shH != getHeight()) {
+                shader = new LinearGradient(0, 0, 0, Math.max(1, getHeight()), top, c, Shader.TileMode.CLAMP);
+                shTop = top;
+                shBot = c;
+                shH = getHeight();
+            }
+            fill.setShader(shader);
+            canvas.drawPath(path, fill);
+
+            stroke.setStrokeWidth(Math.max(1f, density) * (selected ? 2.5f : 1.25f));
+            stroke.setColor(ring);
+            canvas.drawPath(path, stroke);
+
+            String shown = key.label.isEmpty() ? key.name : key.label;
+            text.setColor(theme.text);
+            float availW = w * textFrac(key.shape);
+            float tm = key.shape == Shape.DIAMOND ? 0.8f : 1f;
+            if (!key.icon.isEmpty()) {
+                iconPaint.setTextSize(Math.min(w, h) * 0.44f * tm);
+                Paint.FontMetrics im = iconPaint.getFontMetrics();
+                canvas.drawText(key.icon, w / 2f, h * 0.40f - (im.ascent + im.descent) / 2f, iconPaint);
+                drawLabel(canvas, shown, Math.min(w, h) * 0.2f * tm, availW, w / 2f, h * 0.76f);
+            } else {
+                drawLabel(canvas, shown, Math.min(w, h) * 0.38f * tm, availW, w / 2f, h / 2f);
+            }
+
+            // type marker, top right (kept inside the outline of every shape)
+            boolean dia = key.shape == Shape.DIAMOND;
+            float mx = dia ? 0.64f : 0.78f, my = dia ? 0.34f : 0.24f;
             tag.setColor(latch && on ? LATCH_ON : sc);
-            float tx = w * 0.78f, ty = h * 0.24f;
+            float tx = w * mx, ty = h * my;
             if (key.type == Type.TOGGLE) {
                 canvas.drawCircle(tx, ty, 2.5f * density, tag);
             } else if (key.type != Type.CLICK) {
@@ -390,10 +498,11 @@ public class HotkeyOverlay {
             if (editMode && key.panel != 0) {
                 tag.setColor(ACCENT);
                 float r = Math.min(w, h) * 0.12f;
-                canvas.drawCircle(w * 0.22f, h * 0.24f, r, tag);
+                float bx = w * (dia ? 0.36f : 0.22f), by = h * (dia ? 0.34f : 0.24f);
+                canvas.drawCircle(bx, by, r, tag);
                 tag.setColor(0xFF000000);
                 tag.setTextSize(r * 1.4f);
-                canvas.drawText(String.valueOf(key.panel), w * 0.22f, h * 0.24f + r * 0.48f, tag);
+                canvas.drawText(String.valueOf(key.panel), bx, by + r * 0.48f, tag);
             }
         }
     }
@@ -455,6 +564,7 @@ public class HotkeyOverlay {
         SharedPreferences p = c.getSharedPreferences("hotkeys", Context.MODE_PRIVATE);
         Switch toggle = new Switch(c);
         toggle.setText("أزرار الاختصارات على الشاشة");
+        toggle.setShowText(false);
         toggle.setChecked(p.getBoolean("enabled", true));
         toggle.setOnCheckedChangeListener((b, on) -> p.edit().putBoolean("enabled", on).apply());
         return toggle;
@@ -597,7 +707,8 @@ public class HotkeyOverlay {
 
     private int[] sizeOf(Key k) {
         int h = dp(48 * k.size);
-        int w = k.shape == Shape.RECT ? Math.round(h * 1.6f) : h;
+        float f = k.shape == Shape.RECT ? 1.6f : k.shape == Shape.PILL ? 2f : 1f;
+        int w = Math.round(h * f);
         return new int[]{w, h};
     }
 
@@ -1125,85 +1236,478 @@ public class HotkeyOverlay {
 
     // ------------------------------------------------------------ dialog toolkit
 
-    /** A boxed "field with an arrow" that opens a dark list popup when tapped. */
+    // ---- small custom controls (all drawn by us, so no system theme can turn text invisible)
+
+    /** Preview of a shape (shape != null) or a colour dot / "default" ring. */
+    private static class Swatch extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
+        private final float d;
+        Shape shape;
+        int color;
+        boolean ring;
+
+        Swatch(Context c, float density) {
+            super(c);
+            d = density;
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float w = getWidth(), h = getHeight();
+            if (shape != null) {
+                float sw = Math.min(w, h) * 0.58f, sh = sw;
+                if (shape == Shape.RECT) { sw = w * 0.74f; sh = sw * 0.625f; }
+                else if (shape == Shape.PILL) { sw = w * 0.76f; sh = sw * 0.5f; }
+                RectF r = new RectF((w - sw) / 2f, (h - sh) / 2f, (w + sw) / 2f, (h + sh) / 2f);
+                shapePath(path, r, shape, d * 0.6f);
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(0x33FFFFFF);
+                cv.drawPath(path, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(d * 1.6f);
+                p.setColor(TXT);
+                cv.drawPath(path, p);
+            } else {
+                float rad = Math.min(w, h) * 0.30f;
+                if (ring) {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(d * 2f);
+                    p.setColor(color);
+                    cv.drawCircle(w / 2f, h / 2f, rad, p);
+                    cv.drawLine(w / 2f - rad * 0.7f, h / 2f + rad * 0.7f,
+                            w / 2f + rad * 0.7f, h / 2f - rad * 0.7f, p);
+                } else {
+                    p.setStyle(Paint.Style.FILL);
+                    p.setColor(color);
+                    cv.drawCircle(w / 2f, h / 2f, rad, p);
+                }
+            }
+        }
+    }
+
+    /** Mini preview of a theme: how a key looks on a game-like background. */
+    private static class ThemeSwatch extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Theme th;
+        private final float d;
+
+        ThemeSwatch(Context c, float density, Theme th) {
+            super(c);
+            this.th = th;
+            d = density;
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setFakeBoldText(true);
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float w = getWidth(), h = getHeight();
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(0xFF33443A);
+            cv.drawRoundRect(new RectF(0, 0, w, h), 8 * d, 8 * d, p);
+            float s = Math.min(w, h) * 0.72f;
+            RectF r = new RectF((w - s) / 2f, (h - s) / 2f, (w + s) / 2f, (h + s) / 2f);
+            p.setColor(th.fill);
+            cv.drawRoundRect(r, 8 * d, 8 * d, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(d * 1.25f);
+            p.setColor(th.stroke);
+            cv.drawRoundRect(r, 8 * d, 8 * d, p);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(th.text);
+            p.setTextSize(s * 0.5f);
+            Paint.FontMetrics fm = p.getFontMetrics();
+            cv.drawText("Q", w / 2f, h / 2f - (fm.ascent + fm.descent) / 2f, p);
+        }
+    }
+
+    /** A real on/off switch: green track + knob on the right = ON, grey = OFF. */
+    private static class ToggleView extends View {
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF r = new RectF();
+        private final float d;
+        private boolean on;
+        private float prog;
+        private ValueAnimator anim;
+        BoolSetter listener;
+
+        ToggleView(Context c, float density, boolean on) {
+            super(c);
+            d = density;
+            this.on = on;
+            prog = on ? 1f : 0f;
+        }
+
+        void toggle() {
+            on = !on;
+            if (anim != null) anim.cancel();
+            anim = ValueAnimator.ofFloat(prog, on ? 1f : 0f);
+            anim.setDuration(160);
+            anim.addUpdateListener(a -> {
+                prog = (Float) a.getAnimatedValue();
+                invalidate();
+            });
+            anim.start();
+            if (listener != null) listener.set(on);
+        }
+
+        @Override
+        protected void onDraw(Canvas cv) {
+            float w = getWidth(), h = getHeight();
+            r.set(0, 0, w, h);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(mix(0xFF3A4452, PRIMARY, prog));
+            cv.drawRoundRect(r, h / 2f, h / 2f, p);
+            float kr = h / 2f - d * 3f;
+            float cx = h / 2f + (w - h) * prog;
+            p.setColor(mix(0xFF9AA5B1, 0xFFFFFFFF, prog));
+            cv.drawCircle(cx, h / 2f, kr, p);
+        }
+    }
+
+    private interface CellMaker { View make(int i); }
+
+    /** Single choice shown as a row of tappable visual cells (shapes, colours, icons, themes). */
+    private class PickRow {
+        final HorizontalScrollView view;
+        final List<View> cells = new ArrayList<>();
+        final Runnable onChange;
+        int index;
+
+        PickRow(int n, int start, int cellW, int cellH, CellMaker mk, Runnable onChange) {
+            this.onChange = onChange;
+            index = Math.max(0, Math.min(n - 1, start));
+            view = new HorizontalScrollView(activity);
+            view.setHorizontalScrollBarEnabled(false);
+            view.setOverScrollMode(View.OVER_SCROLL_NEVER);
+            LinearLayout row = new LinearLayout(activity);
+            row.setPadding(dp(1), dp(2), dp(1), dp(2));
+            for (int i = 0; i < n; i++) {
+                final int idx = i;
+                FrameLayout cell = new FrameLayout(activity);
+                cell.addView(mk.make(i), new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
+                cell.setOnClickListener(v -> {
+                    index = idx;
+                    paint();
+                    if (this.onChange != null) this.onChange.run();
+                });
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(cellW), dp(cellH));
+                lp.setMargins(dp(3), 0, dp(3), 0);
+                row.addView(cell, lp);
+                cells.add(cell);
+            }
+            view.addView(row);
+            paint();
+            view.post(() -> {
+                View c = cells.get(index);
+                view.scrollTo(Math.max(0, c.getLeft() - (view.getWidth() - c.getWidth()) / 2), 0);
+            });
+        }
+
+        void paint() {
+            for (int i = 0; i < cells.size(); i++) {
+                boolean sel = i == index;
+                cells.get(i).setBackground(box(sel ? SURFACE_HI : SURFACE, dp(12), sel ? PRIMARY : OUTLINE));
+            }
+        }
+    }
+
+    /** Segmented control: a few short options side by side, the chosen one highlighted. */
+    private class Segmented {
+        final LinearLayout view = new LinearLayout(activity);
+        final List<TextView> cells = new ArrayList<>();
+        final Runnable onChange;
+        int index;
+        boolean enabled = true;
+
+        Segmented(String[] labels, int start, Runnable onChange) {
+            this.onChange = onChange;
+            index = Math.max(0, Math.min(labels.length - 1, start));
+            view.setBackground(box(SURFACE, dp(14), OUTLINE));
+            view.setPadding(dp(3), dp(3), dp(3), dp(3));
+            for (int i = 0; i < labels.length; i++) {
+                final int idx = i;
+                TextView c = new TextView(activity);
+                c.setText(labels[i]);
+                c.setTextSize(13);
+                c.setSingleLine();
+                c.setGravity(Gravity.CENTER);
+                c.setPadding(dp(4), dp(10), dp(4), dp(10));
+                c.setOnClickListener(v -> {
+                    if (!enabled) return;
+                    index = idx;
+                    paint();
+                    if (this.onChange != null) this.onChange.run();
+                });
+                view.addView(c, new LinearLayout.LayoutParams(0, -2, 1));
+                cells.add(c);
+            }
+            paint();
+        }
+
+        void paint() {
+            for (int i = 0; i < cells.size(); i++) {
+                TextView c = cells.get(i);
+                boolean sel = i == index;
+                c.setTextColor(sel ? 0xFF04211B : DIM);
+                c.setTypeface(null, sel ? Typeface.BOLD : Typeface.NORMAL);
+                c.setBackground(sel ? box(PRIMARY, dp(11), 0) : null);
+            }
+        }
+    }
+
+    /** A "field with an arrow". Tapping opens our own dark picker (list, or a grid for long lists). */
     private class Dropdown {
         final LinearLayout view = new LinearLayout(activity);
         final TextView value;
+        final String title;
         final String[] items;
-        int[] colors;
-        int index;
+        final Runnable onChange;
+        int index, cols = 1;
 
         Dropdown(String label, String[] items, int start, Runnable onChange) {
+            this.title = label;
             this.items = items;
-            this.index = Math.max(0, Math.min(items.length - 1, start));
+            this.onChange = onChange;
+            index = Math.max(0, Math.min(items.length - 1, start));
             view.setOrientation(LinearLayout.VERTICAL);
-
-            TextView cap = new TextView(activity);
-            cap.setText(label);
-            cap.setTextSize(12);
-            cap.setTextColor(0xFF9AA4AB);
-            cap.setPadding(dp(4), 0, dp(4), dp(4));
 
             LinearLayout row = new LinearLayout(activity);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setMinimumHeight(dp(48));
             row.setPadding(dp(14), 0, dp(12), 0);
-            row.setBackground(box(0xFF1B1F24, dp(12), 0xFF4A5560));
+            row.setBackground(box(SURFACE, dp(12), OUTLINE));
 
             value = new TextView(activity);
             value.setText(items[index]);
-            value.setTextColor(Color.WHITE);
+            value.setTextColor(TXT);
             value.setTextSize(16);
             value.setSingleLine();
             value.setEllipsize(TextUtils.TruncateAt.END);
             TextView arrow = new TextView(activity);
             arrow.setText("▾");
             arrow.setTextSize(18);
-            arrow.setTextColor(0xFF9AA4AB);
+            arrow.setTextColor(DIM);
             row.addView(value, new LinearLayout.LayoutParams(0, -2, 1));
             row.addView(arrow);
 
-            view.addView(cap);
+            view.addView(caption(label));
             view.addView(row);
-            row.setOnClickListener(v -> open(row, onChange));
+            row.setOnClickListener(v -> open());
         }
 
-        /** Colours the list entries (used by the colour picker). */
-        Dropdown withColors(int[] c) {
-            colors = c;
-            value.setTextColor(c[index]);
+        Dropdown grid(int c) {
+            cols = c;
             return this;
         }
 
-        private void open(View anchor, Runnable onChange) {
-            ListPopupWindow pw = new ListPopupWindow(activity);
-            pw.setAnchorView(anchor);
-            pw.setModal(true);
-            pw.setWidth(anchor.getWidth());
-            pw.setHeight(Math.min(dp(240), items.length * dp(44) + dp(8)));
-            pw.setBackgroundDrawable(box(0xFF000000, dp(10), 0xFF4A5560));
-            pw.setAdapter(new ArrayAdapter<String>(activity, android.R.layout.simple_list_item_1, items) {
-                @Override
-                public View getView(int pos, View convert, ViewGroup parent) {
-                    TextView t = (TextView) super.getView(pos, convert, parent);
-                    t.setTextColor(colors != null ? colors[pos] : (pos == index ? ACCENT : Color.WHITE));
-                    t.setTextSize(15);
-                    t.setMinHeight(dp(44));
-                    t.setPadding(dp(14), 0, dp(14), 0);
-                    t.setGravity(Gravity.CENTER_VERTICAL);
-                    return t;
-                }
-            });
-            pw.setOnItemClickListener((p, v, pos, id) -> {
-                index = pos;
-                value.setText(items[pos]);
-                if (colors != null) value.setTextColor(colors[pos]);
-                pw.dismiss();
-                if (onChange != null) onChange.run();
-            });
-            pw.show();
-            pw.setSelection(index);
+        private void choose(int pos, Dialog d) {
+            index = pos;
+            value.setText(items[pos]);
+            d.dismiss();
+            if (onChange != null) onChange.run();
         }
+
+        private TextView cell(int i, boolean grid) {
+            boolean sel = i == index;
+            TextView t = new TextView(activity);
+            t.setText(items[i]);
+            t.setTextSize(grid ? 14 : 15);
+            t.setSingleLine();
+            t.setTextColor(sel ? PRIMARY : TXT);
+            t.setTypeface(null, sel ? Typeface.BOLD : Typeface.NORMAL);
+            t.setGravity(grid ? Gravity.CENTER : (Gravity.CENTER_VERTICAL | Gravity.START));
+            t.setPadding(dp(grid ? 4 : 16), 0, dp(grid ? 4 : 16), 0);
+            t.setBackground(box(sel ? SURFACE_HI : SURFACE, dp(12), sel ? PRIMARY : OUTLINE));
+            return t;
+        }
+
+        private void open() {
+            final Dialog d = baseDialog();
+            LinearLayout card = newCard();
+            card.addView(headerView(title, null));
+
+            LinearLayout list = new LinearLayout(activity);
+            list.setOrientation(LinearLayout.VERTICAL);
+            final View[] selView = new View[1];
+            if (cols <= 1) {
+                for (int i = 0; i < items.length; i++) {
+                    final int pos = i;
+                    TextView t = cell(i, false);
+                    t.setOnClickListener(v -> choose(pos, d));
+                    list.addView(t, new LinearLayout.LayoutParams(-1, dp(46)));
+                    ((LinearLayout.LayoutParams) t.getLayoutParams()).topMargin = dp(6);
+                    if (i == index) selView[0] = t;
+                }
+            } else {
+                LinearLayout r = null;
+                for (int i = 0; i < items.length; i++) {
+                    final int pos = i;
+                    if (i % cols == 0) {
+                        r = new LinearLayout(activity);
+                        list.addView(r, topGap(6));
+                    }
+                    TextView t = cell(i, true);
+                    t.setOnClickListener(v -> choose(pos, d));
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(42), 1);
+                    lp.setMargins(dp(3), 0, dp(3), 0);
+                    r.addView(t, lp);
+                    if (i == index) selView[0] = r;
+                }
+                int rem = items.length % cols;
+                if (rem != 0 && r != null)
+                    for (int j = rem; j < cols; j++)
+                        r.addView(new View(activity), new LinearLayout.LayoutParams(0, dp(42), 1));
+            }
+            final ScrollView sv = scrollWrap(list);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, 0, 1);
+            slp.topMargin = dp(8);
+            card.addView(sv, slp);
+            TextView close = textBtn("إغلاق");
+            close.setOnClickListener(v -> d.dismiss());
+            card.addView(buttonRow(close), topGap(6));
+            showCard(d, card, cols > 1 ? 560 : 420, screenH(0.9f));
+            sv.post(() -> {
+                if (selView[0] != null) sv.scrollTo(0, Math.max(0, selView[0].getTop() - dp(40)));
+            });
+        }
+    }
+
+    private int screenH(float frac) {
+        return Math.round(activity.getResources().getDisplayMetrics().heightPixels * frac);
+    }
+
+    private View shapeCell(Shape s) {
+        Swatch sw = new Swatch(activity, density);
+        sw.shape = s;
+        return sw;
+    }
+
+    private View colorCell(int i) {
+        Swatch sw = new Swatch(activity, density);
+        sw.color = i == 0 ? DIM : COLOR_VALUES[i];
+        sw.ring = i == 0;
+        return sw;
+    }
+
+    private View iconCell(int i) {
+        TextView t = new TextView(activity);
+        t.setText(i == 0 ? "—" : ICON_SYMBOLS[i]);
+        t.setTextSize(20);
+        t.setTextColor(i == 0 ? DIM : TXT);
+        t.setGravity(Gravity.CENTER);
+        return t;
+    }
+
+    private View themeCell(int i) {
+        LinearLayout l = new LinearLayout(activity);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setGravity(Gravity.CENTER);
+        l.setPadding(dp(6), dp(6), dp(6), dp(4));
+        l.addView(new ThemeSwatch(activity, density, THEMES[i]), new LinearLayout.LayoutParams(-1, 0, 1));
+        TextView t = new TextView(activity);
+        t.setText(THEME_NAMES[i]);
+        t.setTextSize(11);
+        t.setSingleLine();
+        t.setTextColor(TXT);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(4), 0, 0);
+        l.addView(t, new LinearLayout.LayoutParams(-1, -2));
+        return l;
+    }
+
+    // ---- layout helpers
+
+    private View headerView(String title, String sub) {
+        LinearLayout h = new LinearLayout(activity);
+        h.setOrientation(LinearLayout.VERTICAL);
+        h.setPadding(0, 0, 0, dp(6));
+        h.addView(titleView(title));
+        if (sub != null) {
+            TextView s = new TextView(activity);
+            s.setText(sub);
+            s.setTextSize(12);
+            s.setTextColor(DIM);
+            s.setPadding(0, dp(2), 0, 0);
+            h.addView(s);
+        }
+        return h;
+    }
+
+    private TextView sectionTitle(String s) {
+        TextView t = new TextView(activity);
+        t.setText(s);
+        t.setTextSize(12);
+        t.setTextColor(PRIMARY);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setPadding(dp(6), dp(16), dp(6), dp(6));
+        return t;
+    }
+
+    private LinearLayout sectionCard() {
+        LinearLayout l = new LinearLayout(activity);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setBackground(box(SURFACE, dp(18), OUTLINE));
+        l.setClipToOutline(true);
+        return l;
+    }
+
+    private void addHairline(LinearLayout parent) {
+        View v = new View(activity);
+        v.setBackgroundColor(OUTLINE);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, 1);
+        lp.setMargins(dp(16), 0, dp(16), 0);
+        parent.addView(v, lp);
+    }
+
+    private LinearLayout block(String cap, View v) {
+        LinearLayout b = new LinearLayout(activity);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.addView(caption(cap));
+        b.addView(v, new LinearLayout.LayoutParams(-1, -2));
+        return b;
+    }
+
+    /** Title + short description on one side, a real switch + a clear "on / off" word on the other. */
+    private View optionRow(String title, String desc, boolean value, BoolSetter setter) {
+        LinearLayout row = new LinearLayout(activity);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(16), dp(12), dp(16), dp(12));
+        row.setBackground(new RippleDrawable(ColorStateList.valueOf(0x22FFFFFF), null, new ColorDrawable(Color.WHITE)));
+
+        LinearLayout texts = new LinearLayout(activity);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView t = new TextView(activity);
+        t.setText(title);
+        t.setTextColor(TXT);
+        t.setTextSize(15);
+        texts.addView(t);
+        TextView dsc = new TextView(activity);
+        dsc.setText(desc);
+        dsc.setTextColor(DIM);
+        dsc.setTextSize(12);
+        dsc.setPadding(0, dp(2), 0, 0);
+        texts.addView(dsc);
+        row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+
+        final TextView state = new TextView(activity);
+        state.setTextSize(11);
+        state.setTypeface(null, Typeface.BOLD);
+        state.setText(value ? "مفعّل" : "معطّل");
+        state.setTextColor(value ? PRIMARY : DIM);
+        state.setPadding(dp(10), 0, dp(10), 0);
+        row.addView(state);
+
+        final ToggleView tg = new ToggleView(activity, density, value);
+        tg.listener = on -> {
+            state.setText(on ? "مفعّل" : "معطّل");
+            state.setTextColor(on ? PRIMARY : DIM);
+            setter.set(on);
+        };
+        row.addView(tg, new LinearLayout.LayoutParams(dp(48), dp(28)));
+        row.setOnClickListener(v -> tg.toggle());
+        return row;
     }
 
     private Dialog baseDialog() {
@@ -1216,7 +1720,7 @@ public class HotkeyOverlay {
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        card.setBackground(box(0xFF2B2B33, dp(28), 0));
+        card.setBackground(box(CARD, dp(28), OUTLINE));
         card.setPadding(dp(22), dp(18), dp(22), dp(12));
         return card;
     }
@@ -1242,8 +1746,9 @@ public class HotkeyOverlay {
     private TextView titleView(String s) {
         TextView t = new TextView(activity);
         t.setText(s);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(TXT);
         t.setTextSize(20);
+        t.setTypeface(null, Typeface.BOLD);
         return t;
     }
 
@@ -1251,7 +1756,7 @@ public class HotkeyOverlay {
         TextView t = new TextView(activity);
         t.setText(s);
         t.setTextSize(12);
-        t.setTextColor(0xFF9AA4AB);
+        t.setTextColor(DIM);
         t.setPadding(dp(4), 0, dp(4), dp(4));
         return t;
     }
@@ -1262,8 +1767,10 @@ public class HotkeyOverlay {
         t.setTextSize(15);
         t.setTextColor(Color.WHITE);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(box(GREEN, dp(20), 0));
-        t.setPadding(dp(28), dp(10), dp(28), dp(10));
+        t.setTextColor(0xFF04211B);
+        t.setTypeface(null, Typeface.BOLD);
+        t.setBackground(new RippleDrawable(ColorStateList.valueOf(0x44FFFFFF), box(PRIMARY, dp(20), 0), box(Color.WHITE, dp(20), 0)));
+        t.setPadding(dp(30), dp(11), dp(30), dp(11));
         return t;
     }
 
@@ -1283,7 +1790,7 @@ public class HotkeyOverlay {
         t.setTextSize(12);
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(box(0xFF1B1F24, dp(10), 0xFF4A5560));
+        t.setBackground(box(SURFACE, dp(10), OUTLINE));
         t.setPadding(dp(10), dp(6), dp(10), dp(6));
         return t;
     }
@@ -1293,7 +1800,7 @@ public class HotkeyOverlay {
         t.setText(s);
         t.setTextSize(16);
         t.setTextColor(Color.WHITE);
-        t.setBackground(box(0xFF1B1F24, dp(12), 0xFF4A5560));
+        t.setBackground(box(SURFACE, dp(12), OUTLINE));
         t.setPadding(dp(16), dp(14), dp(16), dp(14));
         return t;
     }
@@ -1308,7 +1815,7 @@ public class HotkeyOverlay {
         e.setTextSize(16);
         e.setInputType(InputType.TYPE_CLASS_TEXT);
         e.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
-        e.setBackground(box(0xFF1B1F24, dp(12), 0xFF4A5560));
+        e.setBackground(box(SURFACE, dp(12), OUTLINE));
         e.setPadding(dp(14), dp(10), dp(14), dp(10));
         return e;
     }
@@ -1412,7 +1919,7 @@ public class HotkeyOverlay {
             LinearLayout row = new LinearLayout(activity);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(14), dp(8), dp(10), dp(8));
-            row.setBackground(box(isActive ? 0xFF23424A : 0xFF1B1F24, dp(12), isActive ? TEAL : 0xFF4A5560));
+            row.setBackground(box(isActive ? 0xFF23424A : SURFACE, dp(12), isActive ? TEAL : OUTLINE));
 
             TextView t = new TextView(activity);
             t.setText((isActive ? "✓  " : "") + name);
@@ -1495,54 +2002,84 @@ public class HotkeyOverlay {
 
     // ------------------------------------------------------------ settings dialog
 
-    private void addSwitch(LinearLayout parent, String text, boolean value, BoolSetter setter) {
-        Switch s = new Switch(activity);
-        s.setText(text);
-        s.setTextColor(Color.WHITE);
-        s.setTextSize(15);
-        s.setChecked(value);
-        s.setPadding(0, dp(8), 0, dp(8));
-        s.setOnCheckedChangeListener((b, on) -> setter.set(on));
-        parent.addView(s, new LinearLayout.LayoutParams(-1, -2));
-    }
-
     private void settingsDialog() {
-        Dialog d = baseDialog();
+        final Dialog d = baseDialog();
         LinearLayout card = newCard();
-        card.addView(titleView("خيارات"));
+        card.addView(headerView("الخيارات", "التغييرات تُطبَّق عند الضغط على «تم»"));
 
         LinearLayout body = new LinearLayout(activity);
         body.setOrientation(LinearLayout.VERTICAL);
-        card.addView(body, topGap(8));
 
-        body.addView(caption("التحرير"));
-        addSwitch(body, "محاذاة مغناطيسية (Snap to grid) عند السحب", snap, on -> snap = on);
-        addSwitch(body, "اهتزاز عند الضغط", haptic, on -> haptic = on);
-        body.addView(caption("ميزات متقدمة (عطّل اللي ما بدك ياه)"), topGap(8));
-        addSwitch(body, "أزرار مجموعات (Control Groups)", fGroups, on -> fGroups = on);
-        addSwitch(body, "أزرار ماكرو", fMacro, on -> fMacro = on);
-        addSwitch(body, "لوحات تظهر حسب الحالة", fPanels, on -> fPanels = on);
-        addSwitch(body, "إخفاء تلقائي للأزرار بعد فترة بدون استخدام", autohide, on -> autohide = on);
+        // --- editing
+        body.addView(sectionTitle("التحرير"));
+        LinearLayout s1 = sectionCard();
+        s1.addView(optionRow("محاذاة مغناطيسية (Snap to grid)",
+                "تثبيت الزر على شبكة أثناء السحب لترتيب أدق", snap, on -> snap = on));
+        addHairline(s1);
+        s1.addView(optionRow("اهتزاز عند الضغط",
+                "اهتزاز خفيف عند لمس أي زر", haptic, on -> haptic = on));
+        body.addView(s1);
 
+        // --- advanced features
+        body.addView(sectionTitle("الميزات المتقدمة"));
+        LinearLayout s2 = sectionCard();
+        s2.addView(optionRow("أزرار مجموعات (Control Groups)",
+                "ضغطة = استدعاء المجموعة، وضغطة مطولة = حفظها", fGroups, on -> fGroups = on));
+        addHairline(s2);
+        s2.addView(optionRow("أزرار ماكرو",
+                "زر يرسل سلسلة مفاتيح بالترتيب بضغطة وحدة", fMacro, on -> fMacro = on));
+        addHairline(s2);
+        s2.addView(optionRow("لوحات تظهر حسب الحالة",
+                "أزرار تظهر وتختفي حسب اللوحة المختارة", fPanels, on -> fPanels = on));
+        body.addView(s2);
+
+        // --- auto hide
         final int[] secs = {3, 5, 10};
-        final String[] secNames = {"3 ثواني", "5 ثواني", "10 ثواني"};
         int si = 1;
         for (int i = 0; i < secs.length; i++) if (secs[i] == autohideSec) si = i;
-        Dropdown secDd = new Dropdown("مدة الانتظار قبل الإخفاء", secNames, si, null);
-        Dropdown themeDd = new Dropdown("الثيم", THEME_NAMES, themeIdx, null);
-        // read the dropdown values on close
+        final Segmented secSeg = new Segmented(new String[]{"3 ثواني", "5 ثواني", "10 ثواني"}, si, null);
+        secSeg.enabled = autohide;
+        final LinearLayout secRow = new LinearLayout(activity);
+        secRow.setGravity(Gravity.CENTER_VERTICAL);
+        secRow.setPadding(dp(16), dp(10), dp(16), dp(12));
+        secRow.setAlpha(autohide ? 1f : 0.45f);
+        TextView secLbl = new TextView(activity);
+        secLbl.setText("مدة الانتظار قبل الإخفاء");
+        secLbl.setTextColor(TXT);
+        secLbl.setTextSize(14);
+        secRow.addView(secLbl, new LinearLayout.LayoutParams(0, -2, 1));
+        secRow.addView(secSeg.view, new LinearLayout.LayoutParams(dp(210), -2));
+
+        body.addView(sectionTitle("الإخفاء التلقائي"));
+        LinearLayout s3 = sectionCard();
+        s3.addView(optionRow("إخفاء تلقائي للأزرار",
+                "تخفت الأزرار بعد فترة بدون استخدام وترجع فور اللمس", autohide, on -> {
+                    autohide = on;
+                    secSeg.enabled = on;
+                    secRow.setAlpha(on ? 1f : 0.45f);
+                }));
+        addHairline(s3);
+        s3.addView(secRow);
+        body.addView(s3);
+
+        // --- theme
+        body.addView(sectionTitle("المظهر"));
+        final PickRow themeRow = new PickRow(THEMES.length, themeIdx, 92, 84, this::themeCell, null);
+        body.addView(themeRow.view);
+
         d.setOnDismissListener(x -> {
-            autohideSec = secs[secDd.index];
-            themeIdx = themeDd.index;
+            autohideSec = secs[secSeg.index];
+            themeIdx = themeRow.index;
             saveSettings();
             rebuild();
         });
-        body.addView(twoColumns(secDd.view, themeDd.view), topGap(10));
 
         TextView close = primaryBtn("تم");
         close.setOnClickListener(v -> d.dismiss());
-        card.addView(buttonRow(close), topGap(14));
-        showCard(d, scrollWrap(card), 560, 0);
+
+        card.addView(scrollWrap(body), new LinearLayout.LayoutParams(-1, 0, 1));
+        card.addView(buttonRow(close), topGap(12));
+        showCard(d, card, 600, screenH(0.92f));
     }
 
     // ------------------------------------------------------------ key dialog
@@ -1557,7 +2094,7 @@ public class HotkeyOverlay {
     private TextView chip(String text, boolean on) {
         TextView c = new TextView(activity);
         c.setText(text);
-        c.setTextSize(12);
+        c.setTextSize(13);
         c.setGravity(Gravity.CENTER);
         c.setSingleLine();
         styleChip(c, on);
@@ -1565,11 +2102,12 @@ public class HotkeyOverlay {
     }
 
     private void styleChip(TextView c, boolean on) {
-        c.setTextColor(on ? Color.WHITE : 0xFFB0BAC0);
-        c.setBackground(box(on ? 0xFF2E6F78 : 0xFF1B1F24, dp(12), on ? TEAL : 0xFF4A5560));
+        c.setTextColor(on ? Color.WHITE : DIM);
+        c.setTypeface(null, on ? Typeface.BOLD : Typeface.NORMAL);
+        c.setBackground(box(on ? 0xFF1F5E55 : SURFACE, dp(12), on ? PRIMARY : OUTLINE));
     }
 
-    /** Add / edit dialog with live preview: type, key, modifiers, shape, colour, icon, panel... */
+    /** Add / edit dialog: live preview on one side, the settings grouped on the other. */
     private void ask(Key existing) {
         final Key w = existing != null ? existing.copy() : new Key("A", 0.5f, 0.5f);
 
@@ -1580,7 +2118,7 @@ public class HotkeyOverlay {
         if (fMacro || w.type == Type.MACRO) avail.add(Type.MACRO);
         if (fPanels || w.type == Type.PANEL) avail.add(Type.PANEL);
         String[] typeNames = new String[avail.size()];
-        for (int i = 0; i < typeNames.length; i++) typeNames[i] = TYPE_NAMES[avail.get(i).ordinal()];
+        for (int i = 0; i < typeNames.length; i++) typeNames[i] = TYPE_SHORT[avail.get(i).ordinal()];
 
         // split an existing name such as CTRL+SHIFT+Q into modifiers + main key
         final boolean[] mods = new boolean[MODIFIERS.length];
@@ -1605,23 +2143,23 @@ public class HotkeyOverlay {
 
         int colorIdx = 0;
         for (int i = 0; i < COLOR_VALUES.length; i++) if (COLOR_VALUES[i] == w.color) colorIdx = i;
-        int[] colorShown = new int[COLOR_VALUES.length];
-        for (int i = 0; i < colorShown.length; i++) colorShown[i] = i == 0 ? Color.WHITE : COLOR_VALUES[i];
         int delayIdx = 1;
         for (int i = 0; i < DELAYS.length; i++) if (DELAYS[i] == w.delay) delayIdx = i;
 
         final Runnable[] refresh = new Runnable[1];
         final Runnable cb = () -> refresh[0].run();
 
-        final Dropdown typeDd = new Dropdown("نوع الأمر", typeNames, Math.max(0, avail.indexOf(w.type)), cb);
-        final Dropdown keyDd = new Dropdown("المفتاح", keyItems.toArray(new String[0]), keyItems.indexOf(mainName), cb);
-        final Dropdown shapeDd = new Dropdown("الشكل", SHAPE_NAMES, w.shape.ordinal(), cb);
-        final Dropdown colorDd = new Dropdown("اللون", COLOR_NAMES, colorIdx, cb).withColors(colorShown);
-        final Dropdown iconDd = new Dropdown("الأيقونة", ICON_NAMES, Math.max(0, indexOf(ICON_SYMBOLS, w.icon)), cb);
-        final Dropdown panelDd = new Dropdown("يظهر في", PANEL_NAMES, w.panel, cb);
-        final Dropdown targetDd = new Dropdown("يتحكم بـ", TARGET_NAMES, w.target - 1, cb);
-        final Dropdown delayDd = new Dropdown("الفاصل بين الخطوات", DELAY_NAMES, delayIdx, cb);
-        panelDd.view.setVisibility(fPanels ? View.VISIBLE : View.GONE);
+        // ---- controls
+        final Segmented typeSeg = new Segmented(typeNames, Math.max(0, avail.indexOf(w.type)), cb);
+        final Dropdown keyDd = new Dropdown("المفتاح", keyItems.toArray(new String[0]), keyItems.indexOf(mainName), cb).grid(6);
+        final PickRow shapeRow = new PickRow(Shape.values().length, w.shape.ordinal(), 54, 46,
+                i -> shapeCell(Shape.values()[i]), cb);
+        final PickRow colorRow = new PickRow(COLOR_VALUES.length, colorIdx, 46, 46, this::colorCell, cb);
+        final PickRow iconRow = new PickRow(ICON_SYMBOLS.length, Math.max(0, indexOf(ICON_SYMBOLS, w.icon)), 46, 46,
+                this::iconCell, cb);
+        final Segmented panelSeg = new Segmented(PANEL_SHORT, w.panel, cb);
+        final Segmented targetSeg = new Segmented(TARGET_NAMES, w.target - 1, cb);
+        final Segmented delaySeg = new Segmented(DELAY_SHORT, delayIdx, cb);
 
         final EditText macroEdit = editField(w.macro, "Q, W, CTRL+1, WAIT200, E");
         final EditText labelEdit = editField(w.label, "اختياري");
@@ -1629,9 +2167,6 @@ public class HotkeyOverlay {
         watch(labelEdit, cb);
 
         // modifiers: three toggle chips
-        final LinearLayout modBox = new LinearLayout(activity);
-        modBox.setOrientation(LinearLayout.VERTICAL);
-        modBox.addView(caption("مفاتيح مساعدة (اختياري)"));
         LinearLayout chips = new LinearLayout(activity);
         for (int i = 0; i < MODIFIERS.length; i++) {
             final int idx = i;
@@ -1641,61 +2176,79 @@ public class HotkeyOverlay {
                 styleChip(c, mods[idx]);
                 refresh[0].run();
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1);
-            lp.setMargins(dp(2), dp(0), dp(2), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(44), 1);
+            lp.setMargins(dp(3), 0, dp(3), 0);
             chips.addView(c, lp);
         }
-        modBox.addView(chips);
+        final LinearLayout modBox = block("مفاتيح مساعدة (اختياري)", chips);
+        final LinearLayout macroBox = block("التسلسل (مفاتيح مفصولة بفاصلة أو مسافة)", macroEdit);
+        final LinearLayout delayBox = block("الفاصل بين الخطوات (ms)", delaySeg.view);
+        final LinearLayout targetBox = block("يتحكم باللوحة", targetSeg.view);
+        final LinearLayout panelBox = block("يظهر في", panelSeg.view);
+        panelBox.setVisibility(fPanels ? View.VISIBLE : View.GONE);
 
-        final LinearLayout macroBox = new LinearLayout(activity);
-        macroBox.setOrientation(LinearLayout.VERTICAL);
-        macroBox.addView(caption("التسلسل (مفاتيح مفصولة بفاصلة أو مسافة)"));
-        macroBox.addView(macroEdit);
-
-        final LinearLayout labelBox = new LinearLayout(activity);
-        labelBox.setOrientation(LinearLayout.VERTICAL);
-        labelBox.addView(caption("نص على الزر"));
-        labelBox.addView(labelEdit);
-
-        final LinearLayout cell2 = new LinearLayout(activity);
-        cell2.setOrientation(LinearLayout.VERTICAL);
-        cell2.addView(keyDd.view);
-        cell2.addView(targetDd.view);
-        cell2.addView(delayDd.view);
-
-        final TextView hint = new TextView(activity);
-        hint.setTextColor(0xFF9AA4AB);
-        hint.setTextSize(12);
-        hint.setPadding(dp(4), dp(6), dp(4), 0);
-
-        // live preview
+        // ---- live preview (left pane)
         final Key pk = w.copy();
         final Dialog dialog = baseDialog();
         final KeyView pv = new KeyView(activity, pk, density, theme());
-        final FrameLayout pvBox = new FrameLayout(activity);
-        pvBox.addView(pv, new FrameLayout.LayoutParams(dp(56), dp(56), Gravity.CENTER));
+        FrameLayout stage = new FrameLayout(activity);
+        stage.setBackground(box(SURFACE, dp(20), OUTLINE));
+        stage.setClipToOutline(true);
+        stage.addView(new GridView(activity, dp(14)), new FrameLayout.LayoutParams(-1, -1));
+        stage.addView(pv, new FrameLayout.LayoutParams(dp(64), dp(64), Gravity.CENTER));
         final TextView previewName = new TextView(activity);
         previewName.setTextColor(ACCENT);
-        previewName.setTextSize(14);
+        previewName.setTextSize(16);
+        previewName.setTypeface(null, Typeface.BOLD);
+        previewName.setGravity(Gravity.CENTER);
+        previewName.setPadding(0, dp(10), 0, 0);
+        final TextView hint = new TextView(activity);
+        hint.setTextColor(DIM);
+        hint.setTextSize(12);
+        hint.setGravity(Gravity.CENTER);
+        hint.setPadding(dp(4), dp(6), dp(4), 0);
+
+        LinearLayout previewPane = new LinearLayout(activity);
+        previewPane.setOrientation(LinearLayout.VERTICAL);
+        previewPane.addView(stage, new LinearLayout.LayoutParams(-1, dp(120)));
+        previewPane.addView(previewName, new LinearLayout.LayoutParams(-1, -2));
+        previewPane.addView(hint, new LinearLayout.LayoutParams(-1, -2));
+
+        // ---- form (right pane)
+        LinearLayout form = new LinearLayout(activity);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(0, 0, dp(2), dp(4));
+        form.addView(block("نوع الزر", typeSeg.view));
+        form.addView(keyDd.view, topGap(12));
+        form.addView(modBox, topGap(12));
+        form.addView(macroBox, topGap(12));
+        form.addView(delayBox, topGap(12));
+        form.addView(targetBox, topGap(12));
+        form.addView(sectionTitle("المظهر"));
+        form.addView(block("الشكل", shapeRow.view));
+        form.addView(block("اللون", colorRow.view), topGap(10));
+        form.addView(block("الأيقونة", iconRow.view), topGap(10));
+        form.addView(block("نص على الزر", labelEdit), topGap(10));
+        form.addView(panelBox, topGap(14));
 
         refresh[0] = () -> {
-            Type t = avail.get(typeDd.index);
+            Type t = avail.get(typeSeg.index);
             boolean keyType = t == Type.CLICK || t == Type.TOGGLE || t == Type.GROUP;
             keyDd.view.setVisibility(keyType ? View.VISIBLE : View.GONE);
-            targetDd.view.setVisibility(t == Type.PANEL ? View.VISIBLE : View.GONE);
-            delayDd.view.setVisibility(t == Type.MACRO ? View.VISIBLE : View.GONE);
             modBox.setVisibility(keyType ? View.VISIBLE : View.GONE);
             macroBox.setVisibility(t == Type.MACRO ? View.VISIBLE : View.GONE);
+            delayBox.setVisibility(t == Type.MACRO ? View.VISIBLE : View.GONE);
+            targetBox.setVisibility(t == Type.PANEL ? View.VISIBLE : View.GONE);
             hint.setText(TYPE_HINTS[t.ordinal()]);
 
             pk.type = t;
             pk.name = keyType ? compose(mods, keyItems.get(keyDd.index))
-                    : (t == Type.MACRO ? "M" : "P" + (targetDd.index + 1));
+                    : (t == Type.MACRO ? "M" : "P" + (targetSeg.index + 1));
             pk.label = labelEdit.getText().toString().trim();
-            pk.shape = Shape.values()[shapeDd.index];
-            pk.color = COLOR_VALUES[colorDd.index];
-            pk.icon = ICON_SYMBOLS[iconDd.index];
-            pk.size = 1.15f;
+            pk.shape = Shape.values()[shapeRow.index];
+            pk.color = COLOR_VALUES[colorRow.index];
+            pk.icon = ICON_SYMBOLS[iconRow.index];
+            pk.size = 1.3f;
             previewName.setText(pk.label.isEmpty() ? pk.name : pk.label);
             int[] wh = sizeOf(pk);
             ViewGroup.LayoutParams lp = pv.getLayoutParams();
@@ -1705,32 +2258,12 @@ public class HotkeyOverlay {
             pv.post(pv::refreshLook);
         };
 
-        // header: title, name, preview
-        LinearLayout header = new LinearLayout(activity);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        LinearLayout titles = new LinearLayout(activity);
-        titles.setOrientation(LinearLayout.VERTICAL);
-        titles.addView(titleView(existing == null ? "إضافة زر" : "تعديل الزر"));
-        titles.addView(previewName);
-        header.addView(titles, new LinearLayout.LayoutParams(0, -2, 1));
-        header.addView(pvBox, new LinearLayout.LayoutParams(dp(92), dp(64)));
-
-        // fields
-        LinearLayout fields = new LinearLayout(activity);
-        fields.setOrientation(LinearLayout.VERTICAL);
-        fields.addView(twoColumns(typeDd.view, cell2), topGap(4));
-        fields.addView(hint);
-        fields.addView(twoColumns(modBox, shapeDd.view), topGap(10));
-        fields.addView(macroBox, topGap(10));
-        fields.addView(twoColumns(colorDd.view, iconDd.view), topGap(10));
-        fields.addView(twoColumns(panelDd.view, labelBox), topGap(10));
-
-        // buttons
+        // ---- buttons
         TextView apply = primaryBtn("طبّق");
         TextView cancel = textBtn("إلغاء");
         cancel.setOnClickListener(v -> dialog.dismiss());
         apply.setOnClickListener(v -> {
-            Type t = avail.get(typeDd.index);
+            Type t = avail.get(typeSeg.index);
             boolean keyType = t == Type.CLICK || t == Type.TOGGLE || t == Type.GROUP;
             String name;
             if (keyType) {
@@ -1740,19 +2273,19 @@ public class HotkeyOverlay {
                 String m = macroEdit.getText().toString();
                 if (!macroValid(m)) { toast("التسلسل غير صالح — تأكد من أسماء المفاتيح"); return; }
                 w.macro = m.trim().toUpperCase(Locale.ROOT);
-                w.delay = DELAYS[delayDd.index];
+                w.delay = DELAYS[delaySeg.index];
                 name = "M";
             } else {
-                w.target = targetDd.index + 1;
+                w.target = targetSeg.index + 1;
                 name = "P" + w.target;
             }
             w.type = t;
             w.name = name;
             w.label = labelEdit.getText().toString().trim();
-            w.shape = Shape.values()[shapeDd.index];
-            w.color = COLOR_VALUES[colorDd.index];
-            w.icon = ICON_SYMBOLS[iconDd.index];
-            if (fPanels) w.panel = panelDd.index;
+            w.shape = Shape.values()[shapeRow.index];
+            w.color = COLOR_VALUES[colorRow.index];
+            w.icon = ICON_SYMBOLS[iconRow.index];
+            if (fPanels) w.panel = panelSeg.index;
 
             pushUndo(save());
             if (existing != null) {
@@ -1765,13 +2298,19 @@ public class HotkeyOverlay {
             rebuild();
         });
 
+        // ---- assemble: form on the right, preview on the left
+        LinearLayout bodyRow = new LinearLayout(activity);
+        bodyRow.addView(scrollWrap(form), new LinearLayout.LayoutParams(0, -1, 1));
+        bodyRow.addView(new View(activity), new LinearLayout.LayoutParams(dp(16), 1));
+        bodyRow.addView(previewPane, new LinearLayout.LayoutParams(dp(190), -1));
+
         LinearLayout card = newCard();
-        card.addView(header);
-        card.addView(scrollWrap(fields), new LinearLayout.LayoutParams(-1, 0, 1));
+        card.addView(headerView(existing == null ? "إضافة زر" : "تعديل الزر",
+                existing == null ? "أنشئ زراً جديداً وشاهد شكله مباشرة" : "عدّل الخصائص وشاهد المعاينة مباشرة"));
+        card.addView(bodyRow, new LinearLayout.LayoutParams(-1, 0, 1));
         card.addView(buttonRow(apply, cancel), topGap(10));
 
-        android.util.DisplayMetrics dm = activity.getResources().getDisplayMetrics();
-        showCard(dialog, card, 640, Math.min(dp(440), Math.round(dm.heightPixels * 0.92f)));
+        showCard(dialog, card, 780, Math.min(dp(420), screenH(0.92f)));
         refresh[0].run();
     }
 
