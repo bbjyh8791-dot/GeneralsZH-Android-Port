@@ -730,6 +730,9 @@ public class SetupActivity extends Activity {
         UiKit.listRow(card, R.drawable.ic_gzh_globe, "Telegram",
             "https://t.me/Eng_Zain11",
             () -> openSupportLink("https://t.me/Eng_Zain11"));
+        UiKit.listRow(card, R.drawable.ic_gzh_globe, "Latest release / آخر إصدار",
+            "github.com/bbjyh8791-dot/GeneralsZH-Android-Port/releases/latest",
+            () -> openSupportLink("https://github.com/bbjyh8791-dot/GeneralsZH-Android-Port/releases/latest"));        
     }
     // Rights and legal notice (replaces the upstream "Support the project" card).
     private void buildLegalSection(LinearLayout page) {
