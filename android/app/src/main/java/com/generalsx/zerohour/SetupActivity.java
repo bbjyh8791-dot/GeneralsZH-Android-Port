@@ -453,6 +453,7 @@ public class SetupActivity extends Activity {
                 buildUiScaleSection(page);
                 buildInterfaceScaleSection(page);
                 buildControlSchemeSection(page);
+                buildHotkeysSection(page);
                 break;
             case TAB_TOOLS:
                 //buildUpdatesSection(page);
@@ -1111,6 +1112,18 @@ public class SetupActivity extends Activity {
     static final String CONTROL_SCHEME_FILE = "control_scheme";
     private static final String[] CONTROL_SCHEME_KEYS = { "attack_move", "army_buttons", "camera_high" };
     private boolean controlSchemeUpdating;
+
+    // On/off switch for HotkeyOverlay, which reads this preference when the game starts.
+    private void buildHotkeysSection(LinearLayout root) {
+        LinearLayout content = UiKit.card(root);
+        SwitchCompat hotkeys = UiKit.switchRow(content,
+            "أزرار الاختصارات على الشاشة",
+            "إظهار أزرار الاختصارات وزر الإعدادات ⚙ داخل اللعبة");
+        final android.content.SharedPreferences prefs = getSharedPreferences("hotkeys", MODE_PRIVATE);
+        hotkeys.setChecked(prefs.getBoolean("enabled", true));
+        hotkeys.setOnCheckedChangeListener((button, checked) ->
+            prefs.edit().putBoolean("enabled", checked).apply());
+    }
 
     private void buildControlSchemeSection(LinearLayout root) {
         LinearLayout content = UiKit.card(root);
