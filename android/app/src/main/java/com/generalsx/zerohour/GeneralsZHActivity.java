@@ -429,7 +429,8 @@ public class GeneralsZHActivity extends SDLActivity {
         }
 
         super.onCreate(savedInstanceState);
-    }
+        HotkeyOverlay.attach(this);
+    }        
 
     // GeneralsX @bugfix Android port 02/08/2026 A tester reported the camera
     // panning to the map's left edge and then not responding to further
