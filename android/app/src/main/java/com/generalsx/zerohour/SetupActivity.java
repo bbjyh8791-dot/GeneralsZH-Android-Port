@@ -495,8 +495,43 @@ public class SetupActivity extends Activity {
     }
 
     // ------------------------------------------------------------ Home page
+    // Welcome header on the Home page: logo, app name and version.
+    private void buildWelcomeCard(LinearLayout page) {
+        LinearLayout card = UiKit.card(page);
+        card.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
 
+        android.widget.ImageView logo = new android.widget.ImageView(this);
+        logo.setImageResource(R.mipmap.ic_launcher);
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(
+            UiKit.dp(this, 88), UiKit.dp(this, 88));
+        logoLp.topMargin = UiKit.dp(this, 8);
+        card.addView(logo, logoLp);
+
+        TextView title = new TextView(this);
+        title.setText("EZ Generals");
+        title.setTextSize(24);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setTextColor(UiKit.color(this, R.color.gzh_primary));
+        title.setGravity(android.view.Gravity.CENTER);
+        LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        titleLp.topMargin = UiKit.dp(this, 8);
+        card.addView(title, titleLp);
+
+        TextView sub = new TextView(this);
+        sub.setText("Generals Zero Hour on Android  •  v" + versionLabel() + "\nby Eng Zain");
+        sub.setTextSize(13);
+        sub.setTextColor(UiKit.color(this, R.color.gzh_on_surface_variant));
+        sub.setGravity(android.view.Gravity.CENTER);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = UiKit.dp(this, 4);
+        subLp.bottomMargin = UiKit.dp(this, 8);
+        card.addView(sub, subLp);
+    }
+    
     private void buildHomeSection(LinearLayout page) {
+        buildWelcomeCard(page);        
         // GeneralsX @feature Android port 04/10/2026 Which game this page is about. Play, the game
         // folder and its checks below follow it; the other pages are shared by both games.
         final boolean generals = isGeneralsSelected(this);
