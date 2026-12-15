@@ -1397,6 +1397,17 @@ int main(int argc, char* argv[])
 								char upscale[32] = {};
 								if (sscanf(line, " GXUpscale = %31s", upscale) == 1)
 									setenv("GX_UPSCALE", upscale, 1);
+								// GeneralsX @feature Android port 16/12/2026 Optional software
+								// frame cap for the native GLES present path. -1 preserves the
+								// display/vsync default, 0 means unlimited, positive values cap FPS.
+								int frameLimit = -2;
+								if (sscanf(line, " GXFrameLimit = %d", &frameLimit) == 1 &&
+								    (frameLimit == -1 || frameLimit == 0 || frameLimit == 30 ||
+								     frameLimit == 45 || frameLimit == 60 || frameLimit == 90)) {
+									char frameLimitVal[16];
+									snprintf(frameLimitVal, sizeof(frameLimitVal), "%d", frameLimit);
+									setenv("GX_FRAME_LIMIT", frameLimitVal, 1);
+								}
 								int uiScale = 0;
 								if (sscanf(line, " GXUiScale = %d", &uiScale) == 1 && uiScale > 0) {
 									char uiScaleVal[16];
