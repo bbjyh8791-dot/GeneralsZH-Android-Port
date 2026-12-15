@@ -10,6 +10,7 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <thread>
@@ -62,6 +63,8 @@ std::condition_variable s_doneCv;
 std::atomic<bool> s_mainWaiting{false};
 
 std::atomic<uint64_t> s_framesPresented{0};
+// SDL's swap interval is changed only when the requested value actually changes.
+int s_appliedSwapInterval = -2;
 uint64_t s_framesQueued = 0;
 
 SDL_Window *s_window = nullptr;
@@ -442,6 +445,7 @@ bool start(SDL_Window *window)
 {
 	if (s_thread.joinable())
 		return g_active;
+	s_appliedSwapInterval = -2;
 	s_window = window;
 	s_context = SDL_GL_GetCurrentContext();
 	s_mainThread = SDL_GetCurrentThreadID();
@@ -493,16 +497,47 @@ void stop()
 
 void present(SDL_Window *window, int swapInterval)
 {
+	// Read once: Options.ini is parsed by SDL3Main.cpp before GameMain().
+	// -1 leaves the existing display/vsync behaviour untouched, 0 is unlimited,
+	// and positive values pace the GLES present loop without changing simulation Hz.
+	static const int frameLimit = [] {
+		const char *value = std::getenv("GX_FRAME_LIMIT");
+		if (value == nullptr) return -1;
+		char *end = nullptr;
+		const long parsed = std::strtol(value, &end, 10);
+		if (end == value || *end != '\\0') return -1;
+		if (parsed == -1 || parsed == 0 || parsed == 30 || parsed == 45 ||
+		    parsed == 60 || parsed == 90) return (int)parsed;
+		return -1;
+	}();
+	static Clock::time_point nextFrameDeadline;
+	if (frameLimit >= 0) {
+		// Software pacing is used instead of swap-interval divisors, whose actual
+		// FPS depends on whether the device panel is 60/90/120 Hz.
+		swapInterval = 0;
+		if (frameLimit > 0) {
+			const auto period = std::chrono::duration_cast<Clock::duration>(
+				std::chrono::duration<double>(1.0 / frameLimit));
+			const auto now = Clock::now();
+			if (nextFrameDeadline.time_since_epoch().count() != 0 && now < nextFrameDeadline)
+				std::this_thread::sleep_until(nextFrameDeadline);
+			nextFrameDeadline = Clock::now() + period;
+		}
+	}
 	if (!g_active) {
-		if (swapInterval >= 0)
+		if (swapInterval >= 0 && s_appliedSwapInterval != swapInterval) {
 			SDL_GL_SetSwapInterval(swapInterval);
+			s_appliedSwapInterval = swapInterval;
+		}
 		WorkTimer swapTimer(kWorkSwap);
 		SDL_GL_SwapWindow(window);
 		return;
 	}
 	post([window, swapInterval] {
-		if (swapInterval >= 0)
+		if (swapInterval >= 0 && s_appliedSwapInterval != swapInterval) {
 			SDL_GL_SetSwapInterval(swapInterval);
+			s_appliedSwapInterval = swapInterval;
+		}
 		{
 			WorkTimer swapTimer(kWorkSwap);
 			SDL_GL_SwapWindow(window);
