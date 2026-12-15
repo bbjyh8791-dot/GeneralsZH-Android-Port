@@ -42,3 +42,7 @@ bool GeneralsOnline_ReadStoredRefreshToken(std::string& outRefreshToken);
 
 // Writes a renewed session into the marker file (session_token and refresh_token), atomically.
 bool GeneralsOnline_StoreRenewedSession(const std::string& sessionToken, const std::string& refreshToken);
+
+// Opens the Android account screen from the in-game Online button when the
+// player has not signed in yet. Returns false if the Android Activity is unavailable.
+bool GeneralsOnline_OpenAccountActivity();
