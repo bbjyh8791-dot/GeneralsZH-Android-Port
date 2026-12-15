@@ -505,7 +505,7 @@ void present(SDL_Window *window, int swapInterval)
 		if (value == nullptr) return -1;
 		char *end = nullptr;
 		const long parsed = std::strtol(value, &end, 10);
-		if (end == value || *end != '\\0') return -1;
+		if (end == value || *end != '\0') return -1;
 		if (parsed == -1 || parsed == 0 || parsed == 30 || parsed == 45 ||
 		    parsed == 60 || parsed == 90) return (int)parsed;
 		return -1;
