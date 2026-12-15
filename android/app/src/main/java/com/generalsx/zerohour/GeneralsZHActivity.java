@@ -76,6 +76,19 @@ public class GeneralsZHActivity extends SDLActivity {
     // so the lock is only held while the LAN lobby or a LAN match is active.
     private WifiManager.MulticastLock lanMulticastLock;
 
+    // The native game's Online button uses this entry point when there is no
+    // cached GeneralsOnline session. Reuse Setup's account Activity so browser
+    // sign-in, token refresh and session persistence stay in one implementation.
+    @SuppressWarnings("unused") // called via JNI from GeneralsOnline_AndroidGlue.cpp
+    public void openGeneralsOnlineAccount() {
+        runOnUiThread(() -> {
+            if (isFinishing()) {
+                return;
+            }
+            startActivity(new Intent(this, GeneralsOnlineActivity.class));
+        });
+    }
+
     @SuppressWarnings("unused") // called via JNI
     public synchronized void setLanMulticastLock(boolean held) {
         try {
