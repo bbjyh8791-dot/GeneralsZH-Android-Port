@@ -435,14 +435,15 @@ public class SetupActivity extends Activity {
         switch (tab) {
             case TAB_GRAPHICS:
                 buildPerformancePresetsSection(page);
-                buildSimRateSection(page);
+                buildFpsControlSection(page);
                 // GeneralsX @tweak Android port 02/10/2026 The upscaler lives in the GLES translator
                 // (plain GLES and GLES on ANGLE); under Vulkan it does nothing, so it is not offered.
                 if (!RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) {
                     buildRenderScaleSection(page);
                 }
-                buildRenderBackendSection(page);
                 buildShellMapSection(page);
+                buildRenderBackendSection(page);
+                buildSimRateSection(page);
                 // Custom Vulkan driver / dxvk.conf only matter when Vulkan is
                 // the selected backend -- the GLES/GLES+ANGLE paths never
                 // touch DXVK at all, see
@@ -2261,6 +2262,77 @@ public class SetupActivity extends Activity {
         int safe = Math.max(0, Math.min(PERFORMANCE_PRESET_UPSCALE.length - 1, index));
         writeUpscaleMode(PERFORMANCE_PRESET_UPSCALE[safe]);
         writeShellMapDisabled(safe <= 1);
+    }
+
+    // GeneralsX @feature Android port 16/12/2026 Frame pacing for the native GLES backend.
+    // -1 keeps the existing display/vsync behaviour, 0 disables vsync (unlimited),
+    // positive values use a software frame limiter in the GLES present path.
+    private static final int[] FRAME_LIMIT_VALUES = { -1, 30, 45, 60, 90, 0 };
+    private static final String[] FRAME_LIMIT_LABELS = {
+        "Auto", "30", "45", "60", "90", "∞"
+    };
+
+    private int readFrameLimit() {
+        String value = readKeyValueFile(optionsIniFile()).get("GXFrameLimit");
+        if (value == null) return -1;
+        try {
+            int fps = Integer.parseInt(value.trim());
+            if (fps == -1 || fps == 0 || fps == 30 || fps == 45 || fps == 60 || fps == 90) {
+                return fps;
+            }
+        } catch (NumberFormatException ignored) {
+            // Keep the engine's default display pacing for an invalid value.
+        }
+        return -1;
+    }
+
+    private void writeFrameLimit(int fps) {
+        File file = optionsIniFile();
+        java.util.LinkedHashMap<String, String> prefs;
+        if (!file.isFile()) {
+            prefs = new java.util.LinkedHashMap<>(readKeyValueFile(defaultOptionsIniFile()));
+        } else {
+            prefs = new java.util.LinkedHashMap<>(readKeyValueFile(file));
+        }
+        prefs.put("GXFrameLimit", String.valueOf(fps));
+        writeKeyValueFile(file, prefs);
+    }
+
+    private void buildFpsControlSection(LinearLayout root) {
+        LinearLayout content = UiKit.card(root);
+        UiKit.sectionHeader(content, R.drawable.ic_gzh_display, "FRAME RATE CONTROL", false);
+
+        final boolean supported = !RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice());
+        if (!supported) {
+            UiKit.supporting(content,
+                "Frame limiting is currently available with the native GLES renderer. Switch the renderer from Vulkan to GLES to use this control.");
+            return;
+        }
+
+        final int current = readFrameLimit();
+        int selected = 0;
+        for (int i = 0; i < FRAME_LIMIT_VALUES.length; i++) {
+            if (FRAME_LIMIT_VALUES[i] == current) selected = i;
+        }
+        final TextView status = UiKit.supporting(content, frameLimitDescription(current));
+        CharSequence[] labels = FRAME_LIMIT_LABELS;
+        UiKit.segmented(content, labels, selected, index -> {
+            int fps = FRAME_LIMIT_VALUES[index];
+            writeFrameLimit(fps);
+            status.setText(frameLimitDescription(fps));
+            Toast.makeText(this, "Frame-rate setting saved. Restart the game to apply it.",
+                Toast.LENGTH_LONG).show();
+        });
+        UiKit.helpText(content,
+            "Auto follows the display's normal refresh/vsync behaviour. Fixed limits use software frame pacing. " +
+            "Unlimited disables vsync and removes the software cap; actual FPS still depends on device performance. " +
+            "This control currently applies to the native GLES renderer, not Vulkan.");
+    }
+
+    private String frameLimitDescription(int fps) {
+        if (fps < 0) return "Auto • follow the display refresh rate";
+        if (fps == 0) return "Unlimited • no software cap or vsync";
+        return fps + " FPS maximum • software frame pacing";
     }
 
     private void buildSimRateSection(LinearLayout root) {
