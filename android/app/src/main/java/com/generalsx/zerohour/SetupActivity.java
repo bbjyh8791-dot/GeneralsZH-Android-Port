@@ -389,10 +389,13 @@ public class SetupActivity extends Activity {
         nav.setItemRippleColor(UiKit.tint(this, R.color.gzh_ripple_primary));
 
         Menu menu = nav.getMenu();
+        // Navigation order follows the common player workflow: launch, tune
+        // performance, manage tools, then customize the experience.
+        // IDs stay stable so saved navigation state remains compatible.
         menu.add(Menu.NONE, TAB_HOME, 0, R.string.nav_tab_home).setIcon(R.drawable.ic_gzh_home);
         menu.add(Menu.NONE, TAB_GRAPHICS, 1, R.string.nav_tab_graphics).setIcon(R.drawable.ic_gzh_display);
-        menu.add(Menu.NONE, TAB_INTERFACE, 2, R.string.nav_tab_interface).setIcon(R.drawable.ic_gzh_globe);
-        menu.add(Menu.NONE, TAB_TOOLS, 3, R.string.nav_tab_tools).setIcon(R.drawable.ic_gzh_wrench);
+        menu.add(Menu.NONE, TAB_TOOLS, 2, R.string.nav_tab_tools).setIcon(R.drawable.ic_gzh_wrench);
+        menu.add(Menu.NONE, TAB_INTERFACE, 3, R.string.nav_tab_interface).setIcon(R.drawable.ic_gzh_globe);
         menu.add(Menu.NONE, TAB_HELP, 4, R.string.nav_tab_help).setIcon(R.drawable.ic_gzh_info);
 
         nav.setOnItemSelectedListener(item -> {
