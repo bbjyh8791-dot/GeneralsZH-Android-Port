@@ -629,6 +629,40 @@ public class SetupActivity extends Activity {
         buildGeneralsOnlineSection(page);
     }
 
+    // Shows which shared game archives the selected title can use.
+    private void buildDataSourcesRow(LinearLayout card, boolean generals) {
+        if (generals) {
+            String zh = getSavedGamePath(this, GAME_ZERO_HOUR);
+            if (zh == null || zh.isEmpty()) {
+                UiKit.chip(card, R.drawable.ic_gzh_info, getString(R.string.setup_sources_zh_art_no_folder),
+                    R.color.gzh_status_warn, R.color.gzh_surface_container_high);
+            } else if (findFileIgnoreCase(new File(zh), "TexturesZH.big")) {
+                UiKit.chip(card, R.drawable.ic_gzh_check, getString(R.string.setup_sources_zh_art_ok, zh),
+                    R.color.gzh_status_ok, R.color.gzh_surface_container_high);
+            } else {
+                UiKit.chip(card, R.drawable.ic_gzh_info, getString(R.string.setup_sources_zh_art_missing, zh),
+                    R.color.gzh_status_warn, R.color.gzh_surface_container_high);
+            }
+            return;
+        }
+        String base = getBaseGeneralsPath();
+        if (base != null && !base.isEmpty()) {
+            UiKit.chip(card, R.drawable.ic_gzh_check, getString(R.string.setup_sources_base_ok, base),
+                R.color.gzh_status_ok, R.color.gzh_surface_container_high);
+        } else {
+            UiKit.supporting(card, getString(R.string.setup_sources_base_auto));
+        }
+    }
+
+    private static boolean findFileIgnoreCase(File dir, String name) {
+        String[] names = dir.list();
+        if (names == null) return false;
+        for (String n : names) {
+            if (n.equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------ Updates
 
     // GeneralsX @feature Android port 27/09/2026 Signed updates from the repository without a new
