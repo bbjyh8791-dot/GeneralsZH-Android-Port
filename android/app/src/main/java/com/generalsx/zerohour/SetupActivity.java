@@ -434,6 +434,7 @@ public class SetupActivity extends Activity {
         LinearLayout page = UiKit.scrollingPage(contentHost);
         switch (tab) {
             case TAB_GRAPHICS:
+                buildPerformancePresetsSection(page);
                 buildSimRateSection(page);
                 // GeneralsX @tweak Android port 02/10/2026 The upscaler lives in the GLES translator
                 // (plain GLES and GLES on ANGLE); under Vulkan it does nothing, so it is not offered.
@@ -2207,6 +2208,61 @@ public class SetupActivity extends Activity {
     // setup_render_backend_dialog_title) are deliberately left in the string
     // resources: they are still translated in every locale and the dialog is
     // one commit away if this ever needs to go back.
+    // GeneralsX @feature Android port 16/12/2026 Performance presets.
+    // These presets only write options the engine already understands:
+    // GXUpscale is consumed by the GLES upscaler, and ShellMapOn controls
+    // the animated menu background. We deliberately do not invent INI keys
+    // for texture/shadow/effect toggles that the engine does not read.
+    private static final String[] PERFORMANCE_PRESET_NAMES = {
+        "Potato Extreme", "Low", "Balanced", "High"
+    };
+    private static final int[] PERFORMANCE_PRESET_UPSCALE = { 4, 3, 1, 0 };
+
+    private void buildPerformancePresetsSection(LinearLayout root) {
+        LinearLayout content = UiKit.card(root);
+        UiKit.sectionHeader(content, R.drawable.ic_gzh_chip,
+            "PERFORMANCE PRESETS", false);
+
+        int selected = detectPerformancePreset();
+        CharSequence[] labels = PERFORMANCE_PRESET_NAMES;
+        final TextView summary = UiKit.supporting(content, performancePresetDescription(selected));
+        UiKit.segmented(content, labels, selected, index -> {
+            applyPerformancePreset(index);
+            summary.setText(performancePresetDescription(index));
+            Toast.makeText(this, "Performance preset applied. Restart the game to use it.",
+                Toast.LENGTH_LONG).show();
+        });
+        UiKit.helpText(content,
+            "Potato Extreme renders at 50% internal resolution and disables the animated menu background. " +
+            "Low uses 59%, Balanced uses 77%, and High uses native resolution. " +
+            "These settings reduce GPU work; they do not change simulation speed or unit detail.");
+    }
+
+    private int detectPerformancePreset() {
+        int upscale = readUpscaleMode();
+        boolean shellMapDisabled = isShellMapDisabled();
+        if (upscale == 4 && shellMapDisabled) return 0;
+        if (upscale == 3 && shellMapDisabled) return 1;
+        if (upscale == 1) return 2;
+        if (upscale == 0) return 3;
+        return 2;
+    }
+
+    private String performancePresetDescription(int index) {
+        switch (index) {
+            case 0: return "50% internal resolution • animated menu background OFF";
+            case 1: return "59% internal resolution • animated menu background OFF";
+            case 2: return "77% internal resolution • standard menu background";
+            default: return "100% internal resolution • full rendering resolution";
+        }
+    }
+
+    private void applyPerformancePreset(int index) {
+        int safe = Math.max(0, Math.min(PERFORMANCE_PRESET_UPSCALE.length - 1, index));
+        writeUpscaleMode(PERFORMANCE_PRESET_UPSCALE[safe]);
+        writeShellMapDisabled(safe <= 1);
+    }
+
     private void buildSimRateSection(LinearLayout root) {
         LinearLayout content = UiKit.card(root);
         TextView status = UiKit.sectionHeader(content, R.drawable.ic_gzh_chip,
