@@ -232,8 +232,8 @@
 
     <!-- Launcher bottom navigation + short render-backend names -->
     <string name="nav_tab_home">Головна</string>
-    <string name="nav_tab_graphics">Графіка</string>
-    <string name="nav_tab_interface">Інтерфейс</string>
+    <string name="nav_tab_graphics">Продуктивність</string>
+    <string name="nav_tab_interface">Налаштування</string>
     <string name="nav_tab_tools">Інструменти</string>
     <string name="nav_tab_help">Довідка</string>
     <string name="setup_render_backend_gles_short">GLES</string>

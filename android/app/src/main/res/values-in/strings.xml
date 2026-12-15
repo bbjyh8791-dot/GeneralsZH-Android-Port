@@ -252,8 +252,8 @@
     <string name="setup_base_generals_not_here">Tidak ada arsip Generals dasar di %1$s — pilih folder yang berisi Terrain.big, Textures.big, dan W3D.big.</string>
     <string name="setup_status_base_generals_line">Generals dasar: %1$s\n</string>
     <string name="nav_tab_home">Beranda</string>
-    <string name="nav_tab_graphics">Grafis</string>
-    <string name="nav_tab_interface">Antarmuka</string>
+    <string name="nav_tab_graphics">Performa</string>
+    <string name="nav_tab_interface">Kustomisasi</string>
     <string name="nav_tab_tools">Tools</string>
     <string name="nav_tab_help">Bantuan</string>
     <string name="setup_render_backend_gles_short">GLES</string>

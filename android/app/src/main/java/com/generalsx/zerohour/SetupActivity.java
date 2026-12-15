@@ -505,8 +505,7 @@ public class SetupActivity extends Activity {
     }
 
     // ------------------------------------------------------------ Home page
-    // Compact welcome header: keeps the launcher identity visible without
-    // spending a large part of the small phone screen on a logo.
+    // A compact brand header: identity first, with only a quiet version line.
     private void buildWelcomeCard(LinearLayout page) {
         LinearLayout card = UiKit.card(page);
         card.setOrientation(LinearLayout.HORIZONTAL);
@@ -516,8 +515,8 @@ public class SetupActivity extends Activity {
         logo.setImageResource(R.mipmap.ic_launcher);
         logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(
-            UiKit.dp(this, 56), UiKit.dp(this, 56));
-        logoLp.setMarginEnd(UiKit.dp(this, 14));
+            UiKit.dp(this, 64), UiKit.dp(this, 64));
+        logoLp.setMarginEnd(UiKit.dp(this, 16));
         card.addView(logo, logoLp);
 
         LinearLayout identity = new LinearLayout(this);
@@ -528,7 +527,7 @@ public class SetupActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText(R.string.app_name);
-        title.setTextSize(21);
+        title.setTextSize(22);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setTextColor(UiKit.color(this, R.color.gzh_primary));
         title.setMaxLines(1);
@@ -536,25 +535,25 @@ public class SetupActivity extends Activity {
         identity.addView(title);
 
         TextView sub = new TextView(this);
-        sub.setText("Generals Zero Hour on Android  •  v" + versionLabel() + "\nby Eng Zain");
+        sub.setText("v" + versionLabel());
         sub.setTextSize(12);
-        sub.setLineSpacing(0f, 1.15f);
         sub.setTextColor(UiKit.color(this, R.color.gzh_on_surface_variant));
-        sub.setMaxLines(2);
-        sub.setEllipsize(android.text.TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        subLp.topMargin = UiKit.dp(this, 3);
+        subLp.topMargin = UiKit.dp(this, 4);
         identity.addView(sub, subLp);
     }
-    
+
     private void buildHomeSection(LinearLayout page) {
-        buildWelcomeCard(page);        
-        // GeneralsX @feature Android port 04/10/2026 Which game this page is about. Play, the game
-        // folder and its checks below follow it; the other pages are shared by both games.
+        buildWelcomeCard(page);
+
+        // Keep the first screen focused on one decision and one primary action:
+        // choose the game, then launch it. File maintenance lives behind a
+        // compact expandable row so it never competes with Play.
         final boolean generals = isGeneralsSelected(this);
         LinearLayout game = UiKit.card(page);
-        UiKit.sectionHeader(game, R.drawable.ic_gzh_play, getString(R.string.setup_card_game), false);
+        UiKit.sectionHeader(game, R.drawable.ic_gzh_play,
+            getString(R.string.setup_card_game), false);
         CharSequence[] games = new CharSequence[] {
             getString(R.string.setup_game_generals),
             getString(R.string.setup_game_zero_hour)
@@ -565,31 +564,17 @@ public class SetupActivity extends Activity {
                 return;
             }
             setSelectedGame(this, picked);
-            // The app bar names the game, so rebuild the whole shell rather than only this page.
             buildUi();
         });
         UiKit.supporting(game, getString(R.string.setup_game_desc));
-
-        // GeneralsX @feature Android port 05/10/2026 Skip the logos and intro movies (owner's
-        // request): the engine's own -nologo, passed by GeneralsZHActivity.getArguments(), for
-        // both games. Whatever plays in their place -- EA logo, intro, sizzle, or a mod's or a
-        // repack's replacement of those movies -- is skipped, straight to loading.
-        SwitchCompat skipIntro = UiKit.switchRow(game,
-            getString(R.string.setup_switch_skip_intro), getString(R.string.setup_switch_skip_intro_desc));
-        skipIntro.setChecked(isSkipIntroEnabled(this));
-        skipIntro.setOnCheckedChangeListener((button, checked) ->
-            getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putBoolean(PREF_SKIP_INTRO, checked).apply());
-
-        // Keep the primary action inside the selected-game card so the game
-        // choice, launch preference and launch action read as one clear group.
         UiKit.button(game, UiKit.BTN_PRIMARY, R.drawable.ic_gzh_play,
             getString(R.string.setup_button_launch_game), this::onLaunchGame);
 
-        LinearLayout folder = UiKit.card(page);
-        UiKit.sectionHeader(folder, R.drawable.ic_gzh_folder,
+        // The current installation state stays visible at a glance.
+        LinearLayout status = UiKit.card(page);
+        UiKit.sectionHeader(status, R.drawable.ic_gzh_check,
             getString(R.string.setup_card_game_folder), false);
-
-        statusText = UiKit.body(folder, null);
+        statusText = UiKit.body(status, null);
         statusText.setTextIsSelectable(true);
         statusText.setTextSize(13);
         statusText.setLineSpacing(UiKit.dp(this, 2), 1.08f);
@@ -600,68 +585,48 @@ public class SetupActivity extends Activity {
         statusPanel.setColor(UiKit.color(this, R.color.gzh_surface_container_high));
         statusPanel.setCornerRadius(UiKit.dp(this, 12));
         statusText.setBackground(statusPanel);
-        buildDataSourcesRow(folder, generals);
+        buildDataSourcesRow(status, generals);
 
-        UiKit.button(folder, UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
+        final LinearLayout[] folderDetails = new LinearLayout[1];
+        UiKit.listRow(page, R.drawable.ic_gzh_folder,
+            getString(R.string.setup_card_game_folder),
+            getString(R.string.setup_button_select_game_folder), () -> {
+                LinearLayout details = folderDetails[0];
+                details.setVisibility(details.getVisibility() == android.view.View.VISIBLE
+                    ? android.view.View.GONE : android.view.View.VISIBLE);
+            });
+
+        folderDetails[0] = UiKit.card(page);
+        folderDetails[0].setVisibility(android.view.View.GONE);
+        UiKit.sectionHeader(folderDetails[0], R.drawable.ic_gzh_folder,
+            getString(R.string.setup_card_game_folder), false);
+
+        // Less-used launch preferences and destructive file actions stay out
+        // of the way until the player explicitly opens game-file management.
+        SwitchCompat skipIntro = UiKit.switchRow(folderDetails[0],
+            getString(R.string.setup_switch_skip_intro),
+            getString(R.string.setup_switch_skip_intro_desc));
+        skipIntro.setChecked(isSkipIntroEnabled(this));
+        skipIntro.setOnCheckedChangeListener((button, checked) ->
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                .edit().putBoolean(PREF_SKIP_INTRO, checked).apply());
+
+        UiKit.button(folderDetails[0], UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
             getString(R.string.setup_button_select_game_folder), this::onSelectGameFolder);
-        // Zero Hour only: the base game's archives are the base game itself.
         if (!generals) {
-            UiKit.button(folder, UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
+            UiKit.button(folderDetails[0], UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
                 getString(R.string.setup_button_select_base_generals), this::onSelectBaseGeneralsFolder);
         }
-        UiKit.button(folder, UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
+        UiKit.button(folderDetails[0], UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
             getString(R.string.setup_button_clear_game_folder), this::onClearGameFolder);
         if (!generals && getBaseGeneralsPath() != null) {
-            UiKit.button(folder, UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
+            UiKit.button(folderDetails[0], UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
                 getString(R.string.setup_button_clear_base_generals), this::onClearBaseGeneralsFolder);
         }
 
-        // GeneralsX @bugfix Android port 01/08/2026 kept above the advanced
-        // settings -- signing into GeneralsOnline is a primary action most
-        // people want right after picking their game folder, not something to
-        // bury under settings most players never touch.
+        // Keep the existing account entry point intact; this UI pass does not
+        // change or extend the online service integration.
         buildGeneralsOnlineSection(page);
-    }
-
-    // GeneralsX @feature Android port 18/10/2026 PLAN-030: where each game takes what its own folder
-    // lacks, in one place, with a check that it is there. Generals borrows the pictures it lacks
-    // from Zero Hour's TexturesZH.big (GeneralsZHActivity.writeZeroHourArtPath); Zero Hour reads the
-    // original Generals archives (the base folder, or ZH_Generals / next to the game folder).
-    private void buildDataSourcesRow(LinearLayout card, boolean generals) {
-        if (generals) {
-            String zh = getSavedGamePath(this, GAME_ZERO_HOUR);
-            if (zh == null || zh.isEmpty()) {
-                UiKit.chip(card, R.drawable.ic_gzh_info, getString(R.string.setup_sources_zh_art_no_folder),
-                    R.color.gzh_status_warn, R.color.gzh_surface_container_high);
-            } else if (findFileIgnoreCase(new File(zh), "TexturesZH.big")) {
-                UiKit.chip(card, R.drawable.ic_gzh_check, getString(R.string.setup_sources_zh_art_ok, zh),
-                    R.color.gzh_status_ok, R.color.gzh_surface_container_high);
-            } else {
-                UiKit.chip(card, R.drawable.ic_gzh_info, getString(R.string.setup_sources_zh_art_missing, zh),
-                    R.color.gzh_status_warn, R.color.gzh_surface_container_high);
-            }
-            return;
-        }
-        String base = getBaseGeneralsPath();
-        if (base != null && !base.isEmpty()) {
-            UiKit.chip(card, R.drawable.ic_gzh_check, getString(R.string.setup_sources_base_ok, base),
-                R.color.gzh_status_ok, R.color.gzh_surface_container_high);
-        } else {
-            UiKit.supporting(card, getString(R.string.setup_sources_base_auto));
-        }
-    }
-
-    private static boolean findFileIgnoreCase(File dir, String name) {
-        String[] names = dir.list();
-        if (names == null) {
-            return false;
-        }
-        for (String n : names) {
-            if (n.equalsIgnoreCase(name)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     // ------------------------------------------------------------ Updates

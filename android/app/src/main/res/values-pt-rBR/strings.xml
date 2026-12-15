@@ -232,8 +232,8 @@
 
     <!-- Launcher bottom navigation + short render-backend names -->
     <string name="nav_tab_home">Início</string>
-    <string name="nav_tab_graphics">Gráficos</string>
-    <string name="nav_tab_interface">Interface</string>
+    <string name="nav_tab_graphics">Desempenho</string>
+    <string name="nav_tab_interface">Personalizar</string>
     <string name="nav_tab_tools">Ferramentas</string>
     <string name="nav_tab_help">Ajuda</string>
     <string name="setup_render_backend_gles_short">GLES</string>
