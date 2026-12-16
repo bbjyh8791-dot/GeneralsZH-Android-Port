@@ -233,8 +233,8 @@
     <!-- Launcher bottom navigation + short render-backend names -->
     <string name="nav_tab_home">홈</string>
     <string name="nav_tab_graphics">성능</string>
-    <string name="nav_tab_interface">사용자 지정</string>
-    <string name="nav_tab_tools">도구</string>
+    <string name="nav_tab_interface">설정</string>
+    <string name="nav_tab_tools">콘텐츠</string>
     <string name="nav_tab_help">도움말</string>
     <string name="setup_render_backend_gles_short">GLES</string>
     <string name="setup_render_backend_gles_angle_short">ANGLE</string>
