@@ -649,6 +649,16 @@ static void buildFilteredResolutions()
 	// mismatch. The existing pillarbox mechanism still centers/letterboxes
 	// whichever of these doesn't exactly fill the native screen, exactly as
 	// it already does for the native entry today.
+	// Fixed-height launcher presets; preserve native aspect ratio and UI baseline.
+	for (int targetH : {720, 1080, 1440}) {
+		if (targetH >= nativeH || nativeH <= 0) continue;
+		int targetW = (int)(static_cast<long long>(nativeW) * targetH / nativeH) & ~1;
+		if (targetW < DEFAULT_DISPLAY_WIDTH || targetW >= nativeW) continue;
+		bool duplicate = false;
+		for (const auto& entry : s_filteredResolutions)
+			if (entry.w == targetW && entry.h == targetH && entry.bits == 32) duplicate = true;
+		if (!duplicate) s_filteredResolutions.push_back({targetW, targetH, 32});
+	}
 	for (int pct : {85, 70, 55}) {
 		int w = (nativeW * pct / 100) & ~1;
 		int h = (nativeH * pct / 100) & ~1;

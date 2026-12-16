@@ -454,6 +454,7 @@ public class SetupActivity extends Activity {
             case TAB_GRAPHICS:
                 buildPerformancePresetsSection(page);
                 buildShadowControlsSection(page);
+                buildResolutionSection(page);
                 buildFpsControlSection(page);
                 if (!RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) buildRenderScaleSection(page);
                 buildShellMapSection(page);
@@ -2367,6 +2368,67 @@ public class SetupActivity extends Activity {
         int safe = Math.max(0, Math.min(PERFORMANCE_PRESET_UPSCALE.length - 1, index));
         writeUpscaleMode(PERFORMANCE_PRESET_UPSCALE[safe]);
         writeShellMapDisabled(safe <= 1);
+    }
+
+    // Engine-native resolution choices; logical and render dimensions stay in sync.
+    private static final int[] RENDER_HEIGHT_PRESETS = { 480, 540, 720, 1080, 1440 };
+    private int[] resolutionForHeight(int height) {
+        int[] nativeSize = screenSize();
+        if (height < 600 || height >= nativeSize[1]) return null; // Engine UI baseline.
+        int width = ((int) Math.round((double) nativeSize[0] * height / nativeSize[1])) & ~1;
+        if (width < 800 || width >= nativeSize[0]) return null;
+        return new int[] { width, height };
+    }
+    private int[] readGameResolution() {
+        java.util.Map<String, String> options = readKeyValueFile(optionsIniFile());
+        String value = options.get("Resolution");
+        if (value == null) value = readKeyValueFile(defaultOptionsIniFile()).get("Resolution");
+        if (value != null) {
+            String[] parts = value.trim().split("\\s+");
+            if (parts.length >= 2) try {
+                int width = Integer.parseInt(parts[0]) & ~1, height = Integer.parseInt(parts[1]);
+                if (width >= 800 && height >= 600) return new int[] { width, height };
+            } catch (NumberFormatException ignored) { }
+        }
+        return screenSize();
+    }
+    private void writeGameResolution(int width, int height) {
+        File file = optionsIniFile();
+        java.util.LinkedHashMap<String, String> prefs = new java.util.LinkedHashMap<>(
+            file.isFile() ? readKeyValueFile(file) : readKeyValueFile(defaultOptionsIniFile()));
+        prefs.put("Resolution", (width & ~1) + " " + height);
+        writeKeyValueFile(file, prefs);
+    }
+    private void buildResolutionSection(LinearLayout root) {
+        int[] nativeSize = screenSize();
+        java.util.ArrayList<int[]> modes = new java.util.ArrayList<>();
+        java.util.ArrayList<CharSequence> labels = new java.util.ArrayList<>();
+        for (int height : RENDER_HEIGHT_PRESETS) {
+            int[] size = resolutionForHeight(height);
+            if (size == null) continue;
+            boolean duplicate = false;
+            for (int[] existing : modes)
+                if (existing[0] == size[0] && existing[1] == size[1]) duplicate = true;
+            if (!duplicate) { modes.add(size); labels.add(height + "p"); }
+        }
+        if (modes.isEmpty()) return;
+        modes.add(nativeSize);
+        labels.add(getString(R.string.setup_resolution_original));
+        LinearLayout card = UiKit.card(root);
+        UiKit.sectionHeader(card, R.drawable.ic_gzh_display, getString(R.string.setup_resolution_title), false);
+        int[] current = readGameResolution();
+        int selected = -1;
+        for (int i = 0; i < modes.size(); i++)
+            if (modes.get(i)[0] == current[0] && modes.get(i)[1] == current[1]) selected = i;
+        final TextView status = UiKit.supporting(card,
+            getString(R.string.setup_resolution_current, current[0], current[1]));
+        UiKit.segmented(card, labels.toArray(new CharSequence[0]), selected, index -> {
+            int[] chosen = modes.get(Math.max(0, Math.min(modes.size() - 1, index)));
+            writeGameResolution(chosen[0], chosen[1]);
+            status.setText(getString(R.string.setup_resolution_current, chosen[0], chosen[1]));
+            Toast.makeText(this, R.string.setup_resolution_saved, Toast.LENGTH_LONG).show();
+        });
+        UiKit.helpText(card, getString(R.string.setup_resolution_help));
     }
 
     // GeneralsX @feature Android port 17/12/2026 Native shadow controls.
