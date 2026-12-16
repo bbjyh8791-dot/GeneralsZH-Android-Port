@@ -5,17 +5,13 @@ permissions:
   pull-requests: write
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  # Full native builds are manual to keep routine launcher and localization
+  # commits from consuming Actions minutes. Use Actions > GeneralsX CI > Run workflow.
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 jobs:
   detect-changes:
