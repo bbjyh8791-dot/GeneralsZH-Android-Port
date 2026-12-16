@@ -1024,9 +1024,10 @@ public class SetupActivity extends Activity {
             getString(R.string.mods_title), false);
         UiKit.supporting(mods, installedMods.isEmpty()
             ? getString(R.string.mods_home_none)
-            : getString(R.string.mods_home_enabled, modsOn));
+            : modsOn == 0 ? getString(R.string.mods_home_all_off, installedMods.size())
+                : getString(R.string.mods_home_enabled, modsOn));
         UiKit.button(mods, UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
-            getString(R.string.mods_import_title),
+            getString(R.string.mods_title),
             () -> startActivityForResult(new Intent(this, ModManagerActivity.class), REQUEST_MODS));
 
         LinearLayout maps = UiKit.card(page);
