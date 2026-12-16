@@ -758,4 +758,11 @@
     <string name="setup_shadow_clouds_desc">نقشهٔ متحرک سایهٔ ابرها را فعال یا غیرفعال کنید.</string>
     <string name="setup_shadow_help">تغییرات در Options.ini ذخیره می‌شوند. برای اعمال آن‌ها بازی را دوباره اجرا کنید.</string>
     <string name="setup_shadow_saved">تنظیمات سایه ذخیره شد. برای اعمال آن بازی را دوباره اجرا کنید.</string>
+
+    <!-- Native engine resolution choices. -->
+    <string name="setup_resolution_title">وضوح رندر</string>
+    <string name="setup_resolution_help">گزینه‌های 480p و 540p پنهان هستند، زیرا رابط بازی به حداقل ۶۰۰ پیکسل ارتفاع منطقی نیاز دارد. نسبت تصویر نمایشگر حفظ می‌شود و وضوح بالاتر از نمایشگر ارائه نمی‌شود. برای اعمال تغییر، بازی را دوباره اجرا کنید.</string>
+    <string name="setup_resolution_current">وضوح فعلی: %1$d × %2$d</string>
+    <string name="setup_resolution_saved">وضوح ذخیره شد. برای اعمال آن بازی را دوباره اجرا کنید.</string>
+    <string name="setup_resolution_original">اصلی (۱۰۰٪)</string>
 </resources>

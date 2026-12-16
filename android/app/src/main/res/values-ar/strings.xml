@@ -758,4 +758,11 @@
     <string name="setup_shadow_clouds_desc">تشغيل أو إيقاف خريطة ظلال السحب المتحركة.</string>
     <string name="setup_shadow_help">تُحفظ التغييرات في Options.ini. أعد تشغيل اللعبة لتطبيقها.</string>
     <string name="setup_shadow_saved">تم حفظ إعدادات الظلال. أعد تشغيل اللعبة لتطبيقها.</string>
+
+    <!-- Native engine resolution choices. -->
+    <string name="setup_resolution_title">دقة التصيير</string>
+    <string name="setup_resolution_help">تم إخفاء 480p و540p لأن واجهة اللعبة تحتاج إلى ارتفاع منطقي لا يقل عن 600 بكسل. تحافظ الخيارات على نسبة أبعاد شاشتك، ولا تظهر دقات أعلى من دقة الشاشة. أعد تشغيل اللعبة لتطبيق التغيير.</string>
+    <string name="setup_resolution_current">الدقة الحالية: %1$d × %2$d</string>
+    <string name="setup_resolution_saved">تم حفظ الدقة. أعد تشغيل اللعبة لتطبيقها.</string>
+    <string name="setup_resolution_original">الأصلية (100%)</string>
 </resources>

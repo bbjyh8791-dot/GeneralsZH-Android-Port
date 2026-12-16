@@ -759,4 +759,11 @@
     <string name="setup_shadow_clouds_desc">Die animierte Wolkenschattentextur aktivieren oder deaktivieren.</string>
     <string name="setup_shadow_help">Änderungen werden in Options.ini gespeichert. Starte das Spiel neu, um sie anzuwenden.</string>
     <string name="setup_shadow_saved">Schatteneinstellungen gespeichert. Starte das Spiel neu, um sie anzuwenden.</string>
+
+    <!-- Native engine resolution choices. -->
+    <string name="setup_resolution_title">Render-Auflösung</string>
+    <string name="setup_resolution_help">480p und 540p sind ausgeblendet, da die Spieloberfläche mindestens 600 Pixel logische Höhe benötigt. Die Auswahl behält das Seitenverhältnis bei; höhere Auflösungen als der Bildschirm werden nicht angeboten. Starte das Spiel neu, um die Änderung anzuwenden.</string>
+    <string name="setup_resolution_current">Aktuelle Auflösung: %1$d × %2$d</string>
+    <string name="setup_resolution_saved">Auflösung gespeichert. Starte das Spiel neu, um sie anzuwenden.</string>
+    <string name="setup_resolution_original">Original (100 %)</string>
 </resources>

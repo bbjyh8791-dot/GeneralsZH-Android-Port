@@ -765,4 +765,11 @@
     <string name="setup_shadow_clouds_desc">Enable or disable the animated cloud-shadow map.</string>
     <string name="setup_shadow_help">Changes are saved to Options.ini. Restart the game to apply them.</string>
     <string name="setup_shadow_saved">Shadow settings saved. Restart the game to apply them.</string>
+
+    <!-- Native engine resolution choices. -->
+    <string name="setup_resolution_title">Render resolution</string>
+    <string name="setup_resolution_help">480p and 540p are hidden because the game interface requires at least 600 pixels of logical height. Choices keep your screen aspect ratio; resolutions above your display are not offered. Restart the game to apply changes.</string>
+    <string name="setup_resolution_current">Current resolution: %1$d × %2$d</string>
+    <string name="setup_resolution_saved">Resolution saved. Restart the game to apply it.</string>
+    <string name="setup_resolution_original">Original (100%)</string>
 </resources>
