@@ -326,17 +326,17 @@ public abstract class BasePacksActivity extends Activity {
 
         clearSearchButton = link("×", MUTED, v -> searchBox.setText(""));
         clearSearchButton.setTextSize(22);
-        clearSearchButton.setContentDescription(getString(R.string.lib_cancel));
+        clearSearchButton.setContentDescription(getString(R.string.lib_search_clear));
         clearSearchButton.setVisibility(View.INVISIBLE);
         libraryTools.addView(clearSearchButton, lp(-2, -2, 0));
 
         sortButton = link("A–Z", ACCENT, v -> {
             alphabeticalSort = !alphabeticalSort;
             sortButton.setText(alphabeticalSort ? "↕" : "A–Z");
-            sortButton.setContentDescription(getString(L.title));
+            sortButton.setContentDescription(getString(alphabeticalSort ? R.string.lib_sort_default : R.string.lib_sort_alphabetical));
             render(cachedPacks);
         });
-        sortButton.setContentDescription(getString(L.title));
+        sortButton.setContentDescription(getString(R.string.lib_sort_alphabetical));
         libraryTools.addView(sortButton, lp(-2, -2, 0));
         root.addView(libraryTools, lp(-1, -2, 18));
 
