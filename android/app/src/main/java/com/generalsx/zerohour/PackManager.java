@@ -535,7 +535,11 @@ public final class PackManager {
                     String prefix = base.toLowerCase(Locale.ROOT) + ".";
                     for (String f : all) {
                         countMapScanWork(scanWork);
-                        if (parentOf(f).equals(dir) && nameOf(f).toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                        String candidateName = nameOf(f).toLowerCase(Locale.ROOT);
+                        boolean mapPayload = parentOf(f).equals(dir) && candidateName.startsWith(prefix);
+                        boolean previewPayload = parentOf(f).equals(dir)
+                            && isMapPreviewFor(candidateName, base.toLowerCase(Locale.ROOT));
+                        if (mapPayload || previewPayload) {
                             it.files.add(new FileRef(f, nameOf(f)));
                         }
                     }
@@ -548,6 +552,19 @@ public final class PackManager {
                 p.items.add(it);
             }
         }
+    }
+
+    private static boolean isMapPreviewFor(String filename, String mapBase) {
+        int dot = filename.lastIndexOf('.');
+        if (dot <= 0) return false;
+        String ext = filename.substring(dot);
+        if (!(".png".equals(ext) || ".jpg".equals(ext) || ".jpeg".equals(ext) || ".webp".equals(ext))) {
+            return false;
+        }
+        String stem = filename.substring(0, dot);
+        return stem.equals(mapBase) || stem.equals(mapBase + "_preview")
+            || stem.equals(mapBase + "-preview") || stem.equals(mapBase + "_thumbnail")
+            || stem.equals(mapBase + "-thumbnail");
     }
 
     static void scanBig(File filesDir, Pack p) throws IOException {
