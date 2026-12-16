@@ -741,4 +741,5 @@
     <string name="setup_fps_gles_only">Ograničenje kadrov dostupno s rodnym GLES. Prejdite s Vulkan na GLES.</string>
     <string name="setup_fps_help">Avtomatično slěduje ekranu. Fiksne granice koriste programno rasporedjenje. Bez ograničenja isključuje vsync. Realny FPS zavisi od napravy. Dostupno samo za rodny GLES.</string>
     <string name="setup_fps_saved">Nastavka FPS sačuvana. Restartujte igru.</string>
+    <string name="setup_folder_details_hint">Pokaž putanju igre i stanje datotek</string>
 </resources>
