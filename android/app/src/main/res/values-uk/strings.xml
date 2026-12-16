@@ -720,4 +720,25 @@
     </string-array>
     <string name="setup_disable_shell_map">Вимкнути анімований фон меню</string>
     <string name="setup_disable_shell_map_desc">Використовувати статичний фон замість рухомої 3D-мапи, щоб зменшити навантаження на графічний процесор.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">РЕЖИМИ ПРОДУКТИВНОСТІ</string>
+    <string name="setup_perf_extreme_saver">Максимальна економія</string>
+    <string name="setup_perf_low">Низький</string>
+    <string name="setup_perf_balanced">Збалансований</string>
+    <string name="setup_perf_high">Високий</string>
+    <string name="setup_perf_desc_50">Внутрішня роздільність 50% • анімований фон меню вимкнено</string>
+    <string name="setup_perf_desc_59">Внутрішня роздільність 59% • анімований фон меню вимкнено</string>
+    <string name="setup_perf_desc_77">Внутрішня роздільність 77% • стандартний фон меню</string>
+    <string name="setup_perf_desc_100">Внутрішня роздільність 100% • повна роздільність рендерингу</string>
+    <string name="setup_perf_help">Зменшення роздільності рендерингу знижує навантаження на GPU. Швидкість симуляції та деталізація юнітів не змінюються.</string>
+    <string name="setup_perf_applied">Режим продуктивності збережено. Перезапустіть гру для застосування.</string>
+    <string name="setup_fps_title">КЕРУВАННЯ FPS</string>
+    <string name="setup_fps_auto">Авто</string>
+    <string name="setup_fps_auto_desc">Авто • відповідно до частоти оновлення екрана</string>
+    <string name="setup_fps_unlimited_desc">Без обмежень • без програмного ліміту та VSync</string>
+    <string name="setup_fps_fixed_desc">Максимум %1$d FPS • програмне керування кадрами</string>
+    <string name="setup_fps_gles_only">Обмеження кадрів доступне з нативним GLES. Перемкніть Vulkan на GLES.</string>
+    <string name="setup_fps_help">Авто відповідає налаштуванням екрана та VSync. Фіксовані ліміти використовують програмне керування кадрами. Без обмежень вимикає VSync. Реальний FPS залежить від пристрою. Лише нативний GLES.</string>
+    <string name="setup_fps_saved">Налаштування FPS збережено. Перезапустіть гру для застосування.</string>
 </resources>
