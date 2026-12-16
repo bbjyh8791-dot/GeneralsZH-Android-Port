@@ -999,28 +999,57 @@ public class SetupActivity extends Activity {
         }
     }
 
-    // Mods, maps, control bars and replays share one tools-library card.
+    // Content is split into focused cards so each library is easy to scan and open.
+    // Keep every label sourced from Android resources so the selected locale is respected.
     private void buildContentHubSection(LinearLayout page) {
-        LinearLayout library = UiKit.card(page);
-        UiKit.sectionHeader(library, R.drawable.ic_gzh_folder,
+        LinearLayout overview = UiKit.card(page);
+        UiKit.sectionHeader(overview, R.drawable.ic_gzh_folder,
             getString(R.string.nav_tab_tools), false);
+        String gameName = getString(isGeneralsSelected(this)
+            ? R.string.setup_title_generals : R.string.setup_title);
+        UiKit.supporting(overview, gameName);
         java.util.List<ModManager.Mod> installedMods = ModManager.listMods(this);
         int modsOn = 0;
-        for (ModManager.Mod mod : installedMods) if (mod.enabled) modsOn++;
-        UiKit.listRow(library, R.drawable.ic_gzh_folder, getString(R.string.mods_title),
+        for (ModManager.Mod mod : installedMods) {
+            if (mod.enabled) modsOn++;
+        }
+        UiKit.chip(overview, R.drawable.ic_gzh_folder,
             installedMods.isEmpty() ? getString(R.string.mods_home_none)
                 : modsOn == 0 ? getString(R.string.mods_home_all_off, installedMods.size())
                 : getString(R.string.mods_home_enabled, modsOn),
+            R.color.gzh_on_surface_variant, R.color.gzh_surface_container_high);
+
+        LinearLayout mods = UiKit.card(page);
+        UiKit.sectionHeader(mods, R.drawable.ic_gzh_folder,
+            getString(R.string.mods_title), false);
+        UiKit.supporting(mods, installedMods.isEmpty()
+            ? getString(R.string.mods_home_none)
+            : getString(R.string.mods_home_enabled, modsOn));
+        UiKit.button(mods, UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
+            getString(R.string.mods_import_title),
             () -> startActivityForResult(new Intent(this, ModManagerActivity.class), REQUEST_MODS));
-        UiKit.divider(library);
-        UiKit.listRow(library, R.drawable.ic_gzh_display, getString(R.string.maps_title),
-            getString(R.string.maps_add_hint), () -> openPackLibrary(MapLibraryActivity.class));
-        UiKit.divider(library);
-        UiKit.listRow(library, R.drawable.ic_gzh_sliders, getString(R.string.cb_title),
-            getString(R.string.cb_add_hint), () -> openPackLibrary(ControlBarLibraryActivity.class));
-        UiKit.divider(library);
-        UiKit.listRow(library, R.drawable.ic_gzh_play, getString(R.string.replaycheck_title),
-            getString(R.string.replaycheck_row_note),
+
+        LinearLayout maps = UiKit.card(page);
+        UiKit.sectionHeader(maps, R.drawable.ic_gzh_display,
+            getString(R.string.maps_title), false);
+        UiKit.supporting(maps, getString(R.string.maps_add_hint));
+        UiKit.button(maps, UiKit.BTN_TONAL, R.drawable.ic_gzh_display,
+            getString(R.string.maps_title), () -> openPackLibrary(MapLibraryActivity.class));
+
+        LinearLayout controlBars = UiKit.card(page);
+        UiKit.sectionHeader(controlBars, R.drawable.ic_gzh_sliders,
+            getString(R.string.cb_title), false);
+        UiKit.supporting(controlBars, getString(R.string.cb_add_hint));
+        UiKit.button(controlBars, UiKit.BTN_TONAL, R.drawable.ic_gzh_sliders,
+            getString(R.string.cb_title),
+            () -> openPackLibrary(ControlBarLibraryActivity.class));
+
+        LinearLayout replays = UiKit.card(page);
+        UiKit.sectionHeader(replays, R.drawable.ic_gzh_play,
+            getString(R.string.replaycheck_title), false);
+        UiKit.supporting(replays, getString(R.string.replaycheck_row_note));
+        UiKit.button(replays, UiKit.BTN_TONAL, R.drawable.ic_gzh_play,
+            getString(R.string.replaycheck_title),
             () -> startActivity(new Intent(this, ReplayCheckActivity.class)));
     }
 
