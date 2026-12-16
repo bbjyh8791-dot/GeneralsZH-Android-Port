@@ -721,4 +721,25 @@
     </string-array>
     <string name="setup_disable_shell_map">Animierten Menühintergrund deaktivieren</string>
     <string name="setup_disable_shell_map_desc">Einen statischen Menühintergrund statt der animierten 3D-Karte verwenden, um die GPU zu entlasten.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">LEISTUNGSMODI</string>
+    <string name="setup_perf_extreme_saver">Maximale Schonung</string>
+    <string name="setup_perf_low">Niedrig</string>
+    <string name="setup_perf_balanced">Ausgewogen</string>
+    <string name="setup_perf_high">Hoch</string>
+    <string name="setup_perf_desc_50">50 % interne Auflösung • animierter Menühintergrund aus</string>
+    <string name="setup_perf_desc_59">59 % interne Auflösung • animierter Menühintergrund aus</string>
+    <string name="setup_perf_desc_77">77 % interne Auflösung • normaler Menühintergrund</string>
+    <string name="setup_perf_desc_100">100 % interne Auflösung • volle Renderauflösung</string>
+    <string name="setup_perf_help">Eine niedrigere Renderauflösung reduziert die GPU-Last. Simulationsgeschwindigkeit und Einheitendetails bleiben unverändert.</string>
+    <string name="setup_perf_applied">Leistungsmodus gespeichert. Zum Anwenden das Spiel neu starten.</string>
+    <string name="setup_fps_title">BILDRATENSTEUERUNG</string>
+    <string name="setup_fps_auto">Auto</string>
+    <string name="setup_fps_auto_desc">Auto • folgt der Bildwiederholrate</string>
+    <string name="setup_fps_unlimited_desc">Unbegrenzt • kein Softwarelimit oder VSync</string>
+    <string name="setup_fps_fixed_desc">Maximal %1$d FPS • Software-Frame-Pacing</string>
+    <string name="setup_fps_gles_only">Die Begrenzung ist nur mit dem nativen GLES-Renderer verfügbar. Wechsle von Vulkan zu GLES.</string>
+    <string name="setup_fps_help">Auto folgt der Anzeige und VSync. Feste Limits nutzen Software-Frame-Pacing. Unbegrenzt deaktiviert VSync. Die tatsächliche FPS hängt vom Gerät ab. Nur für natives GLES, nicht Vulkan.</string>
+    <string name="setup_fps_saved">Bildratenlimit gespeichert. Zum Anwenden das Spiel neu starten.</string>
 </resources>
