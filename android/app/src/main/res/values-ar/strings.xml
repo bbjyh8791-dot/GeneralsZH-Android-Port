@@ -720,4 +720,25 @@
     <string name="hotkey_ui_default_profile">الافتراضي</string>
     <string name="setup_disable_shell_map">إيقاف خلفية القائمة المتحركة</string>
     <string name="setup_disable_shell_map_desc">استخدام خلفية ثابتة للقائمة بدلاً من خريطة ثلاثية الأبعاد متحركة لتخفيف الحمل على معالج الرسوميات.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">أوضاع الأداء</string>
+    <string name="setup_perf_extreme_saver">توفير فائق</string>
+    <string name="setup_perf_low">منخفض</string>
+    <string name="setup_perf_balanced">متوازن</string>
+    <string name="setup_perf_high">مرتفع</string>
+    <string name="setup_perf_desc_50">دقة تصيير داخلية 50٪ • خلفية القائمة المتحركة متوقفة</string>
+    <string name="setup_perf_desc_59">دقة تصيير داخلية 59٪ • خلفية القائمة المتحركة متوقفة</string>
+    <string name="setup_perf_desc_77">دقة تصيير داخلية 77٪ • خلفية القائمة العادية</string>
+    <string name="setup_perf_desc_100">دقة تصيير داخلية 100٪ • دقة التصيير الكاملة</string>
+    <string name="setup_perf_help">تقليل دقة التصيير يخفف الحمل على معالج الرسوميات. هذه الأوضاع لا تغيّر سرعة المحاكاة أو تفاصيل الوحدات.</string>
+    <string name="setup_perf_applied">تم حفظ وضع الأداء. أعد تشغيل اللعبة لتطبيقه.</string>
+    <string name="setup_fps_title">التحكم بمعدل الإطارات</string>
+    <string name="setup_fps_auto">تلقائي</string>
+    <string name="setup_fps_auto_desc">تلقائي • يتبع معدل تحديث الشاشة</string>
+    <string name="setup_fps_unlimited_desc">غير محدود • دون حد برمجي أو مزامنة رأسية</string>
+    <string name="setup_fps_fixed_desc">حد أقصى %1$d إطاراً/ثانية • تنظيم برمجي للإطارات</string>
+    <string name="setup_fps_gles_only">التحكم بمعدل الإطارات متاح مع محرك GLES الأصلي. بدّل من Vulkan إلى GLES لاستخدامه.</string>
+    <string name="setup_fps_help">يتبع الوضع التلقائي معدل تحديث الشاشة وسلوك المزامنة. تستخدم الحدود الثابتة تنظيماً برمجياً للإطارات. الوضع غير المحدود يعطّل المزامنة والحد البرمجي. يعتمد المعدل الفعلي على أداء الجهاز. هذا الخيار يعمل مع GLES الأصلي وليس Vulkan.</string>
+    <string name="setup_fps_saved">تم حفظ إعداد معدل الإطارات. أعد تشغيل اللعبة لتطبيقه.</string>
 </resources>
