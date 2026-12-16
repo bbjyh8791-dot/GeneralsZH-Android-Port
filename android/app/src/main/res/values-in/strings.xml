@@ -715,4 +715,15 @@
     <string name="lib_search_clear">Hapus pencarian</string>
     <string name="lib_sort_alphabetical">Urutkan alfabetis</string>
     <string name="lib_sort_default">Pulihkan urutan bawaan</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">Bayangan dan pencahayaan</string>
+    <string name="setup_shadow_3d_title">Bayangan 3D</string>
+    <string name="setup_shadow_3d_desc">Aktifkan atau nonaktifkan bayangan volumetrik 3D.</string>
+    <string name="setup_shadow_2d_title">Bayangan objek 2D</string>
+    <string name="setup_shadow_2d_desc">Aktifkan atau nonaktifkan bayangan proyeksi objek.</string>
+    <string name="setup_shadow_clouds_title">Bayangan awan</string>
+    <string name="setup_shadow_clouds_desc">Aktifkan atau nonaktifkan peta bayangan awan animasi.</string>
+    <string name="setup_shadow_help">Perubahan disimpan ke Options.ini. Mulai ulang game untuk menerapkannya.</string>
+    <string name="setup_shadow_saved">Pengaturan bayangan disimpan. Mulai ulang game untuk menerapkannya.</string>
 </resources>
