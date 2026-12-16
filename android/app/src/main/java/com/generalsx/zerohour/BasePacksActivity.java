@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
@@ -29,6 +31,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -404,6 +407,7 @@ public abstract class BasePacksActivity extends Activity {
 
     private View packRow(final PackManager.Pack p) {
         LinearLayout row = card();
+        addPackPreview(row, p);
 
         LinearLayout top = new LinearLayout(this);
         top.setOrientation(LinearLayout.HORIZONTAL);
@@ -467,6 +471,70 @@ public abstract class BasePacksActivity extends Activity {
         actions.addView(link(getString(R.string.lib_remove), DANGER, v -> confirmRemove(p)));
         if (!selectionMode) row.addView(actions, lp(-1, -2, 6));
         return row;
+    }
+
+    /**
+     * Shows a real image shipped with a map pack when it has an explicitly named
+     * preview/thumbnail (or an image matching the map name). No generated or
+     * unrelated artwork is used; packs without a suitable image keep the text card.
+     */
+    private void addPackPreview(LinearLayout row, PackManager.Pack pack) {
+        if (pm == null || pm.kind() != PackManager.Kind.MAPS || pack.items.isEmpty()) return;
+        PackManager.Item item = pack.items.get(0);
+        File filesRoot = new File(new File(pm.storeDir(), pack.id), "files");
+        File chosen = null;
+        String mapBase = item.name.toLowerCase(Locale.ROOT);
+        for (PackManager.FileRef ref : item.files) {
+            String name = new File(ref.src).getName().toLowerCase(Locale.ROOT);
+            if (!isPreviewImage(name)) continue;
+            String stem = name.substring(0, name.lastIndexOf('.'));
+            if (stem.equals(mapBase)) {
+                chosen = new File(filesRoot, ref.src);
+                break;
+            }
+        }
+        if (chosen == null) {
+            for (PackManager.FileRef ref : item.files) {
+                String name = new File(ref.src).getName().toLowerCase(Locale.ROOT);
+                if (isPreviewImage(name) && (name.contains("preview") || name.contains("thumbnail"))) {
+                    chosen = new File(filesRoot, ref.src);
+                    break;
+                }
+            }
+        }
+        if (chosen == null || !chosen.isFile() || chosen.length() <= 0 || chosen.length() > 12L * 1024L * 1024L) return;
+        try {
+            String rootPath = filesRoot.getCanonicalPath() + File.separator;
+            if (!chosen.getCanonicalPath().startsWith(rootPath)) return;
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(chosen.getAbsolutePath(), bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return;
+            int sample = 1;
+            while (bounds.outWidth / sample > dp(640) || bounds.outHeight / sample > dp(360)) sample *= 2;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inSampleSize = sample;
+            options.inPreferredConfig = Bitmap.Config.RGB_565;
+            Bitmap bitmap = BitmapFactory.decodeFile(chosen.getAbsolutePath(), options);
+            if (bitmap == null) return;
+            ImageView preview = new ImageView(this);
+            preview.setImageBitmap(bitmap);
+            preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            preview.setContentDescription(pack.name);
+            preview.setBackground(round(CARD_HI, 14));
+            preview.setClipToOutline(true);
+            LinearLayout.LayoutParams imageLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(132));
+            imageLp.bottomMargin = dp(12);
+            row.addView(preview, 0, imageLp);
+        } catch (Exception ignored) {
+            // A missing/unsupported optional preview must never hide the map pack.
+        }
+    }
+
+    private boolean isPreviewImage(String name) {
+        return name.endsWith(".png") || name.endsWith(".jpg") || name.endsWith(".jpeg")
+            || name.endsWith(".webp");
     }
 
     private AlertDialog.Builder dialog() {
