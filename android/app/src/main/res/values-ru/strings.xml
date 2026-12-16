@@ -723,4 +723,25 @@
     </string-array>
     <string name="setup_disable_shell_map">Отключить анимированный фон меню</string>
     <string name="setup_disable_shell_map_desc">Использовать статичный фон вместо трёхмерной карты меню, чтобы снизить нагрузку на графический процессор.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">РЕЖИМЫ ПРОИЗВОДИТЕЛЬНОСТИ</string>
+    <string name="setup_perf_extreme_saver">Максимальная экономия</string>
+    <string name="setup_perf_low">Низкий</string>
+    <string name="setup_perf_balanced">Сбалансированный</string>
+    <string name="setup_perf_high">Высокий</string>
+    <string name="setup_perf_desc_50">Внутреннее разрешение 50% • анимированный фон меню выключен</string>
+    <string name="setup_perf_desc_59">Внутреннее разрешение 59% • анимированный фон меню выключен</string>
+    <string name="setup_perf_desc_77">Внутреннее разрешение 77% • стандартный фон меню</string>
+    <string name="setup_perf_desc_100">Внутреннее разрешение 100% • полное разрешение рендеринга</string>
+    <string name="setup_perf_help">Снижение разрешения рендеринга уменьшает нагрузку на GPU. Скорость симуляции и детализация юнитов не меняются.</string>
+    <string name="setup_perf_applied">Режим производительности сохранён. Перезапустите игру для применения.</string>
+    <string name="setup_fps_title">УПРАВЛЕНИЕ FPS</string>
+    <string name="setup_fps_auto">Авто</string>
+    <string name="setup_fps_auto_desc">Авто • частота обновления экрана</string>
+    <string name="setup_fps_unlimited_desc">Без ограничений • без программного лимита и VSync</string>
+    <string name="setup_fps_fixed_desc">Максимум %1$d FPS • программное управление кадрами</string>
+    <string name="setup_fps_gles_only">Ограничение кадров доступно с нативным GLES. Переключите Vulkan на GLES.</string>
+    <string name="setup_fps_help">Авто следует настройкам экрана и VSync. Фиксированные лимиты используют программное управление кадрами. Без ограничений отключает VSync. Реальный FPS зависит от устройства. Только нативный GLES.</string>
+    <string name="setup_fps_saved">Настройка FPS сохранена. Перезапустите игру для применения.</string>
 </resources>
