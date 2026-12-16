@@ -748,4 +748,15 @@
     <string name="lib_search_clear">Suche löschen</string>
     <string name="lib_sort_alphabetical">Alphabetisch sortieren</string>
     <string name="lib_sort_default">Standardreihenfolge wiederherstellen</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">Schatten und Beleuchtung</string>
+    <string name="setup_shadow_3d_title">3D-Schatten</string>
+    <string name="setup_shadow_3d_desc">Volumetrische 3D-Schatten aktivieren oder deaktivieren.</string>
+    <string name="setup_shadow_2d_title">2D-Objektschatten</string>
+    <string name="setup_shadow_2d_desc">Projizierte Schattendekals aktivieren oder deaktivieren.</string>
+    <string name="setup_shadow_clouds_title">Wolkenschatten</string>
+    <string name="setup_shadow_clouds_desc">Die animierte Wolkenschattentextur aktivieren oder deaktivieren.</string>
+    <string name="setup_shadow_help">Änderungen werden in Options.ini gespeichert. Starte das Spiel neu, um sie anzuwenden.</string>
+    <string name="setup_shadow_saved">Schatteneinstellungen gespeichert. Starte das Spiel neu, um sie anzuwenden.</string>
 </resources>
