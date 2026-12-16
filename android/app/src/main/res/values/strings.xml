@@ -754,4 +754,15 @@
     <string name="lib_search_clear">Clear search</string>
     <string name="lib_sort_alphabetical">Sort alphabetically</string>
     <string name="lib_sort_default">Restore default order</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">Performance shadows</string>
+    <string name="setup_shadow_3d_title">3D shadows</string>
+    <string name="setup_shadow_3d_desc">Enable or disable volumetric 3D shadows.</string>
+    <string name="setup_shadow_2d_title">2D object shadows</string>
+    <string name="setup_shadow_2d_desc">Enable or disable projected shadow decals.</string>
+    <string name="setup_shadow_clouds_title">Cloud shadows</string>
+    <string name="setup_shadow_clouds_desc">Enable or disable the animated cloud-shadow map.</string>
+    <string name="setup_shadow_help">Changes are saved to Options.ini. Restart the game to apply them.</string>
+    <string name="setup_shadow_saved">Shadow settings saved. Restart the game to apply them.</string>
 </resources>
