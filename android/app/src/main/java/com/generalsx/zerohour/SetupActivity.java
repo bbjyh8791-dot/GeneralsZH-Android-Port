@@ -556,8 +556,6 @@ public class SetupActivity extends Activity {
 
         // One compact navigation hub replaces several scattered entry points.
         LinearLayout shortcuts = UiKit.card(page);
-        UiKit.sectionHeader(shortcuts, R.drawable.ic_gzh_folder,
-            getString(R.string.nav_tab_tools), false);
         UiKit.listRow(shortcuts, R.drawable.ic_gzh_folder,
             getString(R.string.nav_tab_tools), getString(R.string.mods_title) + " · "
                 + getString(R.string.maps_title) + " · " + getString(R.string.cb_title)
@@ -582,7 +580,7 @@ public class SetupActivity extends Activity {
 
         // Verbose paths, archive diagnostics and folder actions remain tucked away.
         final LinearLayout[] folderDetails = new LinearLayout[1];
-        UiKit.Row folderRow = UiKit.listRow(page, R.drawable.ic_gzh_folder,
+        UiKit.listRow(page, R.drawable.ic_gzh_folder,
             getString(R.string.setup_card_game_folder),
             getString(R.string.setup_folder_details_hint), () -> {
                 LinearLayout details = folderDetails[0];
@@ -3344,7 +3342,7 @@ public class SetupActivity extends Activity {
         } else {
             File dir = new File(path);
             if (!isValidGameFolder(dir, getSelectedGame(this))) {
-                message = getString(R.string.setup_status_folder_invalid).trim();
+                message = invalidFolderMessage(dir).trim();
                 color = R.color.gzh_status_error;
             } else {
                 java.util.List<String> issues = findGameFolderIntegrityIssues(dir);
