@@ -452,14 +452,21 @@ public class SetupActivity extends Activity {
         LinearLayout page = UiKit.scrollingPage(contentHost);
         switch (tab) {
             case TAB_GRAPHICS:
+                // Keep the page in a clear tuning order: quick profile first,
+                // image quality next, frame pacing after that, renderer last.
                 buildPerformancePresetsSection(page);
-                buildShadowControlsSection(page);
+
                 buildResolutionSection(page);
-                buildFpsControlSection(page);
-                if (!RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) buildRenderScaleSection(page);
+                if (!RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) {
+                    buildRenderScaleSection(page);
+                }
+                buildShadowControlsSection(page);
                 buildShellMapSection(page);
-                buildRenderBackendSection(page);
+
+                buildFpsControlSection(page);
                 buildSimRateSection(page);
+
+                buildRenderBackendSection(page);
                 if (RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) {
                     applyRecommendedDriverIfNeeded();
                     buildCustomDriverSection(page);
