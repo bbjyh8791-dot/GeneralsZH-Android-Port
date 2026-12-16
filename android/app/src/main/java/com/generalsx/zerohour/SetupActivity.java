@@ -527,7 +527,7 @@ public class SetupActivity extends Activity {
         final LinearLayout[] folderDetails = new LinearLayout[1];
         UiKit.listRow(page, R.drawable.ic_gzh_folder,
             getString(R.string.setup_card_game_folder),
-            getString(R.string.setup_button_select_game_folder), () -> {
+            getString(R.string.setup_folder_details_hint), () -> {
                 LinearLayout details = folderDetails[0];
                 details.setVisibility(details.getVisibility() == android.view.View.VISIBLE
                     ? android.view.View.GONE : android.view.View.VISIBLE);
