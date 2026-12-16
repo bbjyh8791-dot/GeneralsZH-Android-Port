@@ -554,25 +554,10 @@ public class SetupActivity extends Activity {
         UiKit.button(game, UiKit.BTN_PRIMARY, R.drawable.ic_gzh_play,
             getString(R.string.setup_button_launch_game), this::onLaunchGame);
 
-        // One compact navigation hub replaces several scattered entry points.
-        LinearLayout shortcuts = UiKit.card(page);
-        UiKit.listRow(shortcuts, R.drawable.ic_gzh_folder,
-            getString(R.string.nav_tab_tools), getString(R.string.mods_title) + " · "
-                + getString(R.string.maps_title) + " · " + getString(R.string.cb_title)
-                + " · " + getString(R.string.replaycheck_title),
-            () -> showTab(TAB_TOOLS));
-        UiKit.divider(shortcuts);
-        UiKit.listRow(shortcuts, R.drawable.ic_gzh_display,
-            getString(R.string.nav_tab_graphics),
-            getString(R.string.setup_card_render_backend),
-            () -> showTab(TAB_GRAPHICS));
-        UiKit.divider(shortcuts);
-        UiKit.listRow(shortcuts, R.drawable.ic_gzh_sliders,
-            getString(R.string.nav_tab_interface),
-            getString(R.string.setup_card_language),
-            () -> showTab(TAB_INTERFACE));
-        UiKit.divider(shortcuts);
-        UiKit.Row onlineRow = UiKit.listRow(shortcuts, R.drawable.ic_gzh_account,
+        // Keep the online account entry on Home; the other destinations are
+        // already available from the bottom navigation and do not need duplicate shortcuts.
+        LinearLayout onlineCard = UiKit.card(page);
+        UiKit.Row onlineRow = UiKit.listRow(onlineCard, R.drawable.ic_gzh_account,
             getString(R.string.setup_card_online), "",
             () -> startActivity(new Intent(this, GeneralsOnlineActivity.class)));
         onlineStatusView = onlineRow.supporting;
