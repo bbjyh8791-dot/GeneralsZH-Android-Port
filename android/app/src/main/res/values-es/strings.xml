@@ -233,8 +233,8 @@
     <!-- Launcher bottom navigation + short render-backend names -->
     <string name="nav_tab_home">Inicio</string>
     <string name="nav_tab_graphics">Rendimiento</string>
-    <string name="nav_tab_interface">Personalizar</string>
-    <string name="nav_tab_tools">Herramientas</string>
+    <string name="nav_tab_interface">Ajustes</string>
+    <string name="nav_tab_tools">Contenido</string>
     <string name="nav_tab_help">Ayuda</string>
     <string name="setup_render_backend_gles_short">GLES</string>
     <string name="setup_render_backend_gles_angle_short">ANGLE</string>
