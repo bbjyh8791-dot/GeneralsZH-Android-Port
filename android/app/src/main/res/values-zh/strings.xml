@@ -742,4 +742,9 @@
     <string name="setup_fps_help">自动跟随屏幕刷新率和垂直同步。固定限制使用软件帧 pacing。不限模式会关闭垂直同步。实际 FPS 取决于设备，仅适用于原生 GLES。</string>
     <string name="setup_fps_saved">帧率设置已保存。请重启游戏以应用。</string>
     <string name="setup_folder_details_hint">查看游戏路径和文件状态</string>
+
+    <!-- Content-library accessibility labels. -->
+    <string name="lib_search_clear">清除搜索</string>
+    <string name="lib_sort_alphabetical">按字母顺序排序</string>
+    <string name="lib_sort_default">恢复默认顺序</string>
 </resources>
