@@ -720,4 +720,25 @@
     </string-array>
     <string name="setup_disable_shell_map">غیرفعال کردن پس‌زمینه متحرک منو</string>
     <string name="setup_disable_shell_map_desc">برای کاهش فشار بر پردازنده گرافیکی، از پس‌زمینه ثابت به‌جای نقشه سه‌بعدی متحرک استفاده شود.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">حالت‌های عملکرد</string>
+    <string name="setup_perf_extreme_saver">صرفه‌جویی بسیار زیاد</string>
+    <string name="setup_perf_low">پایین</string>
+    <string name="setup_perf_balanced">متعادل</string>
+    <string name="setup_perf_high">بالا</string>
+    <string name="setup_perf_desc_50">وضوح داخلی ۵۰٪ • پس‌زمینه متحرک منو خاموش</string>
+    <string name="setup_perf_desc_59">وضوح داخلی ۵۹٪ • پس‌زمینه متحرک منو خاموش</string>
+    <string name="setup_perf_desc_77">وضوح داخلی ۷۷٪ • پس‌زمینه معمولی منو</string>
+    <string name="setup_perf_desc_100">وضوح داخلی ۱۰۰٪ • وضوح کامل رندر</string>
+    <string name="setup_perf_help">کاهش وضوح رندر فشار روی GPU را کم می‌کند؛ سرعت شبیه‌سازی و جزئیات واحدها تغییر نمی‌کند.</string>
+    <string name="setup_perf_applied">حالت عملکرد ذخیره شد. برای اعمال، بازی را دوباره اجرا کنید.</string>
+    <string name="setup_fps_title">کنترل نرخ فریم</string>
+    <string name="setup_fps_auto">خودکار</string>
+    <string name="setup_fps_auto_desc">خودکار • مطابق نرخ نوسازی نمایشگر</string>
+    <string name="setup_fps_unlimited_desc">نامحدود • بدون سقف نرم‌افزاری یا VSync</string>
+    <string name="setup_fps_fixed_desc">حداکثر %1$d FPS • زمان‌بندی نرم‌افزاری فریم</string>
+    <string name="setup_fps_gles_only">محدودسازی فریم با رندرکننده بومی GLES در دسترس است. برای استفاده از Vulkan به GLES تغییر دهید.</string>
+    <string name="setup_fps_help">حالت خودکار از نمایشگر پیروی می‌کند. محدودیت ثابت از زمان‌بندی نرم‌افزاری استفاده می‌کند. حالت نامحدود VSync را خاموش می‌کند. FPS واقعی به دستگاه بستگی دارد و این گزینه فقط برای GLES بومی است.</string>
+    <string name="setup_fps_saved">تنظیم نرخ فریم ذخیره شد. برای اعمال، بازی را دوباره اجرا کنید.</string>
 </resources>
