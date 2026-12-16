@@ -508,7 +508,19 @@ public class SetupActivity extends Activity {
     // ------------------------------------------------------------ Home page
     private void buildHomeSection(LinearLayout page) {
         final boolean generals = isGeneralsSelected(this);
+
+        // Main launch card: the first screen should answer three things at a glance:
+        // which game is selected, whether its files are ready, and how to start it.
         LinearLayout game = UiKit.card(page);
+        android.graphics.drawable.GradientDrawable heroBackground =
+            new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                new int[] { 0xFF29263A, UiKit.color(this, R.color.gzh_surface_container) });
+        heroBackground.setCornerRadius(UiKit.dp(this, 20));
+        heroBackground.setStroke(UiKit.dp(this, 1),
+            UiKit.color(this, R.color.gzh_primary_container));
+        game.setBackground(heroBackground);
+
         UiKit.sectionHeader(game, R.drawable.ic_gzh_play,
             getString(R.string.setup_card_game), false);
         CharSequence[] games = new CharSequence[] {
@@ -522,20 +534,60 @@ public class SetupActivity extends Activity {
             buildUi();
         });
         UiKit.supporting(game, getString(R.string.setup_game_desc));
-        homeFileStatusView = UiKit.chip(game, 0, "", R.color.gzh_status_warn,
-            R.color.gzh_surface_container_high);
+
+        LinearLayout readiness = new LinearLayout(this);
+        readiness.setOrientation(LinearLayout.HORIZONTAL);
+        readiness.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.graphics.drawable.GradientDrawable readinessBg =
+            new android.graphics.drawable.GradientDrawable();
+        readinessBg.setColor(0x33202028);
+        readinessBg.setCornerRadius(UiKit.dp(this, 12));
+        readiness.setBackground(readinessBg);
+        readiness.setPadding(UiKit.dp(this, 10), UiKit.dp(this, 2),
+            UiKit.dp(this, 10), UiKit.dp(this, 2));
+        homeFileStatusView = UiKit.chip(readiness, 0, "",
+            R.color.gzh_status_warn, R.color.gzh_surface_container_high);
+        game.addView(readiness, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         refreshHomeFileStatus();
+
         UiKit.button(game, UiKit.BTN_PRIMARY, R.drawable.ic_gzh_play,
             getString(R.string.setup_button_launch_game), this::onLaunchGame);
 
-        // Keep Home clean: verbose paths and archive details stay inside Game Files.
+        // One compact navigation hub replaces several scattered entry points.
+        LinearLayout shortcuts = UiKit.card(page);
+        UiKit.sectionHeader(shortcuts, R.drawable.ic_gzh_folder,
+            getString(R.string.nav_tab_tools), false);
+        UiKit.listRow(shortcuts, R.drawable.ic_gzh_folder,
+            getString(R.string.nav_tab_tools), getString(R.string.mods_title) + " · "
+                + getString(R.string.maps_title) + " · " + getString(R.string.cb_title)
+                + " · " + getString(R.string.replaycheck_title),
+            () -> showTab(TAB_TOOLS));
+        UiKit.divider(shortcuts);
+        UiKit.listRow(shortcuts, R.drawable.ic_gzh_display,
+            getString(R.string.nav_tab_graphics),
+            getString(R.string.setup_card_render_backend),
+            () -> showTab(TAB_GRAPHICS));
+        UiKit.divider(shortcuts);
+        UiKit.listRow(shortcuts, R.drawable.ic_gzh_sliders,
+            getString(R.string.nav_tab_interface),
+            getString(R.string.setup_card_language),
+            () -> showTab(TAB_INTERFACE));
+        UiKit.divider(shortcuts);
+        UiKit.Row onlineRow = UiKit.listRow(shortcuts, R.drawable.ic_gzh_account,
+            getString(R.string.setup_card_online), "",
+            () -> startActivity(new Intent(this, GeneralsOnlineActivity.class)));
+        onlineStatusView = onlineRow.supporting;
+        refreshGeneralsOnlineStatus();
+
+        // Verbose paths, archive diagnostics and folder actions remain tucked away.
         final LinearLayout[] folderDetails = new LinearLayout[1];
-        UiKit.listRow(page, R.drawable.ic_gzh_folder,
+        UiKit.Row folderRow = UiKit.listRow(page, R.drawable.ic_gzh_folder,
             getString(R.string.setup_card_game_folder),
             getString(R.string.setup_folder_details_hint), () -> {
                 LinearLayout details = folderDetails[0];
-                details.setVisibility(details.getVisibility() == android.view.View.VISIBLE
-                    ? android.view.View.GONE : android.view.View.VISIBLE);
+                boolean opening = details.getVisibility() != android.view.View.VISIBLE;
+                details.setVisibility(opening ? android.view.View.VISIBLE : android.view.View.GONE);
             });
 
         folderDetails[0] = UiKit.card(page);
@@ -574,8 +626,6 @@ public class SetupActivity extends Activity {
             UiKit.button(folderDetails[0], UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
                 getString(R.string.setup_button_clear_base_generals), this::onClearBaseGeneralsFolder);
         }
-        // Keep the current online entry point and behavior unchanged.
-        buildGeneralsOnlineSection(page);
     }
 
     // Shows which shared game archives the selected title can use.
