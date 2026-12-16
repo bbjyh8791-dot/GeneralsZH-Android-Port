@@ -710,4 +710,9 @@
     <string name="setup_fps_help">Otomatis mengikuti layar dan VSync. Batas tetap memakai pengaturan frame software. Tanpa batas menonaktifkan VSync. FPS nyata bergantung pada perangkat. Hanya untuk GLES native.</string>
     <string name="setup_fps_saved">Pengaturan frame rate disimpan. Mulai ulang game untuk menerapkannya.</string>
     <string name="setup_folder_details_hint">Lihat lokasi game dan status file</string>
+
+    <!-- Content-library accessibility labels. -->
+    <string name="lib_search_clear">Hapus pencarian</string>
+    <string name="lib_sort_alphabetical">Urutkan alfabetis</string>
+    <string name="lib_sort_default">Pulihkan urutan bawaan</string>
 </resources>
