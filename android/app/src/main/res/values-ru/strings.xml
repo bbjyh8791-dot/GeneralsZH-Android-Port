@@ -745,4 +745,9 @@
     <string name="setup_fps_help">Авто следует настройкам экрана и VSync. Фиксированные лимиты используют программное управление кадрами. Без ограничений отключает VSync. Реальный FPS зависит от устройства. Только нативный GLES.</string>
     <string name="setup_fps_saved">Настройка FPS сохранена. Перезапустите игру для применения.</string>
     <string name="setup_folder_details_hint">Показать путь к игре и состояние файлов</string>
+
+    <!-- Content-library accessibility labels. -->
+    <string name="lib_search_clear">Очистить поиск</string>
+    <string name="lib_sort_alphabetical">Сортировать по алфавиту</string>
+    <string name="lib_sort_default">Вернуть исходный порядок</string>
 </resources>
