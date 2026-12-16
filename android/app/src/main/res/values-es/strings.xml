@@ -742,4 +742,5 @@
     <string name="setup_fps_gles_only">El límite de FPS está disponible con el renderizador GLES nativo. Cambia de Vulkan a GLES.</string>
     <string name="setup_fps_help">Auto sigue la pantalla y VSync. Los límites fijos usan control por software. Ilimitado desactiva VSync. Los FPS reales dependen del dispositivo. Solo funciona con GLES nativo.</string>
     <string name="setup_fps_saved">Ajuste de FPS guardado. Reinicia el juego para aplicarlo.</string>
+    <string name="setup_folder_details_hint">Ver la ruta del juego y el estado de los archivos</string>
 </resources>
