@@ -2383,9 +2383,9 @@ public class SetupActivity extends Activity {
             value = readKeyValueFile(defaultOptionsIniFile()).get(key);
         }
         if (value == null) {
-            // Match the engine's enabled-by-default graphics settings when neither file
-            // contains an override; the first write still seeds from DefaultOptions.ini.
-            return true;
+            // GlobalData initializes all three options to FALSE when no INI override exists.
+            // The first write still seeds the complete file from DefaultOptions.ini.
+            return false;
         }
         return "yes".equalsIgnoreCase(value.trim()) || "true".equalsIgnoreCase(value.trim())
             || "1".equals(value.trim());
