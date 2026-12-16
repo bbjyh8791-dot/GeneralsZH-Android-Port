@@ -742,4 +742,9 @@
     <string name="setup_fps_help">Auto suit l'écran et VSync. Les limites fixes utilisent une cadence logicielle. Illimité désactive VSync. Les FPS réels dépendent de l'appareil. Disponible uniquement avec GLES natif.</string>
     <string name="setup_fps_saved">Réglage FPS enregistré. Redémarrez le jeu pour l'appliquer.</string>
     <string name="setup_folder_details_hint">Voir le chemin du jeu et l’état des fichiers</string>
+
+    <!-- Content-library accessibility labels. -->
+    <string name="lib_search_clear">Effacer la recherche</string>
+    <string name="lib_sort_alphabetical">Trier par ordre alphabétique</string>
+    <string name="lib_sort_default">Rétablir l’ordre par défaut</string>
 </resources>
