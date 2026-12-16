@@ -213,6 +213,7 @@ public class SetupActivity extends Activity {
         // dropped back on Home.
         if (savedInstanceState != null) {
             currentTab = savedInstanceState.getInt(STATE_TAB, TAB_HOME);
+            settingsPage = savedInstanceState.getInt("gzh_settings_page", SETTINGS_ROOT);
         }
 
         // GeneralsX @bugfix Android port 08/07/2026 This screen is the ONLY
@@ -233,6 +234,7 @@ public class SetupActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_TAB, currentTab);
+        outState.putInt("gzh_settings_page", settingsPage);
     }
 
     // GeneralsX @bugfix Android port launcher-ui-2026 08/09/2026 The fallback
@@ -328,6 +330,8 @@ public class SetupActivity extends Activity {
     private static final int TAB_HELP = 5;
 
     private int currentTab = TAB_HOME;
+    private static final int SETTINGS_ROOT = 0, SETTINGS_UPDATES = 1, SETTINGS_APPEARANCE = 2, SETTINGS_CONTROLS = 3, SETTINGS_DIAGNOSTICS = 4, SETTINGS_LEGAL = 5, SETTINGS_HELP = 6;
+    private int settingsPage = SETTINGS_ROOT;
     private FrameLayout contentHost;
     private TextView appBarTitle;
 
@@ -397,6 +401,7 @@ public class SetupActivity extends Activity {
         menu.add(Menu.NONE, TAB_INTERFACE, 3, R.string.nav_tab_interface).setIcon(R.drawable.ic_gzh_sliders);
 
         nav.setOnItemSelectedListener(item -> {
+            if (item.getItemId() != TAB_INTERFACE) settingsPage = SETTINGS_ROOT;
             showTab(item.getItemId());
             return true;
         });
@@ -429,7 +434,7 @@ public class SetupActivity extends Activity {
         clearPageReferences();
         contentHost.removeAllViews();
         if (appBarTitle != null) {
-            appBarTitle.setText(tabTitle(tab));
+            appBarTitle.setText(tab == TAB_INTERFACE ? settingsPageTitle() : getString(tabTitle(tab)));
         }
 
         LinearLayout page = UiKit.scrollingPage(contentHost);
@@ -437,46 +442,21 @@ public class SetupActivity extends Activity {
             case TAB_GRAPHICS:
                 buildPerformancePresetsSection(page);
                 buildFpsControlSection(page);
-                // GeneralsX @tweak Android port 02/10/2026 The upscaler lives in the GLES translator
-                // (plain GLES and GLES on ANGLE); under Vulkan it does nothing, so it is not offered.
-                if (!RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) {
-                    buildRenderScaleSection(page);
-                }
+                if (!RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) buildRenderScaleSection(page);
                 buildShellMapSection(page);
                 buildRenderBackendSection(page);
                 buildSimRateSection(page);
-                // Custom Vulkan driver / dxvk.conf only matter when Vulkan is
-                // the selected backend -- the GLES/GLES+ANGLE paths never
-                // touch DXVK at all, see
-                // Core/Libraries/Source/d3d8gles/CMakeLists.txt.
                 if (RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) {
                     applyRecommendedDriverIfNeeded();
                     buildCustomDriverSection(page);
                     buildDxvkConfigSection(page);
                 }
                 break;
-            case TAB_INTERFACE:
-                buildLanguageSection(page);
-                buildThemeSection(page);
-                buildUiScaleSection(page);
-                buildInterfaceScaleSection(page);
-                buildControlSchemeSection(page);
-                buildHotkeysSection(page);
-                buildDiagnosticsSection(page);
-                buildUpdatesSection(page);
-                buildHelpSection(page);
-                break;
-            case TAB_TOOLS:
-                buildContentHubSection(page);
-                buildLogsSection(page);
-                break;
-            case TAB_HELP:
-                buildHelpSection(page);
-                break;
+            case TAB_INTERFACE: buildSettingsPage(page); break;
+            case TAB_TOOLS: buildContentHubSection(page); break;
+            case TAB_HELP: settingsPage = SETTINGS_HELP; buildSettingsPage(page); break;
             case TAB_HOME:
-            default:
-                buildHomeSection(page);
-                break;
+            default: buildHomeSection(page); break;
         }
 
         refreshStatus();
@@ -484,6 +464,59 @@ public class SetupActivity extends Activity {
         loadDxvkConfigIntoEditor();
         refreshDiagnosticsSwitches();
         refreshUpdatesStatus();
+    }
+
+    private int settingsPageTitle() {
+        switch (settingsPage) {
+            case SETTINGS_UPDATES: return R.string.setup_card_updates;
+            case SETTINGS_APPEARANCE: return R.string.setup_appearance_title;
+            case SETTINGS_CONTROLS: return R.string.setup_card_control_scheme;
+            case SETTINGS_DIAGNOSTICS: return R.string.setup_card_diagnostics;
+            case SETTINGS_LEGAL: return R.string.setup_legal_title;
+            case SETTINGS_HELP: return R.string.setup_card_how_it_works;
+            default: return R.string.nav_tab_interface;
+        }
+    }
+
+    private void buildSettingsPage(LinearLayout page) {
+        if (settingsPage == SETTINGS_ROOT) { buildSettingsHome(page); return; }
+        switch (settingsPage) {
+            case SETTINGS_UPDATES: buildUpdatesSection(page); break;
+            case SETTINGS_APPEARANCE:
+                buildLanguageSection(page); buildThemeSection(page); buildUiScaleSection(page); buildInterfaceScaleSection(page); break;
+            case SETTINGS_CONTROLS: buildControlSchemeSection(page); buildHotkeysSection(page); break;
+            case SETTINGS_DIAGNOSTICS: buildLogsSection(page); buildDiagnosticsSection(page); break;
+            case SETTINGS_LEGAL: buildLegalSection(page); break;
+            case SETTINGS_HELP: buildHelpSection(page); break;
+            default: settingsPage = SETTINGS_ROOT; buildSettingsHome(page); break;
+        }
+    }
+
+    private void buildSettingsHome(LinearLayout page) {
+        LinearLayout intro = UiKit.card(page);
+        UiKit.sectionHeader(intro, R.drawable.ic_gzh_sliders, getString(R.string.nav_tab_interface), false);
+        UiKit.supporting(intro, getString(R.string.setup_subtitle));
+        addSettingsEntry(page, R.drawable.ic_gzh_refresh, R.string.setup_card_updates, R.string.setup_updates_help, SETTINGS_UPDATES);
+        addSettingsEntry(page, R.drawable.ic_gzh_display, R.string.setup_appearance_title, R.string.setup_appearance_help, SETTINGS_APPEARANCE);
+        addSettingsEntry(page, R.drawable.ic_gzh_sliders, R.string.setup_card_control_scheme, R.string.setup_control_scheme_classic_desc, SETTINGS_CONTROLS);
+        addSettingsEntry(page, R.drawable.ic_gzh_wrench, R.string.setup_card_diagnostics, R.string.setup_diagnostics_help, SETTINGS_DIAGNOSTICS);
+        addSettingsEntry(page, R.drawable.ic_gzh_doc, R.string.setup_legal_title, R.string.setup_legal_p1, SETTINGS_LEGAL);
+        addSettingsEntry(page, R.drawable.ic_gzh_info, R.string.setup_card_how_it_works, R.string.setup_how_it_works_body, SETTINGS_HELP);
+    }
+
+    private void addSettingsEntry(LinearLayout page, int icon, int title, int description, int destination) {
+        LinearLayout card = UiKit.card(page);
+        UiKit.listRow(card, icon, getString(title), getString(description), () -> openSettingsPage(destination));
+    }
+
+    private void openSettingsPage(int destination) { settingsPage = destination; showTab(TAB_INTERFACE); }
+
+    @Override
+    public void onBackPressed() {
+        if (currentTab == TAB_INTERFACE && settingsPage != SETTINGS_ROOT) {
+            settingsPage = SETTINGS_ROOT; showTab(TAB_INTERFACE); return;
+        }
+        super.onBackPressed();
     }
 
     /** Forgets every page-scoped view so a stale one is never written to. */
@@ -755,7 +788,6 @@ public class SetupActivity extends Activity {
         UiKit.chip(about, R.drawable.ic_gzh_check, versionLabel(),
             R.color.gzh_primary, R.color.gzh_surface_container_high);
 
-        buildLegalSection(page);
         buildContactSection(page);
 
         LinearLayout help = UiKit.card(page);
