@@ -2185,29 +2185,27 @@ public class SetupActivity extends Activity {
     // GXUpscale is consumed by the GLES upscaler, and ShellMapOn controls
     // the animated menu background. We deliberately do not invent INI keys
     // for texture/shadow/effect toggles that the engine does not read.
-    private static final String[] PERFORMANCE_PRESET_NAMES = {
-        "Potato Extreme", "Low", "Balanced", "High"
-    };
     private static final int[] PERFORMANCE_PRESET_UPSCALE = { 4, 3, 1, 0 };
 
     private void buildPerformancePresetsSection(LinearLayout root) {
         LinearLayout content = UiKit.card(root);
         UiKit.sectionHeader(content, R.drawable.ic_gzh_chip,
-            "PERFORMANCE PRESETS", false);
+            getString(R.string.setup_perf_title), false);
 
         int selected = detectPerformancePreset();
-        CharSequence[] labels = PERFORMANCE_PRESET_NAMES;
+        CharSequence[] labels = new CharSequence[] {
+            getString(R.string.setup_perf_extreme_saver),
+            getString(R.string.setup_perf_low),
+            getString(R.string.setup_perf_balanced),
+            getString(R.string.setup_perf_high)
+        };
         final TextView summary = UiKit.supporting(content, performancePresetDescription(selected));
         UiKit.segmented(content, labels, selected, index -> {
             applyPerformancePreset(index);
             summary.setText(performancePresetDescription(index));
-            Toast.makeText(this, "Performance preset applied. Restart the game to use it.",
-                Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.setup_perf_applied, Toast.LENGTH_LONG).show();
         });
-        UiKit.helpText(content,
-            "Potato Extreme renders at 50% internal resolution and disables the animated menu background. " +
-            "Low uses 59%, Balanced uses 77%, and High uses native resolution. " +
-            "These settings reduce GPU work; they do not change simulation speed or unit detail.");
+        UiKit.helpText(content, getString(R.string.setup_perf_help));
     }
 
     private int detectPerformancePreset() {
@@ -2222,10 +2220,10 @@ public class SetupActivity extends Activity {
 
     private String performancePresetDescription(int index) {
         switch (index) {
-            case 0: return "50% internal resolution • animated menu background OFF";
-            case 1: return "59% internal resolution • animated menu background OFF";
-            case 2: return "77% internal resolution • standard menu background";
-            default: return "100% internal resolution • full rendering resolution";
+            case 0: return getString(R.string.setup_perf_desc_50);
+            case 1: return getString(R.string.setup_perf_desc_59);
+            case 2: return getString(R.string.setup_perf_desc_77);
+            default: return getString(R.string.setup_perf_desc_100);
         }
     }
 
@@ -2239,10 +2237,6 @@ public class SetupActivity extends Activity {
     // -1 keeps the existing display/vsync behaviour, 0 disables vsync (unlimited),
     // positive values use a software frame limiter in the GLES present path.
     private static final int[] FRAME_LIMIT_VALUES = { -1, 30, 45, 60, 90, 0 };
-    private static final String[] FRAME_LIMIT_LABELS = {
-        "Auto", "30", "45", "60", "90", "∞"
-    };
-
     private int readFrameLimit() {
         String value = readKeyValueFile(optionsIniFile()).get("GXFrameLimit");
         if (value == null) return -1;
@@ -2271,12 +2265,12 @@ public class SetupActivity extends Activity {
 
     private void buildFpsControlSection(LinearLayout root) {
         LinearLayout content = UiKit.card(root);
-        UiKit.sectionHeader(content, R.drawable.ic_gzh_display, "FRAME RATE CONTROL", false);
+        UiKit.sectionHeader(content, R.drawable.ic_gzh_display,
+            getString(R.string.setup_fps_title), false);
 
         final boolean supported = !RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice());
         if (!supported) {
-            UiKit.supporting(content,
-                "Frame limiting is currently available with the native GLES renderer. Switch the renderer from Vulkan to GLES to use this control.");
+            UiKit.supporting(content, getString(R.string.setup_fps_gles_only));
             return;
         }
 
@@ -2286,24 +2280,22 @@ public class SetupActivity extends Activity {
             if (FRAME_LIMIT_VALUES[i] == current) selected = i;
         }
         final TextView status = UiKit.supporting(content, frameLimitDescription(current));
-        CharSequence[] labels = FRAME_LIMIT_LABELS;
+        CharSequence[] labels = new CharSequence[] {
+            getString(R.string.setup_fps_auto), "30", "45", "60", "90", "∞"
+        };
         UiKit.segmented(content, labels, selected, index -> {
             int fps = FRAME_LIMIT_VALUES[index];
             writeFrameLimit(fps);
             status.setText(frameLimitDescription(fps));
-            Toast.makeText(this, "Frame-rate setting saved. Restart the game to apply it.",
-                Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.setup_fps_saved, Toast.LENGTH_LONG).show();
         });
-        UiKit.helpText(content,
-            "Auto follows the display's normal refresh/vsync behaviour. Fixed limits use software frame pacing. " +
-            "Unlimited disables vsync and removes the software cap; actual FPS still depends on device performance. " +
-            "This control currently applies to the native GLES renderer, not Vulkan.");
+        UiKit.helpText(content, getString(R.string.setup_fps_help));
     }
 
     private String frameLimitDescription(int fps) {
-        if (fps < 0) return "Auto • follow the display refresh rate";
-        if (fps == 0) return "Unlimited • no software cap or vsync";
-        return fps + " FPS maximum • software frame pacing";
+        if (fps < 0) return getString(R.string.setup_fps_auto_desc);
+        if (fps == 0) return getString(R.string.setup_fps_unlimited_desc);
+        return getString(R.string.setup_fps_fixed_desc, fps);
     }
 
     private void buildSimRateSection(LinearLayout root) {
