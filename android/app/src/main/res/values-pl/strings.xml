@@ -720,4 +720,25 @@
     </string-array>
     <string name="setup_disable_shell_map">Wyłącz animowane tło menu</string>
     <string name="setup_disable_shell_map_desc">Używaj statycznego tła zamiast animowanej mapy 3D, aby zmniejszyć obciążenie GPU.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">TRYBY WYDAJNOŚCI</string>
+    <string name="setup_perf_extreme_saver">Ekstremalne oszczędzanie</string>
+    <string name="setup_perf_low">Niska</string>
+    <string name="setup_perf_balanced">Zrównoważona</string>
+    <string name="setup_perf_high">Wysoka</string>
+    <string name="setup_perf_desc_50">50% rozdzielczości wewnętrznej • animowane tło menu wyłączone</string>
+    <string name="setup_perf_desc_59">59% rozdzielczości wewnętrznej • animowane tło menu wyłączone</string>
+    <string name="setup_perf_desc_77">77% rozdzielczości wewnętrznej • standardowe tło menu</string>
+    <string name="setup_perf_desc_100">100% rozdzielczości wewnętrznej • pełna rozdzielczość renderowania</string>
+    <string name="setup_perf_help">Niższa rozdzielczość renderowania zmniejsza obciążenie GPU. Nie zmienia szybkości symulacji ani szczegółowości jednostek.</string>
+    <string name="setup_perf_applied">Zapisano tryb wydajności. Uruchom grę ponownie, aby go zastosować.</string>
+    <string name="setup_fps_title">KONTROLA FPS</string>
+    <string name="setup_fps_auto">Auto</string>
+    <string name="setup_fps_auto_desc">Auto • zgodnie z częstotliwością odświeżania</string>
+    <string name="setup_fps_unlimited_desc">Bez limitu • bez limitu programowego i VSync</string>
+    <string name="setup_fps_fixed_desc">Maksymalnie %1$d FPS • programowe sterowanie klatkami</string>
+    <string name="setup_fps_gles_only">Limit FPS jest dostępny z natywnym rendererem GLES. Przełącz Vulkan na GLES.</string>
+    <string name="setup_fps_help">Auto podąża za ekranem i VSync. Stałe limity używają programowego sterowania klatkami. Bez limitu wyłącza VSync. Rzeczywiste FPS zależy od urządzenia. Funkcja działa tylko z natywnym GLES.</string>
+    <string name="setup_fps_saved">Zapisano ustawienie FPS. Uruchom grę ponownie, aby je zastosować.</string>
 </resources>
