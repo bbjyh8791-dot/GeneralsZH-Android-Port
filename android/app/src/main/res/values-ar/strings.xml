@@ -233,8 +233,8 @@
     <!-- Launcher bottom navigation + short render-backend names -->
     <string name="nav_tab_home">الرئيسية</string>
     <string name="nav_tab_graphics">الأداء</string>
-    <string name="nav_tab_interface">التخصيص</string>
-    <string name="nav_tab_tools">الأدوات</string>
+    <string name="nav_tab_interface">الإعدادات</string>
+    <string name="nav_tab_tools">المحتوى</string>
     <string name="nav_tab_help">المساعدة</string>
     <string name="setup_render_backend_gles_short">GLES</string>
     <string name="setup_render_backend_gles_angle_short">ANGLE</string>
