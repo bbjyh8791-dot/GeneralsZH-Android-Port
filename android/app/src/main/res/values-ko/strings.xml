@@ -720,4 +720,25 @@
     </string-array>
     <string name="setup_disable_shell_map">메뉴 애니메이션 배경 끄기</string>
     <string name="setup_disable_shell_map_desc">움직이는 3D 맵 대신 정적인 메뉴 배경을 사용해 GPU 부하를 줄입니다.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">성능 모드</string>
+    <string name="setup_perf_extreme_saver">초절전</string>
+    <string name="setup_perf_low">낮음</string>
+    <string name="setup_perf_balanced">균형</string>
+    <string name="setup_perf_high">높음</string>
+    <string name="setup_perf_desc_50">내부 해상도 50% • 애니메이션 메뉴 배경 끔</string>
+    <string name="setup_perf_desc_59">내부 해상도 59% • 애니메이션 메뉴 배경 끔</string>
+    <string name="setup_perf_desc_77">내부 해상도 77% • 기본 메뉴 배경</string>
+    <string name="setup_perf_desc_100">내부 해상도 100% • 전체 렌더링 해상도</string>
+    <string name="setup_perf_help">렌더링 해상도를 낮추면 GPU 부하가 줄어듭니다. 시뮬레이션 속도와 유닛 세부 정보는 바뀌지 않습니다.</string>
+    <string name="setup_perf_applied">성능 모드가 저장되었습니다. 적용하려면 게임을 다시 시작하세요.</string>
+    <string name="setup_fps_title">프레임 속도 제어</string>
+    <string name="setup_fps_auto">자동</string>
+    <string name="setup_fps_auto_desc">자동 • 디스플레이 주사율 따름</string>
+    <string name="setup_fps_unlimited_desc">무제한 • 소프트웨어 제한 및 VSync 없음</string>
+    <string name="setup_fps_fixed_desc">최대 %1$d FPS • 소프트웨어 프레임 제어</string>
+    <string name="setup_fps_gles_only">프레임 제한은 기본 GLES 렌더러에서 사용할 수 있습니다. Vulkan에서 GLES로 전환하세요.</string>
+    <string name="setup_fps_help">자동은 디스플레이와 VSync를 따릅니다. 고정 제한은 소프트웨어 프레임 제어를 사용합니다. 무제한은 VSync를 끕니다. 실제 FPS는 기기에 따라 다르며 기본 GLES에서만 지원됩니다.</string>
+    <string name="setup_fps_saved">프레임 속도 설정이 저장되었습니다. 적용하려면 게임을 다시 시작하세요.</string>
 </resources>
