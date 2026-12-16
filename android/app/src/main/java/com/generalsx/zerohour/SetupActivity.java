@@ -185,6 +185,7 @@ public class SetupActivity extends Activity {
     private static final String ZERO_HOUR_ONLY_FILE = "INIZH.big";
 
     private TextView statusText;
+    private TextView homeFileStatusView;
 
     @Override
     protected void attachBaseContext(android.content.Context newBase) {
@@ -488,6 +489,7 @@ public class SetupActivity extends Activity {
     /** Forgets every page-scoped view so a stale one is never written to. */
     private void clearPageReferences() {
         statusText = null;
+        homeFileStatusView = null;
         onlineStatusView = null;
         updatesStatusView = null;
         gameLanguageStatusView = null;
@@ -520,6 +522,9 @@ public class SetupActivity extends Activity {
             buildUi();
         });
         UiKit.supporting(game, getString(R.string.setup_game_desc));
+        homeFileStatusView = UiKit.chip(game, 0, "", R.color.gzh_status_warn,
+            R.color.gzh_surface_container_high);
+        refreshHomeFileStatus();
         UiKit.button(game, UiKit.BTN_PRIMARY, R.drawable.ic_gzh_play,
             getString(R.string.setup_button_launch_game), this::onLaunchGame);
 
@@ -3207,6 +3212,7 @@ public class SetupActivity extends Activity {
     // right after picking (see onActivityResult()), since even a colored
     // line can be scrolled past unnoticed but a dialog can't.
     private void refreshStatus() {
+        refreshHomeFileStatus();
         if (statusText == null) {
             return;  // the current page has no status line (see showTab())
         }
@@ -3268,6 +3274,41 @@ public class SetupActivity extends Activity {
         updateGameLanguageStatusView();
         maybeOfferLanguagePack();
         maybeCheckLanguagePackUpdate();
+    }
+
+    /**
+     * A compact Home-only verdict. Keep paths and per-archive diagnostics inside
+     * the expandable Game Folder section; this line answers only whether Play
+     * has a usable data folder.
+     */
+    private void refreshHomeFileStatus() {
+        if (homeFileStatusView == null) {
+            return;
+        }
+        String path = getSavedGamePath();
+        final String message;
+        final int color;
+        if (path == null || path.isEmpty()) {
+            message = getString(R.string.setup_status_folder_not_set).trim();
+            color = R.color.gzh_status_warn;
+        } else {
+            File dir = new File(path);
+            if (!isValidGameFolder(dir, getSelectedGame(this))) {
+                message = getString(R.string.setup_status_folder_invalid).trim();
+                color = R.color.gzh_status_error;
+            } else {
+                java.util.List<String> issues = findGameFolderIntegrityIssues(dir);
+                if (issues.isEmpty()) {
+                    message = getString(R.string.setup_status_folder_valid).trim();
+                    color = R.color.gzh_status_ok;
+                } else {
+                    message = getString(R.string.setup_status_folder_incomplete, joinLines(issues)).trim();
+                    color = R.color.gzh_status_error;
+                }
+            }
+        }
+        homeFileStatusView.setText(message);
+        homeFileStatusView.setTextColor(UiKit.color(this, color));
     }
 
     private static boolean languagePackUpdateChecked;
