@@ -163,9 +163,27 @@ final class UiKit {
         // phones while keeping the title and action comfortably touchable.
         bar.setPadding(gutter, dp(c, 12), gutter, dp(c, 8));
 
+        // A slim accent marker sits at the reading-start edge of the title.
+        // Using locale layout direction places it on the right in RTL languages
+        // and on the left in LTR languages, while UiKit.color follows the
+        // user's currently selected launcher palette.
+        LinearLayout heading = new LinearLayout(c);
+        heading.setOrientation(LinearLayout.HORIZONTAL);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setLayoutDirection(View.LAYOUT_DIRECTION_LOCALE);
+
+        View accentMarker = new View(c);
+        accentMarker.setBackgroundColor(color(c, R.color.gzh_primary));
+        LinearLayout.LayoutParams markerLp = new LinearLayout.LayoutParams(
+            dp(c, 3), dp(c, 30));
+        markerLp.setMarginEnd(dp(c, 10));
+        heading.addView(accentMarker, markerLp);
+
         LinearLayout text = new LinearLayout(c);
         text.setOrientation(LinearLayout.VERTICAL);
-        bar.addView(text, new LinearLayout.LayoutParams(0,
+        heading.addView(text, new LinearLayout.LayoutParams(
+            0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        bar.addView(heading, new LinearLayout.LayoutParams(0,
             ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         if (overline != null) {
