@@ -51,6 +51,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -545,8 +546,17 @@ final class UiKit {
             b.setBackgroundTintList(checkedTint(c, R.color.gzh_primary, android.R.color.transparent));
             b.setTextColor(checkedTint(c, R.color.gzh_on_primary, R.color.gzh_on_surface_variant));
             b.setRippleColor(tint(c, R.color.gzh_ripple_primary));
-            group.addView(b, new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            // Five or more choices (for example the FPS limiter) are too
+            // cramped as equal-width columns on a phone. Keep their natural
+            // readable width and let the row scroll instead of shrinking labels.
+            if (labels.length >= 5) {
+                b.setMinWidth(dp(c, 64));
+                group.addView(b, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            } else {
+                group.addView(b, new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            }
         }
 
         if (checkedIndex >= 0 && checkedIndex < ids.length) {
@@ -567,7 +577,18 @@ final class UiKit {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dim(c, R.dimen.gzh_item_gap_tight);
-        parent.addView(group, lp);
+        if (labels.length >= 5) {
+            HorizontalScrollView scroller = new HorizontalScrollView(c);
+            scroller.setHorizontalScrollBarEnabled(false);
+            scroller.setFillViewport(false);
+            scroller.setFadingEdgeLength(dp(c, 14));
+            scroller.setHorizontalFadingEdgeEnabled(true);
+            scroller.addView(group, new HorizontalScrollView.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            parent.addView(scroller, lp);
+        } else {
+            parent.addView(group, lp);
+        }
         return group;
     }
 
