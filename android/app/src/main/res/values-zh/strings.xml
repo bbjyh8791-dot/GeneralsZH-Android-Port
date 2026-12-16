@@ -720,4 +720,25 @@
     </string-array>
     <string name="setup_disable_shell_map">禁用菜单动态背景</string>
     <string name="setup_disable_shell_map_desc">使用静态菜单背景代替动态 3D 地图，以降低 GPU 负载。</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">性能模式</string>
+    <string name="setup_perf_extreme_saver">极限省电</string>
+    <string name="setup_perf_low">低</string>
+    <string name="setup_perf_balanced">均衡</string>
+    <string name="setup_perf_high">高</string>
+    <string name="setup_perf_desc_50">内部渲染分辨率 50% • 关闭动态菜单背景</string>
+    <string name="setup_perf_desc_59">内部渲染分辨率 59% • 关闭动态菜单背景</string>
+    <string name="setup_perf_desc_77">内部渲染分辨率 77% • 标准菜单背景</string>
+    <string name="setup_perf_desc_100">内部渲染分辨率 100% • 完整渲染分辨率</string>
+    <string name="setup_perf_help">降低渲染分辨率可减少 GPU 负载，不会改变模拟速度或单位细节。</string>
+    <string name="setup_perf_applied">性能模式已保存。请重启游戏以应用。</string>
+    <string name="setup_fps_title">帧率控制</string>
+    <string name="setup_fps_auto">自动</string>
+    <string name="setup_fps_auto_desc">自动 • 跟随屏幕刷新率</string>
+    <string name="setup_fps_unlimited_desc">不限 • 无软件上限或垂直同步</string>
+    <string name="setup_fps_fixed_desc">最高 %1$d FPS • 软件帧 pacing</string>
+    <string name="setup_fps_gles_only">帧率限制仅适用于原生 GLES 渲染器。请从 Vulkan 切换到 GLES。</string>
+    <string name="setup_fps_help">自动跟随屏幕刷新率和垂直同步。固定限制使用软件帧 pacing。不限模式会关闭垂直同步。实际 FPS 取决于设备，仅适用于原生 GLES。</string>
+    <string name="setup_fps_saved">帧率设置已保存。请重启游戏以应用。</string>
 </resources>
