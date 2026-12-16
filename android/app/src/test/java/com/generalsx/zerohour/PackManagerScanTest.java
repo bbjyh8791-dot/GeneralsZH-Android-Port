@@ -119,4 +119,32 @@ public class PackManagerScanTest {
         assertEquals(2, pack.items.get(1).files.size());
     }
 
+
+    @Test
+    public void associatesNamedPreviewImagesWithTheirOwnMapsOnly() throws Exception {
+        File files = temporary.newFolder("map-previews");
+        write(files, "Maps/Alpha.map");
+        write(files, "Maps/Alpha.tga");
+        write(files, "Maps/Alpha_preview.png");
+        write(files, "Maps/Beta.map");
+        write(files, "Maps/Beta.tga");
+        write(files, "Maps/Beta-thumbnail.jpg");
+        write(files, "Maps/unrelated-cover.png");
+        PackManager.Pack pack = new PackManager.Pack();
+
+        PackManager.scanMaps(files, pack);
+
+        assertEquals(2, pack.items.size());
+        PackManager.Item alpha = pack.items.get(0);
+        PackManager.Item beta = pack.items.get(1);
+        assertEquals("Alpha", alpha.name);
+        assertEquals(3, alpha.files.size());
+        assertTrue(alpha.files.stream().anyMatch(file -> file.src.endsWith("Alpha_preview.png")));
+        assertFalse(alpha.files.stream().anyMatch(file -> file.src.endsWith("Beta-thumbnail.jpg")));
+        assertFalse(alpha.files.stream().anyMatch(file -> file.src.endsWith("unrelated-cover.png")));
+        assertEquals("Beta", beta.name);
+        assertEquals(3, beta.files.size());
+        assertTrue(beta.files.stream().anyMatch(file -> file.src.endsWith("Beta-thumbnail.jpg")));
+        assertFalse(beta.files.stream().anyMatch(file -> file.src.endsWith("Alpha_preview.png")));
+    }
 }
