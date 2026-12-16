@@ -747,4 +747,15 @@
     <string name="lib_search_clear">Effacer la recherche</string>
     <string name="lib_sort_alphabetical">Trier par ordre alphabétique</string>
     <string name="lib_sort_default">Rétablir l’ordre par défaut</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">Ombres et éclairage</string>
+    <string name="setup_shadow_3d_title">Ombres 3D</string>
+    <string name="setup_shadow_3d_desc">Activer ou désactiver les ombres volumétriques 3D.</string>
+    <string name="setup_shadow_2d_title">Ombres 2D des objets</string>
+    <string name="setup_shadow_2d_desc">Activer ou désactiver les ombres projetées des objets.</string>
+    <string name="setup_shadow_clouds_title">Ombres des nuages</string>
+    <string name="setup_shadow_clouds_desc">Activer ou désactiver la carte animée des ombres de nuages.</string>
+    <string name="setup_shadow_help">Les changements sont enregistrés dans Options.ini. Redémarrez le jeu pour les appliquer.</string>
+    <string name="setup_shadow_saved">Paramètres des ombres enregistrés. Redémarrez le jeu pour les appliquer.</string>
 </resources>
