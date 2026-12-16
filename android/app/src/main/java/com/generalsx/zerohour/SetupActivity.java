@@ -2343,9 +2343,25 @@ public class SetupActivity extends Activity {
             getString(R.string.setup_perf_balanced),
             getString(R.string.setup_perf_high)
         };
+        // A compact live overview makes the most important state visible before
+        // the player opens the detailed tuning cards below.
+        final TextView presetChip = UiKit.chip(content, R.drawable.ic_gzh_chip,
+            getString(R.string.setup_perf_balanced), R.color.gzh_on_primary_container,
+            R.color.gzh_primary_container);
+        presetChip.setText(labels[selected]);
+        UiKit.chip(content, R.drawable.ic_gzh_display,
+            getString(R.string.setup_resolution_current,
+                readGameResolution()[0], readGameResolution()[1]),
+            R.color.gzh_on_surface, R.color.gzh_surface_container_high);
+        UiKit.chip(content, R.drawable.ic_gzh_display,
+            getString(R.string.setup_render_backend_status,
+                renderBackendLabel(getRenderBackendChoice())),
+            R.color.gzh_on_surface, R.color.gzh_surface_container_high);
+
         final TextView summary = UiKit.supporting(content, performancePresetDescription(selected));
         UiKit.segmented(content, labels, selected, index -> {
             applyPerformancePreset(index);
+            presetChip.setText(labels[index]);
             summary.setText(performancePresetDescription(index));
             Toast.makeText(this, R.string.setup_perf_applied, Toast.LENGTH_LONG).show();
         });
