@@ -750,4 +750,15 @@
     <string name="lib_search_clear">Очистить поиск</string>
     <string name="lib_sort_alphabetical">Сортировать по алфавиту</string>
     <string name="lib_sort_default">Вернуть исходный порядок</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">Тени и освещение</string>
+    <string name="setup_shadow_3d_title">Трёхмерные тени</string>
+    <string name="setup_shadow_3d_desc">Включить или отключить объёмные 3D-тени.</string>
+    <string name="setup_shadow_2d_title">Двумерные тени объектов</string>
+    <string name="setup_shadow_2d_desc">Включить или отключить проецируемые тени объектов.</string>
+    <string name="setup_shadow_clouds_title">Тени облаков</string>
+    <string name="setup_shadow_clouds_desc">Включить или отключить анимированную карту теней облаков.</string>
+    <string name="setup_shadow_help">Изменения сохраняются в Options.ini. Перезапустите игру, чтобы применить их.</string>
+    <string name="setup_shadow_saved">Настройки теней сохранены. Перезапустите игру, чтобы применить их.</string>
 </resources>
