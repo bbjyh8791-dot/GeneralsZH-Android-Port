@@ -748,4 +748,5 @@
     <string name="setup_fps_gles_only">Frame limiting is available with the native GLES renderer. Switch from Vulkan to GLES to use this control.</string>
     <string name="setup_fps_help">Auto follows the display refresh and vsync behaviour. Fixed limits use software frame pacing. Unlimited disables vsync and removes the software cap. Actual FPS depends on device performance. This control applies to native GLES, not Vulkan.</string>
     <string name="setup_fps_saved">Frame-rate setting saved. Restart the game to apply it.</string>
+    <string name="setup_folder_details_hint">View game path and file status</string>
 </resources>
