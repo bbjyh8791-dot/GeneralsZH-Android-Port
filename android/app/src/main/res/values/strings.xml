@@ -290,8 +290,8 @@
          needs to transliterate them. -->
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_graphics">Performance</string>
-    <string name="nav_tab_interface">Customize</string>
-    <string name="nav_tab_tools">Tools</string>
+    <string name="nav_tab_interface">Settings</string>
+    <string name="nav_tab_tools">Content</string>
     <string name="nav_tab_help">Help</string>
     <string name="setup_render_backend_gles_short">GLES</string>
     <string name="setup_render_backend_gles_angle_short">ANGLE</string>
