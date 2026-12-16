@@ -742,4 +742,9 @@
     <string name="setup_fps_help">Auto podąża za ekranem i VSync. Stałe limity używają programowego sterowania klatkami. Bez limitu wyłącza VSync. Rzeczywiste FPS zależy od urządzenia. Funkcja działa tylko z natywnym GLES.</string>
     <string name="setup_fps_saved">Zapisano ustawienie FPS. Uruchom grę ponownie, aby je zastosować.</string>
     <string name="setup_folder_details_hint">Pokaż ścieżkę gry i stan plików</string>
+
+    <!-- Content-library accessibility labels. -->
+    <string name="lib_search_clear">Wyczyść wyszukiwanie</string>
+    <string name="lib_sort_alphabetical">Sortuj alfabetycznie</string>
+    <string name="lib_sort_default">Przywróć domyślną kolejność</string>
 </resources>
