@@ -747,4 +747,15 @@
     <string name="lib_search_clear">검색 지우기</string>
     <string name="lib_sort_alphabetical">가나다순 정렬</string>
     <string name="lib_sort_default">기본 순서 복원</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">그림자 및 조명</string>
+    <string name="setup_shadow_3d_title">3D 그림자</string>
+    <string name="setup_shadow_3d_desc">볼류메트릭 3D 그림자를 켜거나 끕니다.</string>
+    <string name="setup_shadow_2d_title">2D 개체 그림자</string>
+    <string name="setup_shadow_2d_desc">개체에 투영되는 그림자를 켜거나 끕니다.</string>
+    <string name="setup_shadow_clouds_title">구름 그림자</string>
+    <string name="setup_shadow_clouds_desc">애니메이션 구름 그림자 맵을 켜거나 끕니다.</string>
+    <string name="setup_shadow_help">변경 사항은 Options.ini에 저장됩니다. 적용하려면 게임을 다시 시작하세요.</string>
+    <string name="setup_shadow_saved">그림자 설정을 저장했습니다. 적용하려면 게임을 다시 시작하세요.</string>
 </resources>
