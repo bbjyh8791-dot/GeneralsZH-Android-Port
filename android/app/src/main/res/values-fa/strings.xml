@@ -747,4 +747,15 @@
     <string name="lib_search_clear">پاک کردن جستجو</string>
     <string name="lib_sort_alphabetical">مرتب‌سازی الفبایی</string>
     <string name="lib_sort_default">بازگردانی ترتیب پیش‌فرض</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">سایه‌ها و نورپردازی</string>
+    <string name="setup_shadow_3d_title">سایه‌های سه‌بعدی</string>
+    <string name="setup_shadow_3d_desc">سایه‌های حجمی سه‌بعدی را فعال یا غیرفعال کنید.</string>
+    <string name="setup_shadow_2d_title">سایه‌های دوبعدی اجسام</string>
+    <string name="setup_shadow_2d_desc">سایه‌های تصویری اجسام را فعال یا غیرفعال کنید.</string>
+    <string name="setup_shadow_clouds_title">سایه‌های ابرها</string>
+    <string name="setup_shadow_clouds_desc">نقشهٔ متحرک سایهٔ ابرها را فعال یا غیرفعال کنید.</string>
+    <string name="setup_shadow_help">تغییرات در Options.ini ذخیره می‌شوند. برای اعمال آن‌ها بازی را دوباره اجرا کنید.</string>
+    <string name="setup_shadow_saved">تنظیمات سایه ذخیره شد. برای اعمال آن بازی را دوباره اجرا کنید.</string>
 </resources>
