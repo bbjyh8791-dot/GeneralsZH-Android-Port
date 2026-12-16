@@ -720,4 +720,25 @@
     </string-array>
     <string name="setup_disable_shell_map">Desativar o fundo animado do menu</string>
     <string name="setup_disable_shell_map_desc">Usar um fundo estático no lugar do mapa 3D animado para reduzir a carga da GPU.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">MODOS DE DESEMPENHO</string>
+    <string name="setup_perf_extreme_saver">Economia extrema</string>
+    <string name="setup_perf_low">Baixo</string>
+    <string name="setup_perf_balanced">Equilibrado</string>
+    <string name="setup_perf_high">Alto</string>
+    <string name="setup_perf_desc_50">Resolução interna de 50% • fundo animado do menu desligado</string>
+    <string name="setup_perf_desc_59">Resolução interna de 59% • fundo animado do menu desligado</string>
+    <string name="setup_perf_desc_77">Resolução interna de 77% • fundo padrão do menu</string>
+    <string name="setup_perf_desc_100">Resolução interna de 100% • resolução total de renderização</string>
+    <string name="setup_perf_help">Reduzir a resolução de renderização diminui a carga da GPU. Não altera a velocidade da simulação nem os detalhes das unidades.</string>
+    <string name="setup_perf_applied">Modo de desempenho salvo. Reinicie o jogo para aplicá-lo.</string>
+    <string name="setup_fps_title">CONTROLE DE FPS</string>
+    <string name="setup_fps_auto">Auto</string>
+    <string name="setup_fps_auto_desc">Auto • segue a taxa de atualização da tela</string>
+    <string name="setup_fps_unlimited_desc">Ilimitado • sem limite de software ou VSync</string>
+    <string name="setup_fps_fixed_desc">Máximo de %1$d FPS • controle de quadros por software</string>
+    <string name="setup_fps_gles_only">O limite de quadros está disponível com o renderizador GLES nativo. Troque Vulkan por GLES.</string>
+    <string name="setup_fps_help">Auto segue a tela e o VSync. Limites fixos usam controle de quadros por software. Ilimitado desativa o VSync. O FPS real depende do dispositivo. Disponível apenas no GLES nativo.</string>
+    <string name="setup_fps_saved">Configuração de FPS salva. Reinicie o jogo para aplicá-la.</string>
 </resources>
