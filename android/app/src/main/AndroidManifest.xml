@@ -136,16 +136,22 @@
              <application>, which is why the overrides that used to sit here are
              gone. setup_window_title is still the title shown inside the screen. -->
         <activity
-            android:name=".SetupActivity"
+            android:name=".LauncherSplashActivity"
             android:exported="true"
             android:screenOrientation="unspecified"
-            android:theme="@style/Theme.GeneralsZHSettings"
-            android:configChanges="orientation|screenSize|keyboardHidden">
+            android:theme="@style/Theme.GeneralsZHSettings">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".SetupActivity"
+            android:exported="false"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.GeneralsZHSettings"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
             android:name=".FolderPickerActivity"
