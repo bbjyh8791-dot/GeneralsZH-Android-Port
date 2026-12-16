@@ -507,7 +507,7 @@ public abstract class BasePacksActivity extends Activity {
         if (chosen == null) {
             for (PackManager.FileRef ref : item.files) {
                 String name = new File(ref.src).getName().toLowerCase(Locale.ROOT);
-                if (isPreviewImage(name) && (name.contains("preview") || name.contains("thumbnail"))) {
+                if (isPreviewImage(name) && isPreviewForMap(name, mapBase)) {
                     chosen = new File(filesRoot, ref.src);
                     break;
                 }
@@ -520,9 +520,11 @@ public abstract class BasePacksActivity extends Activity {
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(chosen.getAbsolutePath(), bounds);
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return;
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0
+                    || (long) bounds.outWidth * bounds.outHeight > 1_500_000_000L) return;
             int sample = 1;
-            while (bounds.outWidth / sample > dp(640) || bounds.outHeight / sample > dp(360)) sample *= 2;
+            while (sample < 4096 && (bounds.outWidth / sample > dp(640)
+                    || bounds.outHeight / sample > dp(360))) sample *= 2;
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inSampleSize = sample;
             options.inPreferredConfig = Bitmap.Config.RGB_565;
@@ -541,6 +543,15 @@ public abstract class BasePacksActivity extends Activity {
         } catch (Exception ignored) {
             // A missing/unsupported optional preview must never hide the map pack.
         }
+    }
+
+    private boolean isPreviewForMap(String filename, String mapBase) {
+        int dot = filename.lastIndexOf('.');
+        if (dot <= 0) return false;
+        String stem = filename.substring(0, dot);
+        return stem.equals(mapBase) || stem.equals(mapBase + "_preview")
+            || stem.equals(mapBase + "-preview") || stem.equals(mapBase + "_thumbnail")
+            || stem.equals(mapBase + "-thumbnail");
     }
 
     private boolean isPreviewImage(String name) {
