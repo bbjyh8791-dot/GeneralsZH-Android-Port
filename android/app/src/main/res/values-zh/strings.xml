@@ -747,4 +747,15 @@
     <string name="lib_search_clear">清除搜索</string>
     <string name="lib_sort_alphabetical">按字母顺序排序</string>
     <string name="lib_sort_default">恢复默认顺序</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">阴影与光照</string>
+    <string name="setup_shadow_3d_title">3D 阴影</string>
+    <string name="setup_shadow_3d_desc">开启或关闭体积 3D 阴影。</string>
+    <string name="setup_shadow_2d_title">2D 物体阴影</string>
+    <string name="setup_shadow_2d_desc">开启或关闭物体投射的阴影贴花。</string>
+    <string name="setup_shadow_clouds_title">云层阴影</string>
+    <string name="setup_shadow_clouds_desc">开启或关闭动态云层阴影贴图。</string>
+    <string name="setup_shadow_help">更改已保存到 Options.ini。重新启动游戏后生效。</string>
+    <string name="setup_shadow_saved">阴影设置已保存。重新启动游戏后生效。</string>
 </resources>
