@@ -344,8 +344,7 @@ public class SetupActivity extends Activity {
 
         appBarTitle = UiKit.appBar(shell, getString(isGeneralsSelected(this)
                 ? R.string.setup_title_generals : R.string.setup_title),
-            getString(R.string.nav_tab_home),
-            R.drawable.ic_gzh_doc, getString(R.string.setup_button_view_logs), this::onViewLogs);
+            getString(R.string.nav_tab_home), 0, null, null);
 
         contentHost = new FrameLayout(this);
         shell.addView(contentHost, new LinearLayout.LayoutParams(
@@ -389,14 +388,12 @@ public class SetupActivity extends Activity {
         nav.setItemRippleColor(UiKit.tint(this, R.color.gzh_ripple_primary));
 
         Menu menu = nav.getMenu();
-        // Navigation order follows the common player workflow: launch, tune
-        // performance, manage tools, then customize the experience.
-        // IDs stay stable so saved navigation state remains compatible.
+        // Four clear destinations: Home, Content, Performance and Settings.
+        // Keep the existing IDs so saved navigation state remains compatible.
         menu.add(Menu.NONE, TAB_HOME, 0, R.string.nav_tab_home).setIcon(R.drawable.ic_gzh_home);
-        menu.add(Menu.NONE, TAB_GRAPHICS, 1, R.string.nav_tab_graphics).setIcon(R.drawable.ic_gzh_display);
-        menu.add(Menu.NONE, TAB_TOOLS, 2, R.string.nav_tab_tools).setIcon(R.drawable.ic_gzh_wrench);
-        menu.add(Menu.NONE, TAB_INTERFACE, 3, R.string.nav_tab_interface).setIcon(R.drawable.ic_gzh_globe);
-        menu.add(Menu.NONE, TAB_HELP, 4, R.string.nav_tab_help).setIcon(R.drawable.ic_gzh_info);
+        menu.add(Menu.NONE, TAB_TOOLS, 1, R.string.nav_tab_tools).setIcon(R.drawable.ic_gzh_folder);
+        menu.add(Menu.NONE, TAB_GRAPHICS, 2, R.string.nav_tab_graphics).setIcon(R.drawable.ic_gzh_display);
+        menu.add(Menu.NONE, TAB_INTERFACE, 3, R.string.nav_tab_interface).setIcon(R.drawable.ic_gzh_sliders);
 
         nav.setOnItemSelectedListener(item -> {
             showTab(item.getItemId());
@@ -464,11 +461,13 @@ public class SetupActivity extends Activity {
                 buildInterfaceScaleSection(page);
                 buildControlSchemeSection(page);
                 buildHotkeysSection(page);
-                break;
-            case TAB_TOOLS:
-                buildPacksSection(page);
                 buildLogsSection(page);
                 buildDiagnosticsSection(page);
+                buildUpdatesSection(page);
+                buildHelpSection(page);
+                break;
+            case TAB_TOOLS:
+                buildContentHubSection(page);
                 break;
             case TAB_HELP:
                 buildHelpSection(page);
@@ -505,51 +504,7 @@ public class SetupActivity extends Activity {
     }
 
     // ------------------------------------------------------------ Home page
-    // A compact brand header: identity first, with only a quiet version line.
-    private void buildWelcomeCard(LinearLayout page) {
-        LinearLayout card = UiKit.card(page);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(android.view.Gravity.CENTER_VERTICAL);
-
-        android.widget.ImageView logo = new android.widget.ImageView(this);
-        logo.setImageResource(R.mipmap.ic_launcher);
-        logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
-        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(
-            UiKit.dp(this, 64), UiKit.dp(this, 64));
-        logoLp.setMarginEnd(UiKit.dp(this, 16));
-        card.addView(logo, logoLp);
-
-        LinearLayout identity = new LinearLayout(this);
-        identity.setOrientation(LinearLayout.VERTICAL);
-        identity.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        card.addView(identity, new LinearLayout.LayoutParams(
-            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView title = new TextView(this);
-        title.setText(R.string.app_name);
-        title.setTextSize(22);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setTextColor(UiKit.color(this, R.color.gzh_primary));
-        title.setMaxLines(1);
-        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        identity.addView(title);
-
-        TextView sub = new TextView(this);
-        sub.setText("v" + versionLabel());
-        sub.setTextSize(12);
-        sub.setTextColor(UiKit.color(this, R.color.gzh_on_surface_variant));
-        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        subLp.topMargin = UiKit.dp(this, 4);
-        identity.addView(sub, subLp);
-    }
-
     private void buildHomeSection(LinearLayout page) {
-        buildWelcomeCard(page);
-
-        // Keep the first screen focused on one decision and one primary action:
-        // choose the game, then launch it. File maintenance lives behind a
-        // compact expandable row so it never competes with Play.
         final boolean generals = isGeneralsSelected(this);
         LinearLayout game = UiKit.card(page);
         UiKit.sectionHeader(game, R.drawable.ic_gzh_play,
@@ -560,9 +515,7 @@ public class SetupActivity extends Activity {
         };
         UiKit.segmented(game, games, generals ? 0 : 1, index -> {
             String picked = index == 0 ? GAME_GENERALS : GAME_ZERO_HOUR;
-            if (picked.equals(getSelectedGame(this))) {
-                return;
-            }
+            if (picked.equals(getSelectedGame(this))) return;
             setSelectedGame(this, picked);
             buildUi();
         });
@@ -570,23 +523,7 @@ public class SetupActivity extends Activity {
         UiKit.button(game, UiKit.BTN_PRIMARY, R.drawable.ic_gzh_play,
             getString(R.string.setup_button_launch_game), this::onLaunchGame);
 
-        // The current installation state stays visible at a glance.
-        LinearLayout status = UiKit.card(page);
-        UiKit.sectionHeader(status, R.drawable.ic_gzh_check,
-            getString(R.string.setup_card_game_folder), false);
-        statusText = UiKit.body(status, null);
-        statusText.setTextIsSelectable(true);
-        statusText.setTextSize(13);
-        statusText.setLineSpacing(UiKit.dp(this, 2), 1.08f);
-        statusText.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 10),
-            UiKit.dp(this, 12), UiKit.dp(this, 10));
-        android.graphics.drawable.GradientDrawable statusPanel =
-            new android.graphics.drawable.GradientDrawable();
-        statusPanel.setColor(UiKit.color(this, R.color.gzh_surface_container_high));
-        statusPanel.setCornerRadius(UiKit.dp(this, 12));
-        statusText.setBackground(statusPanel);
-        buildDataSourcesRow(status, generals);
-
+        // Keep Home clean: verbose paths and archive details stay inside Game Files.
         final LinearLayout[] folderDetails = new LinearLayout[1];
         UiKit.listRow(page, R.drawable.ic_gzh_folder,
             getString(R.string.setup_card_game_folder),
@@ -600,9 +537,19 @@ public class SetupActivity extends Activity {
         folderDetails[0].setVisibility(android.view.View.GONE);
         UiKit.sectionHeader(folderDetails[0], R.drawable.ic_gzh_folder,
             getString(R.string.setup_card_game_folder), false);
+        statusText = UiKit.body(folderDetails[0], null);
+        statusText.setTextIsSelectable(true);
+        statusText.setTextSize(13);
+        statusText.setLineSpacing(UiKit.dp(this, 2), 1.08f);
+        statusText.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 10),
+            UiKit.dp(this, 12), UiKit.dp(this, 10));
+        android.graphics.drawable.GradientDrawable statusPanel =
+            new android.graphics.drawable.GradientDrawable();
+        statusPanel.setColor(UiKit.color(this, R.color.gzh_surface_container_high));
+        statusPanel.setCornerRadius(UiKit.dp(this, 12));
+        statusText.setBackground(statusPanel);
+        buildDataSourcesRow(folderDetails[0], generals);
 
-        // Less-used launch preferences and destructive file actions stay out
-        // of the way until the player explicitly opens game-file management.
         SwitchCompat skipIntro = UiKit.switchRow(folderDetails[0],
             getString(R.string.setup_switch_skip_intro),
             getString(R.string.setup_switch_skip_intro_desc));
@@ -610,7 +557,6 @@ public class SetupActivity extends Activity {
         skipIntro.setOnCheckedChangeListener((button, checked) ->
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit().putBoolean(PREF_SKIP_INTRO, checked).apply());
-
         UiKit.button(folderDetails[0], UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
             getString(R.string.setup_button_select_game_folder), this::onSelectGameFolder);
         if (!generals) {
@@ -623,9 +569,7 @@ public class SetupActivity extends Activity {
             UiKit.button(folderDetails[0], UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
                 getString(R.string.setup_button_clear_base_generals), this::onClearBaseGeneralsFolder);
         }
-
-        // Keep the existing account entry point intact; this UI pass does not
-        // change or extend the online service integration.
+        // Keep the current online entry point and behavior unchanged.
         buildGeneralsOnlineSection(page);
     }
 
@@ -1003,6 +947,31 @@ public class SetupActivity extends Activity {
     }
 
     // Mods, maps, control bars and replays share one tools-library card.
+    private void buildContentHubSection(LinearLayout page) {
+        LinearLayout library = UiKit.card(page);
+        UiKit.sectionHeader(library, R.drawable.ic_gzh_folder,
+            getString(R.string.nav_tab_tools), false);
+        UiKit.supporting(library, getString(R.string.setup_card_how_it_works));
+        java.util.List<ModManager.Mod> installedMods = ModManager.listMods(this);
+        int modsOn = 0;
+        for (ModManager.Mod mod : installedMods) if (mod.enabled) modsOn++;
+        UiKit.listRow(library, R.drawable.ic_gzh_folder, getString(R.string.mods_title),
+            installedMods.isEmpty() ? getString(R.string.mods_home_none)
+                : modsOn == 0 ? getString(R.string.mods_home_all_off, installedMods.size())
+                : getString(R.string.mods_home_enabled, modsOn),
+            () -> startActivityForResult(new Intent(this, ModManagerActivity.class), REQUEST_MODS));
+        UiKit.divider(library);
+        UiKit.listRow(library, R.drawable.ic_gzh_display, getString(R.string.maps_title),
+            getString(R.string.maps_add_hint), () -> openPackLibrary(MapLibraryActivity.class));
+        UiKit.divider(library);
+        UiKit.listRow(library, R.drawable.ic_gzh_sliders, getString(R.string.cb_title),
+            getString(R.string.cb_add_hint), () -> openPackLibrary(ControlBarLibraryActivity.class));
+        UiKit.divider(library);
+        UiKit.listRow(library, R.drawable.ic_gzh_play, getString(R.string.replaycheck_title),
+            getString(R.string.replaycheck_row_note),
+            () -> startActivity(new Intent(this, ReplayCheckActivity.class)));
+    }
+
     private void buildPacksSection(LinearLayout page) {
         LinearLayout card = UiKit.card(page);
 
@@ -3009,7 +2978,7 @@ public class SetupActivity extends Activity {
                 Toast.makeText(this, R.string.setup_toast_render_backend_saved, Toast.LENGTH_LONG).show();
             }
             // The DXVK diagnostics below come and go with it.
-            button.post(() -> showTab(TAB_TOOLS));
+            button.post(() -> showTab(TAB_INTERFACE));
         });
         UiKit.divider(content);
 
