@@ -732,15 +732,15 @@
     <string name="setup_perf_desc_77">Résolution interne 77 % • arrière-plan standard</string>
     <string name="setup_perf_desc_100">Résolution interne 100 % • rendu complet</string>
     <string name="setup_perf_help">Réduire la résolution de rendu diminue la charge GPU. La vitesse de simulation et les détails des unités ne changent pas.</string>
-    <string name="setup_perf_applied">Mode de performance enregistré. Redémarrez le jeu pour l'appliquer.</string>
+    <string name="setup_perf_applied">Mode de performance enregistré. Redémarrez le jeu pour l&#39;appliquer.</string>
     <string name="setup_fps_title">CONTRÔLE DES FPS</string>
     <string name="setup_fps_auto">Auto</string>
     <string name="setup_fps_auto_desc">Auto • suit le taux de rafraîchissement</string>
     <string name="setup_fps_unlimited_desc">Illimité • sans limite logicielle ni VSync</string>
     <string name="setup_fps_fixed_desc">Maximum %1$d FPS • cadence logicielle</string>
     <string name="setup_fps_gles_only">La limite FPS est disponible avec le moteur GLES natif. Passez de Vulkan à GLES.</string>
-    <string name="setup_fps_help">Auto suit l'écran et VSync. Les limites fixes utilisent une cadence logicielle. Illimité désactive VSync. Les FPS réels dépendent de l'appareil. Disponible uniquement avec GLES natif.</string>
-    <string name="setup_fps_saved">Réglage FPS enregistré. Redémarrez le jeu pour l'appliquer.</string>
+    <string name="setup_fps_help">Auto suit l&#39;écran et VSync. Les limites fixes utilisent une cadence logicielle. Illimité désactive VSync. Les FPS réels dépendent de l&#39;appareil. Disponible uniquement avec GLES natif.</string>
+    <string name="setup_fps_saved">Réglage FPS enregistré. Redémarrez le jeu pour l&#39;appliquer.</string>
     <string name="setup_folder_details_hint">Voir le chemin du jeu et l’état des fichiers</string>
 
     <!-- Content-library accessibility labels. -->
