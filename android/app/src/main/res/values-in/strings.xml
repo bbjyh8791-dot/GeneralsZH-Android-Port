@@ -253,8 +253,8 @@
     <string name="setup_status_base_generals_line">Generals dasar: %1$s\n</string>
     <string name="nav_tab_home">Beranda</string>
     <string name="nav_tab_graphics">Performa</string>
-    <string name="nav_tab_interface">Kustomisasi</string>
-    <string name="nav_tab_tools">Tools</string>
+    <string name="nav_tab_interface">Pengaturan</string>
+    <string name="nav_tab_tools">Konten</string>
     <string name="nav_tab_help">Bantuan</string>
     <string name="setup_render_backend_gles_short">GLES</string>
     <string name="setup_render_backend_gles_angle_short">ANGLE</string>
