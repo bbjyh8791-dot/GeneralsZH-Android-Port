@@ -761,4 +761,11 @@
     <string name="setup_shadow_clouds_desc">Включить или отключить анимированную карту теней облаков.</string>
     <string name="setup_shadow_help">Изменения сохраняются в Options.ini. Перезапустите игру, чтобы применить их.</string>
     <string name="setup_shadow_saved">Настройки теней сохранены. Перезапустите игру, чтобы применить их.</string>
+
+    <!-- Native engine resolution choices. -->
+    <string name="setup_resolution_title">Разрешение рендеринга</string>
+    <string name="setup_resolution_help">Режимы 480p и 540p скрыты, поскольку интерфейсу игры требуется логическая высота не менее 600 пикселей. Соотношение сторон экрана сохраняется; разрешения выше возможностей экрана не предлагаются. Перезапустите игру, чтобы применить изменение.</string>
+    <string name="setup_resolution_current">Текущее разрешение: %1$d × %2$d</string>
+    <string name="setup_resolution_saved">Разрешение сохранено. Перезапустите игру, чтобы применить его.</string>
+    <string name="setup_resolution_original">Исходное (100%)</string>
 </resources>

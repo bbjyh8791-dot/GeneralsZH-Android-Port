@@ -758,4 +758,11 @@
     <string name="setup_shadow_clouds_desc">Włącz lub wyłącz animowaną mapę cieni chmur.</string>
     <string name="setup_shadow_help">Zmiany są zapisywane w Options.ini. Uruchom grę ponownie, aby je zastosować.</string>
     <string name="setup_shadow_saved">Ustawienia cieni zapisane. Uruchom grę ponownie, aby je zastosować.</string>
+
+    <!-- Native engine resolution choices. -->
+    <string name="setup_resolution_title">Rozdzielczość renderowania</string>
+    <string name="setup_resolution_help">Opcje 480p i 540p są ukryte, ponieważ interfejs gry wymaga co najmniej 600 pikseli wysokości logicznej. Opcje zachowują proporcje ekranu; rozdzielczości wyższe niż ekran nie są oferowane. Uruchom grę ponownie, aby zastosować zmianę.</string>
+    <string name="setup_resolution_current">Bieżąca rozdzielczość: %1$d × %2$d</string>
+    <string name="setup_resolution_saved">Rozdzielczość zapisana. Uruchom grę ponownie, aby ją zastosować.</string>
+    <string name="setup_resolution_original">Oryginalna (100%)</string>
 </resources>
