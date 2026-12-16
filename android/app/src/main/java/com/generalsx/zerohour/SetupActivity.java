@@ -453,6 +453,7 @@ public class SetupActivity extends Activity {
         switch (tab) {
             case TAB_GRAPHICS:
                 buildPerformancePresetsSection(page);
+                buildShadowControlsSection(page);
                 buildFpsControlSection(page);
                 if (!RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) buildRenderScaleSection(page);
                 buildShellMapSection(page);
@@ -2366,6 +2367,67 @@ public class SetupActivity extends Activity {
         int safe = Math.max(0, Math.min(PERFORMANCE_PRESET_UPSCALE.length - 1, index));
         writeUpscaleMode(PERFORMANCE_PRESET_UPSCALE[safe]);
         writeShellMapDisabled(safe <= 1);
+    }
+
+    // GeneralsX @feature Android port 17/12/2026 Native shadow controls.
+    // These are engine-owned Options.ini keys consumed by OptionPreferences:
+    // UseShadowVolumes (3D), UseShadowDecals (2D), and UseCloudMap (cloud shadows).
+    private static final String[] SHADOW_OPTION_KEYS = {
+        "UseShadowVolumes", "UseShadowDecals", "UseCloudMap"
+    };
+
+    private boolean readShadowOption(String key) {
+        java.util.Map<String, String> options = readKeyValueFile(optionsIniFile());
+        String value = options.get(key);
+        if (value == null) {
+            value = readKeyValueFile(defaultOptionsIniFile()).get(key);
+        }
+        if (value == null) {
+            // Match the engine's enabled-by-default graphics settings when neither file
+            // contains an override; the first write still seeds from DefaultOptions.ini.
+            return true;
+        }
+        return "yes".equalsIgnoreCase(value.trim()) || "true".equalsIgnoreCase(value.trim())
+            || "1".equals(value.trim());
+    }
+
+    private void writeShadowOption(String key, boolean enabled) {
+        File file = optionsIniFile();
+        java.util.LinkedHashMap<String, String> prefs;
+        if (!file.isFile()) {
+            prefs = new java.util.LinkedHashMap<>(readKeyValueFile(defaultOptionsIniFile()));
+        } else {
+            prefs = new java.util.LinkedHashMap<>(readKeyValueFile(file));
+        }
+        prefs.put(key, enabled ? "yes" : "no");
+        writeKeyValueFile(file, prefs);
+    }
+
+    private void buildShadowControlsSection(LinearLayout root) {
+        LinearLayout content = UiKit.card(root);
+        UiKit.sectionHeader(content, R.drawable.ic_gzh_display,
+            getString(R.string.setup_shadow_title), false);
+        final int[] titles = {
+            R.string.setup_shadow_3d_title,
+            R.string.setup_shadow_2d_title,
+            R.string.setup_shadow_clouds_title
+        };
+        final int[] descriptions = {
+            R.string.setup_shadow_3d_desc,
+            R.string.setup_shadow_2d_desc,
+            R.string.setup_shadow_clouds_desc
+        };
+        for (int i = 0; i < SHADOW_OPTION_KEYS.length; i++) {
+            final String key = SHADOW_OPTION_KEYS[i];
+            SwitchCompat toggle = UiKit.switchRow(content, getString(titles[i]), getString(descriptions[i]));
+            toggle.setChecked(readShadowOption(key));
+            toggle.setOnCheckedChangeListener((button, checked) -> {
+                writeShadowOption(key, checked);
+                Toast.makeText(this, R.string.setup_shadow_saved, Toast.LENGTH_LONG).show();
+            });
+            if (i < SHADOW_OPTION_KEYS.length - 1) UiKit.divider(content);
+        }
+        UiKit.helpText(content, getString(R.string.setup_shadow_help));
     }
 
     // GeneralsX @feature Android port 16/12/2026 Frame pacing for the native GLES backend.
