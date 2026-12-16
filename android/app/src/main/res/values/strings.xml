@@ -727,4 +727,25 @@
     <string name="hotkey_ui_default_profile">Default</string>
     <string name="setup_disable_shell_map">Disable animated menu background</string>
     <string name="setup_disable_shell_map_desc">Use a static menu background instead of the animated 3D shell map to reduce GPU load.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">PERFORMANCE MODES</string>
+    <string name="setup_perf_extreme_saver">Extreme Saver</string>
+    <string name="setup_perf_low">Low</string>
+    <string name="setup_perf_balanced">Balanced</string>
+    <string name="setup_perf_high">High</string>
+    <string name="setup_perf_desc_50">50% internal resolution • animated menu background off</string>
+    <string name="setup_perf_desc_59">59% internal resolution • animated menu background off</string>
+    <string name="setup_perf_desc_77">77% internal resolution • standard menu background</string>
+    <string name="setup_perf_desc_100">100% internal resolution • full rendering resolution</string>
+    <string name="setup_perf_help">Lower render resolution reduces GPU workload. These modes do not change simulation speed or unit detail.</string>
+    <string name="setup_perf_applied">Performance mode saved. Restart the game to apply it.</string>
+    <string name="setup_fps_title">FRAME RATE CONTROL</string>
+    <string name="setup_fps_auto">Auto</string>
+    <string name="setup_fps_auto_desc">Auto • follow the display refresh rate</string>
+    <string name="setup_fps_unlimited_desc">Unlimited • no software cap or vsync</string>
+    <string name="setup_fps_fixed_desc">%1$d FPS maximum • software frame pacing</string>
+    <string name="setup_fps_gles_only">Frame limiting is available with the native GLES renderer. Switch from Vulkan to GLES to use this control.</string>
+    <string name="setup_fps_help">Auto follows the display refresh and vsync behaviour. Fixed limits use software frame pacing. Unlimited disables vsync and removes the software cap. Actual FPS depends on device performance. This control applies to native GLES, not Vulkan.</string>
+    <string name="setup_fps_saved">Frame-rate setting saved. Restart the game to apply it.</string>
 </resources>
