@@ -720,4 +720,25 @@
     </string-array>
     <string name="setup_disable_shell_map">Vykľuči animovany fon menju</string>
     <string name="setup_disable_shell_map_desc">Uživa statičny fon vmesto animovanoj 3D-karty, aby sniziti nagruzku na GPU.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">Načini učinokosti</string>
+    <string name="setup_perf_extreme_saver">Ekstremno štednja</string>
+    <string name="setup_perf_low">Nizka</string>
+    <string name="setup_perf_balanced">Uravnověšena</string>
+    <string name="setup_perf_high">Visoka</string>
+    <string name="setup_perf_desc_50">50% vnutrěšna razrěšivost • animovana pozadina menija isključena</string>
+    <string name="setup_perf_desc_59">59% vnutrěšna razrěšivost • animovana pozadina menija isključena</string>
+    <string name="setup_perf_desc_77">77% vnutrěšna razrěšivost • standardna pozadina menija</string>
+    <string name="setup_perf_desc_100">100% vnutrěšna razrěšivost • polna razrěšivost</string>
+    <string name="setup_perf_help">Niža razrěšivost smanjuje opterećenje GPU. Ne mijenja brzinu simulacije ili detalje jedinic.</string>
+    <string name="setup_perf_applied">Način učinokosti sačuvan. Restartujte igru za priměnjenje.</string>
+    <string name="setup_fps_title">Kontrola kadrovoj čestoty</string>
+    <string name="setup_fps_auto">Avtomatično</string>
+    <string name="setup_fps_auto_desc">Avtomatično • slěduje obnovljenju ekrana</string>
+    <string name="setup_fps_unlimited_desc">Bez ograničenja • bez programnogo limita ili vsync</string>
+    <string name="setup_fps_fixed_desc">Maksimum %1$d FPS • programno rasporedjenje kadrov</string>
+    <string name="setup_fps_gles_only">Ograničenje kadrov dostupno s rodnym GLES. Prejdite s Vulkan na GLES.</string>
+    <string name="setup_fps_help">Avtomatično slěduje ekranu. Fiksne granice koriste programno rasporedjenje. Bez ograničenja isključuje vsync. Realny FPS zavisi od napravy. Dostupno samo za rodny GLES.</string>
+    <string name="setup_fps_saved">Nastavka FPS sačuvana. Restartujte igru.</string>
 </resources>
