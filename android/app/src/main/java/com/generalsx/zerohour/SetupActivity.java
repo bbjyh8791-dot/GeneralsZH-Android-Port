@@ -462,13 +462,13 @@ public class SetupActivity extends Activity {
                 buildInterfaceScaleSection(page);
                 buildControlSchemeSection(page);
                 buildHotkeysSection(page);
-                buildLogsSection(page);
                 buildDiagnosticsSection(page);
                 buildUpdatesSection(page);
                 buildHelpSection(page);
                 break;
             case TAB_TOOLS:
                 buildContentHubSection(page);
+                buildLogsSection(page);
                 break;
             case TAB_HELP:
                 buildHelpSection(page);
