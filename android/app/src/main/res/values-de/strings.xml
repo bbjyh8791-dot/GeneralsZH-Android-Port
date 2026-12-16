@@ -742,4 +742,5 @@
     <string name="setup_fps_gles_only">Die Begrenzung ist nur mit dem nativen GLES-Renderer verfügbar. Wechsle von Vulkan zu GLES.</string>
     <string name="setup_fps_help">Auto folgt der Anzeige und VSync. Feste Limits nutzen Software-Frame-Pacing. Unbegrenzt deaktiviert VSync. Die tatsächliche FPS hängt vom Gerät ab. Nur für natives GLES, nicht Vulkan.</string>
     <string name="setup_fps_saved">Bildratenlimit gespeichert. Zum Anwenden das Spiel neu starten.</string>
+    <string name="setup_folder_details_hint">Spielpfad und Dateistatus anzeigen</string>
 </resources>
