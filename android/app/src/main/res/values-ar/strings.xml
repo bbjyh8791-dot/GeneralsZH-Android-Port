@@ -747,4 +747,15 @@
     <string name="lib_search_clear">مسح البحث</string>
     <string name="lib_sort_alphabetical">ترتيب أبجدي</string>
     <string name="lib_sort_default">استعادة الترتيب الافتراضي</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">الظلال والإضاءة</string>
+    <string name="setup_shadow_3d_title">الظلال ثلاثية الأبعاد</string>
+    <string name="setup_shadow_3d_desc">تشغيل أو إيقاف الظلال الحجمية ثلاثية الأبعاد.</string>
+    <string name="setup_shadow_2d_title">ظلال المجسمات ثنائية الأبعاد</string>
+    <string name="setup_shadow_2d_desc">تشغيل أو إيقاف ظلال المجسمات المسقطة.</string>
+    <string name="setup_shadow_clouds_title">ظلال السحب</string>
+    <string name="setup_shadow_clouds_desc">تشغيل أو إيقاف خريطة ظلال السحب المتحركة.</string>
+    <string name="setup_shadow_help">تُحفظ التغييرات في Options.ini. أعد تشغيل اللعبة لتطبيقها.</string>
+    <string name="setup_shadow_saved">تم حفظ إعدادات الظلال. أعد تشغيل اللعبة لتطبيقها.</string>
 </resources>
