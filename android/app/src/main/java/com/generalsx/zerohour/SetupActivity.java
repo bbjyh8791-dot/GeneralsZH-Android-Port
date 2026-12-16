@@ -951,7 +951,6 @@ public class SetupActivity extends Activity {
         LinearLayout library = UiKit.card(page);
         UiKit.sectionHeader(library, R.drawable.ic_gzh_folder,
             getString(R.string.nav_tab_tools), false);
-        UiKit.supporting(library, getString(R.string.setup_card_how_it_works));
         java.util.List<ModManager.Mod> installedMods = ModManager.listMods(this);
         int modsOn = 0;
         for (ModManager.Mod mod : installedMods) if (mod.enabled) modsOn++;
