@@ -463,9 +463,13 @@ public class SetupActivity extends Activity {
                 buildShadowControlsSection(page);
                 buildShellMapSection(page);
 
+                // Separate image-quality tuning from frame pacing and simulation.
+                UiKit.divider(page);
                 buildFpsControlSection(page);
                 buildSimRateSection(page);
 
+                // Keep renderer and driver options as a distinct final group.
+                UiKit.divider(page);
                 buildRenderBackendSection(page);
                 if (RENDER_BACKEND_VULKAN.equals(getRenderBackendChoice())) {
                     applyRecommendedDriverIfNeeded();
