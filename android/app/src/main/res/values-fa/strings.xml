@@ -742,4 +742,9 @@
     <string name="setup_fps_help">حالت خودکار از نمایشگر پیروی می‌کند. محدودیت ثابت از زمان‌بندی نرم‌افزاری استفاده می‌کند. حالت نامحدود VSync را خاموش می‌کند. FPS واقعی به دستگاه بستگی دارد و این گزینه فقط برای GLES بومی است.</string>
     <string name="setup_fps_saved">تنظیم نرخ فریم ذخیره شد. برای اعمال، بازی را دوباره اجرا کنید.</string>
     <string name="setup_folder_details_hint">نمایش مسیر بازی و وضعیت فایل‌ها</string>
+
+    <!-- Content-library accessibility labels. -->
+    <string name="lib_search_clear">پاک کردن جستجو</string>
+    <string name="lib_sort_alphabetical">مرتب‌سازی الفبایی</string>
+    <string name="lib_sort_default">بازگردانی ترتیب پیش‌فرض</string>
 </resources>
