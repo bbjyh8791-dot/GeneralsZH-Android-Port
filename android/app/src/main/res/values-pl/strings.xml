@@ -747,4 +747,15 @@
     <string name="lib_search_clear">Wyczyść wyszukiwanie</string>
     <string name="lib_sort_alphabetical">Sortuj alfabetycznie</string>
     <string name="lib_sort_default">Przywróć domyślną kolejność</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">Cienie i oświetlenie</string>
+    <string name="setup_shadow_3d_title">Cienie 3D</string>
+    <string name="setup_shadow_3d_desc">Włącz lub wyłącz wolumetryczne cienie 3D.</string>
+    <string name="setup_shadow_2d_title">Cienie obiektów 2D</string>
+    <string name="setup_shadow_2d_desc">Włącz lub wyłącz rzutowane cienie obiektów.</string>
+    <string name="setup_shadow_clouds_title">Cienie chmur</string>
+    <string name="setup_shadow_clouds_desc">Włącz lub wyłącz animowaną mapę cieni chmur.</string>
+    <string name="setup_shadow_help">Zmiany są zapisywane w Options.ini. Uruchom grę ponownie, aby je zastosować.</string>
+    <string name="setup_shadow_saved">Ustawienia cieni zapisane. Uruchom grę ponownie, aby je zastosować.</string>
 </resources>
