@@ -109,6 +109,9 @@ public abstract class BasePacksActivity extends Activity {
     private LinearLayout listBox;
     private EditText searchBox;
     private String searchQuery = "";
+    private boolean alphabeticalSort;
+    private TextView clearSearchButton;
+    private TextView sortButton;
     private List<PackManager.Pack> cachedPacks = new ArrayList<>();
     private AlertDialog busyDialog;
     private TextView busyText;
@@ -294,7 +297,10 @@ public abstract class BasePacksActivity extends Activity {
         liveBox = card();
         root.addView(liveBox, lp(-1, -2, 14));
 
-        // Search the current library without changing the installed pack state.
+        // Search and library controls stay together as one compact toolbar.
+        LinearLayout libraryTools = new LinearLayout(this);
+        libraryTools.setOrientation(LinearLayout.HORIZONTAL);
+        libraryTools.setGravity(Gravity.CENTER_VERTICAL);
         searchBox = new EditText(this);
         searchBox.setSingleLine(true);
         searchBox.setTextSize(15);
@@ -309,10 +315,27 @@ public abstract class BasePacksActivity extends Activity {
             @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
                 searchQuery = value == null ? "" : value.toString().trim();
                 render(cachedPacks);
+                if (clearSearchButton != null) clearSearchButton.setVisibility(searchQuery.isEmpty() ? View.INVISIBLE : View.VISIBLE);
             }
             @Override public void afterTextChanged(Editable value) {}
         });
-        root.addView(searchBox, lp(-1, -2, 18));
+        libraryTools.addView(searchBox, new LinearLayout.LayoutParams(0, dp(52), 1f));
+
+        clearSearchButton = link("×", MUTED, v -> searchBox.setText(""));
+        clearSearchButton.setTextSize(22);
+        clearSearchButton.setContentDescription(getString(R.string.lib_cancel));
+        clearSearchButton.setVisibility(View.INVISIBLE);
+        libraryTools.addView(clearSearchButton, lp(-2, -2, 0));
+
+        sortButton = link("A–Z", ACCENT, v -> {
+            alphabeticalSort = !alphabeticalSort;
+            sortButton.setText(alphabeticalSort ? "↕" : "A–Z");
+            sortButton.setContentDescription(getString(L.title));
+            render(cachedPacks);
+        });
+        sortButton.setContentDescription(getString(L.title));
+        libraryTools.addView(sortButton, lp(-2, -2, 0));
+        root.addView(libraryTools, lp(-1, -2, 18));
 
         // library
         root.addView(text(getString(R.string.lib_library_title), 18, TEXT, true), lp(-1, -2, 18));
@@ -365,6 +388,10 @@ public abstract class BasePacksActivity extends Activity {
             if (needle.isEmpty() || p.name.toLowerCase(Locale.ROOT).contains(needle)) {
                 visible.add(p);
             }
+        }
+        if (alphabeticalSort) {
+            java.util.Collections.sort(visible, (a, b) ->
+                a.name.compareToIgnoreCase(b.name));
         }
         if (visible.isEmpty()) {
             int emptyMessage = packs.isEmpty() && needle.isEmpty()
