@@ -747,4 +747,15 @@
     <string name="lib_search_clear">Очистити пошук</string>
     <string name="lib_sort_alphabetical">Сортувати за абеткою</string>
     <string name="lib_sort_default">Відновити початковий порядок</string>
+
+    <!-- Native engine shadow controls. -->
+    <string name="setup_shadow_title">Тіні та освітлення</string>
+    <string name="setup_shadow_3d_title">Тривимірні тіні</string>
+    <string name="setup_shadow_3d_desc">Увімкнути або вимкнути об’ємні 3D-тіні.</string>
+    <string name="setup_shadow_2d_title">Двовимірні тіні об’єктів</string>
+    <string name="setup_shadow_2d_desc">Увімкнути або вимкнути проєкційні тіні об’єктів.</string>
+    <string name="setup_shadow_clouds_title">Тіні хмар</string>
+    <string name="setup_shadow_clouds_desc">Увімкнути або вимкнути анімовану карту тіней хмар.</string>
+    <string name="setup_shadow_help">Зміни збережено в Options.ini. Перезапустіть гру, щоб застосувати їх.</string>
+    <string name="setup_shadow_saved">Налаштування тіней збережено. Перезапустіть гру, щоб застосувати їх.</string>
 </resources>
