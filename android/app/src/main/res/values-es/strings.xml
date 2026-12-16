@@ -743,4 +743,9 @@
     <string name="setup_fps_help">Auto sigue la pantalla y VSync. Los límites fijos usan control por software. Ilimitado desactiva VSync. Los FPS reales dependen del dispositivo. Solo funciona con GLES nativo.</string>
     <string name="setup_fps_saved">Ajuste de FPS guardado. Reinicia el juego para aplicarlo.</string>
     <string name="setup_folder_details_hint">Ver la ruta del juego y el estado de los archivos</string>
+
+    <!-- Content-library accessibility labels. -->
+    <string name="lib_search_clear">Borrar búsqueda</string>
+    <string name="lib_sort_alphabetical">Ordenar alfabéticamente</string>
+    <string name="lib_sort_default">Restaurar orden predeterminado</string>
 </resources>
