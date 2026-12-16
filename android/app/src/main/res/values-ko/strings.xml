@@ -741,4 +741,5 @@
     <string name="setup_fps_gles_only">프레임 제한은 기본 GLES 렌더러에서 사용할 수 있습니다. Vulkan에서 GLES로 전환하세요.</string>
     <string name="setup_fps_help">자동은 디스플레이와 VSync를 따릅니다. 고정 제한은 소프트웨어 프레임 제어를 사용합니다. 무제한은 VSync를 끕니다. 실제 FPS는 기기에 따라 다르며 기본 GLES에서만 지원됩니다.</string>
     <string name="setup_fps_saved">프레임 속도 설정이 저장되었습니다. 적용하려면 게임을 다시 시작하세요.</string>
+    <string name="setup_folder_details_hint">게임 경로 및 파일 상태 보기</string>
 </resources>
