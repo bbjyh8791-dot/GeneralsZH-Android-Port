@@ -19,11 +19,14 @@ import android.content.Context;
 import android.os.SystemClock;
 import android.provider.OpenableColumns;
 import android.text.TextUtils;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.text.format.Formatter;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -37,6 +40,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.ArrayList;
+import java.util.Locale;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.List;
@@ -102,6 +107,8 @@ public abstract class BasePacksActivity extends Activity {
 
     private LinearLayout liveBox;
     private LinearLayout listBox;
+    private EditText searchBox;
+    private String searchQuery = "";
     private AlertDialog busyDialog;
     private TextView busyText;
     private ProgressBar busyBar;
@@ -286,8 +293,28 @@ public abstract class BasePacksActivity extends Activity {
         liveBox = card();
         root.addView(liveBox, lp(-1, -2, 14));
 
+        // Search the current library without changing the installed pack state.
+        searchBox = new EditText(this);
+        searchBox.setSingleLine(true);
+        searchBox.setTextSize(15);
+        searchBox.setTextColor(TEXT);
+        searchBox.setHintTextColor(MUTED);
+        searchBox.setHint(R.string.mods_search_hint);
+        searchBox.setPadding(dp(16), dp(12), dp(16), dp(12));
+        searchBox.setBackground(round(CARD_HI, 16));
+        searchBox.setCompoundDrawablePadding(dp(10));
+        searchBox.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
+                searchQuery = value == null ? "" : value.toString().trim();
+                refresh();
+            }
+            @Override public void afterTextChanged(Editable value) {}
+        });
+        root.addView(searchBox, lp(-1, -2, 18));
+
         // library
-        root.addView(text(getString(R.string.lib_library_title), 18, TEXT, true), lp(-1, -2, 24));
+        root.addView(text(getString(R.string.lib_library_title), 18, TEXT, true), lp(-1, -2, 18));
         listBox = new LinearLayout(this);
         listBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(listBox, lp(-1, -2, 8));
@@ -331,11 +358,20 @@ public abstract class BasePacksActivity extends Activity {
             }));
             listBox.addView(selectionBar, lp(-1, -2, 4));
         }
-        if (packs.isEmpty()) {
-            listBox.addView(text(getString(L.empty), 14, MUTED, false), lp(-1, -2, 4));
+        List<PackManager.Pack> visible = new ArrayList<>();
+        String needle = searchQuery.toLowerCase(Locale.ROOT);
+        for (PackManager.Pack p : packs) {
+            if (needle.isEmpty() || p.name.toLowerCase(Locale.ROOT).contains(needle)) {
+                visible.add(p);
+            }
+        }
+        if (visible.isEmpty()) {
+            int emptyMessage = packs.isEmpty() && needle.isEmpty()
+                ? L.empty : R.string.mods_filter_nothing;
+            listBox.addView(text(getString(emptyMessage), 14, MUTED, false), lp(-1, -2, 4));
             return;
         }
-        for (PackManager.Pack p : packs) listBox.addView(packRow(p), lp(-1, -2, 10));
+        for (PackManager.Pack p : visible) listBox.addView(packRow(p), lp(-1, -2, 10));
     }
 
     private View packRow(final PackManager.Pack p) {
