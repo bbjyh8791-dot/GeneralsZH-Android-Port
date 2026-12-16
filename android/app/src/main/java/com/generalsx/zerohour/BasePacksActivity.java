@@ -533,7 +533,7 @@ public abstract class BasePacksActivity extends Activity {
             ImageView preview = new ImageView(this);
             preview.setImageBitmap(bitmap);
             preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            preview.setContentDescription(pack.name);
+            preview.setContentDescription(item.name);
             preview.setBackground(round(CARD_HI, 14));
             preview.setClipToOutline(true);
             LinearLayout.LayoutParams imageLp = new LinearLayout.LayoutParams(
