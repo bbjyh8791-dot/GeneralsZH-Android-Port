@@ -214,6 +214,11 @@ public class SetupActivity extends Activity {
         if (savedInstanceState != null) {
             currentTab = savedInstanceState.getInt(STATE_TAB, TAB_HOME);
             settingsPage = savedInstanceState.getInt("gzh_settings_page", SETTINGS_ROOT);
+            // Migrate the former standalone Help tab into Settings > Help.
+            if (currentTab == TAB_HELP) {
+                currentTab = TAB_INTERFACE;
+                settingsPage = SETTINGS_HELP;
+            }
         }
 
         // GeneralsX @bugfix Android port 08/07/2026 This screen is the ONLY
@@ -749,8 +754,9 @@ public class SetupActivity extends Activity {
                 updateCheckRunning = false;
                 refreshUpdatesStatus();
                 // The support card is read from the support.json this check may just have replaced.
-                if (r.supportUpdated && currentTab == TAB_HELP && contentHost != null) {
-                    showTab(TAB_HELP);
+                if (r.supportUpdated && currentTab == TAB_INTERFACE
+                        && settingsPage == SETTINGS_HELP && contentHost != null) {
+                    showTab(TAB_INTERFACE);
                 }
                 // A new announcement may have just arrived with it.
                 //maybeShowSupportPopup();
