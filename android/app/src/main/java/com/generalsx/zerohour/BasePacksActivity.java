@@ -109,6 +109,7 @@ public abstract class BasePacksActivity extends Activity {
     private LinearLayout listBox;
     private EditText searchBox;
     private String searchQuery = "";
+    private List<PackManager.Pack> cachedPacks = new ArrayList<>();
     private AlertDialog busyDialog;
     private TextView busyText;
     private ProgressBar busyBar;
@@ -307,7 +308,7 @@ public abstract class BasePacksActivity extends Activity {
             @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
                 searchQuery = value == null ? "" : value.toString().trim();
-                refresh();
+                render(cachedPacks);
             }
             @Override public void afterTextChanged(Editable value) {}
         });
@@ -467,7 +468,8 @@ public abstract class BasePacksActivity extends Activity {
                     reportError(failure);
                     return;
                 }
-                render(result);
+                cachedPacks = result;
+                render(cachedPacks);
             });
         });
     }
