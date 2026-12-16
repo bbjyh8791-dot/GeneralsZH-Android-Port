@@ -688,4 +688,25 @@
     </string-array>
     <string name="setup_disable_shell_map">Nonaktifkan latar belakang menu bergerak</string>
     <string name="setup_disable_shell_map_desc">Gunakan latar menu statis sebagai pengganti peta 3D bergerak untuk mengurangi beban GPU.</string>
+
+    <!-- Launcher performance and frame-rate controls. -->
+    <string name="setup_perf_title">MODE PERFORMA</string>
+    <string name="setup_perf_extreme_saver">Hemat Ekstrem</string>
+    <string name="setup_perf_low">Rendah</string>
+    <string name="setup_perf_balanced">Seimbang</string>
+    <string name="setup_perf_high">Tinggi</string>
+    <string name="setup_perf_desc_50">Resolusi internal 50% • latar menu animasi mati</string>
+    <string name="setup_perf_desc_59">Resolusi internal 59% • latar menu animasi mati</string>
+    <string name="setup_perf_desc_77">Resolusi internal 77% • latar menu standar</string>
+    <string name="setup_perf_desc_100">Resolusi internal 100% • resolusi render penuh</string>
+    <string name="setup_perf_help">Resolusi render lebih rendah mengurangi beban GPU. Kecepatan simulasi dan detail unit tidak berubah.</string>
+    <string name="setup_perf_applied">Mode performa disimpan. Mulai ulang game untuk menerapkannya.</string>
+    <string name="setup_fps_title">KONTROL FRAME RATE</string>
+    <string name="setup_fps_auto">Otomatis</string>
+    <string name="setup_fps_auto_desc">Otomatis • mengikuti refresh layar</string>
+    <string name="setup_fps_unlimited_desc">Tanpa batas • tanpa batas software atau VSync</string>
+    <string name="setup_fps_fixed_desc">Maksimum %1$d FPS • pengaturan frame software</string>
+    <string name="setup_fps_gles_only">Pembatasan frame tersedia dengan renderer GLES native. Ganti Vulkan ke GLES.</string>
+    <string name="setup_fps_help">Otomatis mengikuti layar dan VSync. Batas tetap memakai pengaturan frame software. Tanpa batas menonaktifkan VSync. FPS nyata bergantung pada perangkat. Hanya untuk GLES native.</string>
+    <string name="setup_fps_saved">Pengaturan frame rate disimpan. Mulai ulang game untuk menerapkannya.</string>
 </resources>
