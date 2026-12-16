@@ -388,7 +388,7 @@ public abstract class BasePacksActivity extends Activity {
         List<PackManager.Pack> visible = new ArrayList<>();
         String needle = searchQuery.toLowerCase(Locale.ROOT);
         for (PackManager.Pack p : packs) {
-            if (needle.isEmpty() || p.name.toLowerCase(Locale.ROOT).contains(needle)) {
+            if (matchesSearch(p, needle)) {
                 visible.add(p);
             }
         }
@@ -403,6 +403,17 @@ public abstract class BasePacksActivity extends Activity {
             return;
         }
         for (PackManager.Pack p : visible) listBox.addView(packRow(p), lp(-1, -2, 10));
+    }
+
+    // A map pack can contain many maps under one imported folder/ZIP name.
+    // Search both the pack label and the actual map names so users can find either.
+    private boolean matchesSearch(PackManager.Pack pack, String needle) {
+        if (needle == null || needle.isEmpty()) return true;
+        if (pack.name != null && pack.name.toLowerCase(Locale.ROOT).contains(needle)) return true;
+        for (PackManager.Item item : pack.items) {
+            if (item.name != null && item.name.toLowerCase(Locale.ROOT).contains(needle)) return true;
+        }
+        return false;
     }
 
     private View packRow(final PackManager.Pack p) {
