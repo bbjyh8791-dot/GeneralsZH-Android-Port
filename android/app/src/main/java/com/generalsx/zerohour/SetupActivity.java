@@ -214,6 +214,7 @@ public class SetupActivity extends Activity {
         if (savedInstanceState != null) {
             currentTab = savedInstanceState.getInt(STATE_TAB, TAB_HOME);
             settingsPage = savedInstanceState.getInt("gzh_settings_page", SETTINGS_ROOT);
+            homePage = savedInstanceState.getInt("gzh_home_page", HOME_ROOT);
             // Migrate the former standalone Help tab into Settings > Help.
             if (currentTab == TAB_HELP) {
                 currentTab = TAB_INTERFACE;
@@ -240,6 +241,7 @@ public class SetupActivity extends Activity {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_TAB, currentTab);
         outState.putInt("gzh_settings_page", settingsPage);
+        outState.putInt("gzh_home_page", homePage);
     }
 
     // GeneralsX @bugfix Android port launcher-ui-2026 08/09/2026 The fallback
@@ -337,6 +339,8 @@ public class SetupActivity extends Activity {
     private int currentTab = TAB_HOME;
     private static final int SETTINGS_ROOT = 0, SETTINGS_UPDATES = 1, SETTINGS_APPEARANCE = 2, SETTINGS_CONTROLS = 3, SETTINGS_DIAGNOSTICS = 4, SETTINGS_LEGAL = 5, SETTINGS_HELP = 6;
     private int settingsPage = SETTINGS_ROOT;
+    private static final int HOME_ROOT = 0, HOME_GAME_FOLDER = 1;
+    private int homePage = HOME_ROOT;
     private FrameLayout contentHost;
     private TextView appBarTitle;
 
@@ -439,7 +443,10 @@ public class SetupActivity extends Activity {
         clearPageReferences();
         contentHost.removeAllViews();
         if (appBarTitle != null) {
-            appBarTitle.setText(tab == TAB_INTERFACE ? settingsPageTitle() : getString(tabTitle(tab)));
+            int title = tab == TAB_INTERFACE ? settingsPageTitle()
+                : tab == TAB_HOME && homePage == HOME_GAME_FOLDER ? R.string.setup_card_game_folder
+                : tabTitle(tab);
+            appBarTitle.setText(getString(title));
         }
 
         LinearLayout page = UiKit.scrollingPage(contentHost);
@@ -518,6 +525,9 @@ public class SetupActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (currentTab == TAB_HOME && homePage != HOME_ROOT) {
+            homePage = HOME_ROOT; showTab(TAB_HOME); return;
+        }
         if (currentTab == TAB_INTERFACE && settingsPage != SETTINGS_ROOT) {
             settingsPage = SETTINGS_ROOT; showTab(TAB_INTERFACE); return;
         }
@@ -545,10 +555,14 @@ public class SetupActivity extends Activity {
 
     // ------------------------------------------------------------ Home page
     private void buildHomeSection(LinearLayout page) {
+        if (homePage == HOME_GAME_FOLDER) {
+            buildGameFolderPage(page);
+            return;
+        }
+
         final boolean generals = isGeneralsSelected(this);
 
-        // Main launch card: the first screen should answer three things at a glance:
-        // which game is selected, whether its files are ready, and how to start it.
+        // Hero card: game selection, readiness and launch remain the primary actions.
         LinearLayout game = UiKit.card(page);
         android.graphics.drawable.GradientDrawable heroBackground =
             new android.graphics.drawable.GradientDrawable(
@@ -592,30 +606,43 @@ public class SetupActivity extends Activity {
         UiKit.button(game, UiKit.BTN_PRIMARY, R.drawable.ic_gzh_play,
             getString(R.string.setup_button_launch_game), this::onLaunchGame);
 
-        // Keep the online account entry on Home; the other destinations are
-        // already available from the bottom navigation and do not need duplicate shortcuts.
+        // Multiplayer entry: clear status panel and a deliberate primary action.
         LinearLayout onlineCard = UiKit.card(page);
-        UiKit.Row onlineRow = UiKit.listRow(onlineCard, R.drawable.ic_gzh_account,
-            getString(R.string.setup_card_online), "",
-            () -> startActivity(new Intent(this, GeneralsOnlineActivity.class)));
-        onlineStatusView = onlineRow.supporting;
+        UiKit.sectionHeader(onlineCard, R.drawable.ic_gzh_account,
+            getString(R.string.setup_card_online), false);
+        onlineStatusView = UiKit.supporting(onlineCard, null);
+        onlineStatusView.setTextSize(13);
+        onlineStatusView.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 10),
+            UiKit.dp(this, 12), UiKit.dp(this, 10));
+        android.graphics.drawable.GradientDrawable onlinePanel =
+            new android.graphics.drawable.GradientDrawable();
+        onlinePanel.setColor(UiKit.color(this, R.color.gzh_surface_container_high));
+        onlinePanel.setCornerRadius(UiKit.dp(this, 14));
+        onlineStatusView.setBackground(onlinePanel);
         refreshGeneralsOnlineStatus();
+        UiKit.button(onlineCard, UiKit.BTN_TONAL, R.drawable.ic_gzh_account,
+            getString(R.string.setup_button_online_account), () ->
+                startActivity(new Intent(this, GeneralsOnlineActivity.class)));
 
-        // Verbose paths, archive diagnostics and folder actions remain tucked away.
-        final LinearLayout[] folderDetails = new LinearLayout[1];
-        UiKit.listRow(page, R.drawable.ic_gzh_folder,
+        // File management is now a dedicated destination instead of an expanding
+        // block mixed into Home. Its existing operations and checks stay intact.
+        LinearLayout folderCard = UiKit.card(page);
+        UiKit.listRow(folderCard, R.drawable.ic_gzh_folder,
             getString(R.string.setup_card_game_folder),
             getString(R.string.setup_folder_details_hint), () -> {
-                LinearLayout details = folderDetails[0];
-                boolean opening = details.getVisibility() != android.view.View.VISIBLE;
-                details.setVisibility(opening ? android.view.View.VISIBLE : android.view.View.GONE);
+                homePage = HOME_GAME_FOLDER;
+                showTab(TAB_HOME);
             });
+    }
 
-        folderDetails[0] = UiKit.card(page);
-        folderDetails[0].setVisibility(android.view.View.GONE);
-        UiKit.sectionHeader(folderDetails[0], R.drawable.ic_gzh_folder,
+    private void buildGameFolderPage(LinearLayout page) {
+        final boolean generals = isGeneralsSelected(this);
+        LinearLayout overview = UiKit.card(page);
+        UiKit.sectionHeader(overview, R.drawable.ic_gzh_folder,
             getString(R.string.setup_card_game_folder), false);
-        statusText = UiKit.body(folderDetails[0], null);
+        UiKit.supporting(overview, getString(R.string.setup_folder_details_hint));
+
+        statusText = UiKit.body(overview, null);
         statusText.setTextIsSelectable(true);
         statusText.setTextSize(13);
         statusText.setLineSpacing(UiKit.dp(this, 2), 1.08f);
@@ -624,27 +651,30 @@ public class SetupActivity extends Activity {
         android.graphics.drawable.GradientDrawable statusPanel =
             new android.graphics.drawable.GradientDrawable();
         statusPanel.setColor(UiKit.color(this, R.color.gzh_surface_container_high));
-        statusPanel.setCornerRadius(UiKit.dp(this, 12));
+        statusPanel.setCornerRadius(UiKit.dp(this, 14));
         statusText.setBackground(statusPanel);
-        buildDataSourcesRow(folderDetails[0], generals);
+        buildDataSourcesRow(overview, generals);
 
-        SwitchCompat skipIntro = UiKit.switchRow(folderDetails[0],
+        LinearLayout actions = UiKit.card(page);
+        UiKit.sectionHeader(actions, R.drawable.ic_gzh_wrench,
+            getString(R.string.setup_card_game_folder), false);
+        SwitchCompat skipIntro = UiKit.switchRow(actions,
             getString(R.string.setup_switch_skip_intro),
             getString(R.string.setup_switch_skip_intro_desc));
         skipIntro.setChecked(isSkipIntroEnabled(this));
         skipIntro.setOnCheckedChangeListener((button, checked) ->
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit().putBoolean(PREF_SKIP_INTRO, checked).apply());
-        UiKit.button(folderDetails[0], UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
+        UiKit.button(actions, UiKit.BTN_PRIMARY, R.drawable.ic_gzh_folder,
             getString(R.string.setup_button_select_game_folder), this::onSelectGameFolder);
         if (!generals) {
-            UiKit.button(folderDetails[0], UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
+            UiKit.button(actions, UiKit.BTN_TONAL, R.drawable.ic_gzh_folder,
                 getString(R.string.setup_button_select_base_generals), this::onSelectBaseGeneralsFolder);
         }
-        UiKit.button(folderDetails[0], UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
+        UiKit.button(actions, UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
             getString(R.string.setup_button_clear_game_folder), this::onClearGameFolder);
         if (!generals && getBaseGeneralsPath() != null) {
-            UiKit.button(folderDetails[0], UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
+            UiKit.button(actions, UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
                 getString(R.string.setup_button_clear_base_generals), this::onClearBaseGeneralsFolder);
         }
     }
