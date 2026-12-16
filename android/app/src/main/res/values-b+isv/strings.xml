@@ -742,4 +742,9 @@
     <string name="setup_fps_help">Avtomatično slěduje ekranu. Fiksne granice koriste programno rasporedjenje. Bez ograničenja isključuje vsync. Realny FPS zavisi od napravy. Dostupno samo za rodny GLES.</string>
     <string name="setup_fps_saved">Nastavka FPS sačuvana. Restartujte igru.</string>
     <string name="setup_folder_details_hint">Pokaž putanju igre i stanje datotek</string>
+
+    <!-- Content-library accessibility labels. -->
+    <string name="lib_search_clear">Očistiti iskanje</string>
+    <string name="lib_sort_alphabetical">Sortovati abecedno</string>
+    <string name="lib_sort_default">Vozvratiti izvorno redosledje</string>
 </resources>
