@@ -709,4 +709,5 @@
     <string name="setup_fps_gles_only">Pembatasan frame tersedia dengan renderer GLES native. Ganti Vulkan ke GLES.</string>
     <string name="setup_fps_help">Otomatis mengikuti layar dan VSync. Batas tetap memakai pengaturan frame software. Tanpa batas menonaktifkan VSync. FPS nyata bergantung pada perangkat. Hanya untuk GLES native.</string>
     <string name="setup_fps_saved">Pengaturan frame rate disimpan. Mulai ulang game untuk menerapkannya.</string>
+    <string name="setup_folder_details_hint">Lihat lokasi game dan status file</string>
 </resources>
