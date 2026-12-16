@@ -2346,12 +2346,12 @@ public class SetupActivity extends Activity {
         // A compact live overview makes the most important state visible before
         // the player opens the detailed tuning cards below.
         final TextView presetChip = UiKit.chip(content, R.drawable.ic_gzh_chip,
-            getString(R.string.setup_perf_balanced), R.color.gzh_on_primary_container,
+            labels[selected], R.color.gzh_on_primary_container,
             R.color.gzh_primary_container);
-        presetChip.setText(labels[selected]);
+        int[] activeResolution = readGameResolution();
         UiKit.chip(content, R.drawable.ic_gzh_display,
             getString(R.string.setup_resolution_current,
-                readGameResolution()[0], readGameResolution()[1]),
+                activeResolution[0], activeResolution[1]),
             R.color.gzh_on_surface, R.color.gzh_surface_container_high);
         UiKit.chip(content, R.drawable.ic_gzh_display,
             getString(R.string.setup_render_backend_status,
