@@ -550,6 +550,10 @@
     <string name="setup_theme_color_orange">Оранжевый</string>
     <string name="setup_theme_color_red">Красный</string>
     <string name="setup_theme_color_gold">Золотой</string>
+    <string name="setup_theme_color_teal">Бирюзовый</string>
+    <string name="setup_theme_color_indigo">Индиго</string>
+    <string name="setup_theme_color_rose">Розовый</string>
+    <string name="setup_theme_color_mint">Мятный</string>
 
     <!-- Replay library management -->
     <string name="replay_library_import">Импорт</string>
