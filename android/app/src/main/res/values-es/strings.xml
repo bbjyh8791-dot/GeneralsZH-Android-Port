@@ -762,8 +762,8 @@
 
     <!-- Native engine resolution choices. -->
     <string name="setup_resolution_title">Resolución de renderizado</string>
-    <string name="setup_resolution_help">480p y 540p se ocultan porque la interfaz del juego necesita al menos 600 píxeles de altura lógica. Las opciones mantienen la proporción de la pantalla; no se ofrecen resoluciones superiores a la pantalla. Reinicia el juego para aplicar el cambio.</string>
     <string name="setup_resolution_current">Resolución actual: %1$d × %2$d</string>
     <string name="setup_resolution_saved">Resolución guardada. Reinicia el juego para aplicarla.</string>
     <string name="setup_resolution_original">Original (100 %)</string>
+    <string name="setup_launcher_version">Versión del launcher: %1$s</string>
 </resources>
