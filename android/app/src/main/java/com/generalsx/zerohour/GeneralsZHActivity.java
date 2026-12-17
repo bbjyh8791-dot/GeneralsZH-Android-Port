@@ -176,6 +176,7 @@ public class GeneralsZHActivity extends SDLActivity {
         // here so both engines, a replay and every way of starting the game read the same list.
         ModManager.writeActiveList(this);
         SetupActivity.writeSubtitlesMarker(this);
+        SetupActivity.writeConstructionIndicatorsMarker(this);
         writeZeroHourArtPath();
         Intent intent = getIntent();
         String replay = intent != null ? intent.getStringExtra(EXTRA_REPLAY) : null;
