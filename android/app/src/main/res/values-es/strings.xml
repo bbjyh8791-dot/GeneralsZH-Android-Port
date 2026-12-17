@@ -780,4 +780,11 @@
     <string name="settings_launcher_info_desc">Versión, créditos, licencia y funcionamiento</string>
     <string name="settings_support_title">Soporte y ayuda</string>
     <string name="settings_support_desc">Contacto, comunidad y solución de problemas</string>
+    <string name="settings_backup_title">Copia de seguridad y restauración</string>
+    <string name="settings_backup_create">Crear copia ZIP</string>
+    <string name="settings_backup_restore">Restaurar copia ZIP</string>
+    <string name="settings_backup_created">Copia creada correctamente.</string>
+    <string name="settings_backup_restored">Copia restaurada correctamente.</string>
+    <string name="settings_backup_failed">Error en la copia: %1$s</string>
+    <string name="settings_backup_restore_confirm">La restauración sobrescribirá los datos de juego coincidentes. ¿Continuar?</string>
 </resources>
