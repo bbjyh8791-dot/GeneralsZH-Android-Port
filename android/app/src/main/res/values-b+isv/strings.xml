@@ -765,4 +765,18 @@
     <string name="setup_resolution_saved">Resolution saved. Restart the game to apply it.</string>
     <string name="setup_resolution_original">Original (100%)</string>
     <string name="setup_launcher_version">Verzija lančera: %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">Updates &amp; Versions</string>
+    <string name="settings_updates_desc">Update the launcher and track releases</string>
+    <string name="settings_appearance_title">Appearance &amp; Personalization</string>
+    <string name="settings_appearance_desc">Language, colors and text size</string>
+    <string name="settings_controls_title">Controls &amp; Gameplay</string>
+    <string name="settings_controls_desc">Customize controls and gameplay</string>
+    <string name="settings_diagnostics_title">Diagnostics &amp; Logs</string>
+    <string name="settings_diagnostics_desc">View logs, crash details and diagnostics</string>
+    <string name="settings_launcher_info_title">Launcher Information</string>
+    <string name="settings_launcher_info_desc">Version, credits, license and how it works</string>
+    <string name="settings_support_title">Support &amp; Help</string>
+    <string name="settings_support_desc">Contact, community support and troubleshooting</string>
 </resources>
