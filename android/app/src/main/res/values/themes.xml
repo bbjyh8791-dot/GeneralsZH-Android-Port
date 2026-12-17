@@ -270,4 +270,49 @@
         <item name="android:textColorHighlight">@color/gzh_gold_ripple_primary</item>
     </style>
 
+
+    <style name="ThemeOverlay.GeneralsZH.AccentTeal" parent="">
+        <item name="colorPrimary">@color/gzh_teal_primary</item>
+        <item name="colorOnPrimary">@color/gzh_teal_on_primary</item>
+        <item name="colorPrimaryContainer">@color/gzh_teal_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/gzh_teal_on_primary_container</item>
+        <item name="colorAccent">@color/gzh_teal_primary</item>
+        <item name="colorPrimaryDark">@color/gzh_teal_primary</item>
+        <item name="android:colorAccent">@color/gzh_teal_primary</item>
+        <item name="android:textColorHighlight">@color/gzh_teal_ripple_primary</item>
+    </style>
+
+    <style name="ThemeOverlay.GeneralsZH.AccentIndigo" parent="">
+        <item name="colorPrimary">@color/gzh_indigo_primary</item>
+        <item name="colorOnPrimary">@color/gzh_indigo_on_primary</item>
+        <item name="colorPrimaryContainer">@color/gzh_indigo_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/gzh_indigo_on_primary_container</item>
+        <item name="colorAccent">@color/gzh_indigo_primary</item>
+        <item name="colorPrimaryDark">@color/gzh_indigo_primary</item>
+        <item name="android:colorAccent">@color/gzh_indigo_primary</item>
+        <item name="android:textColorHighlight">@color/gzh_indigo_ripple_primary</item>
+    </style>
+
+    <style name="ThemeOverlay.GeneralsZH.AccentRose" parent="">
+        <item name="colorPrimary">@color/gzh_rose_primary</item>
+        <item name="colorOnPrimary">@color/gzh_rose_on_primary</item>
+        <item name="colorPrimaryContainer">@color/gzh_rose_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/gzh_rose_on_primary_container</item>
+        <item name="colorAccent">@color/gzh_rose_primary</item>
+        <item name="colorPrimaryDark">@color/gzh_rose_primary</item>
+        <item name="android:colorAccent">@color/gzh_rose_primary</item>
+        <item name="android:textColorHighlight">@color/gzh_rose_ripple_primary</item>
+    </style>
+
+    <style name="ThemeOverlay.GeneralsZH.AccentMint" parent="">
+        <item name="colorPrimary">@color/gzh_mint_primary</item>
+        <item name="colorOnPrimary">@color/gzh_mint_on_primary</item>
+        <item name="colorPrimaryContainer">@color/gzh_mint_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/gzh_mint_on_primary_container</item>
+        <item name="colorAccent">@color/gzh_mint_primary</item>
+        <item name="colorPrimaryDark">@color/gzh_mint_primary</item>
+        <item name="android:colorAccent">@color/gzh_mint_primary</item>
+        <item name="android:textColorHighlight">@color/gzh_mint_ripple_primary</item>
+    </style>
+
 </resources>
