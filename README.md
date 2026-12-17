@@ -27,6 +27,14 @@ The repository contains the Android port, its launcher, and the supporting tools
 - Touch-oriented input for playing an RTS on a touchscreen.
 - OpenGL ES and Vulkan-based rendering paths, with compatibility depending on the device and graphics driver.
 
+### Online multiplayer
+
+The Android port retains its existing **GeneralsOnline** multiplayer client. Online play between Android players is supported, including account sign-in, the lobby, Custom Match, Quickmatch, player stats, and friends/social features. Matches use the port's peer-to-peer transport.
+
+**Cross-play with Windows PC clients is currently disabled** at the GeneralsOnline developers' request. This does not affect online matches between Android players. LAN games between phones on the same Wi-Fi network are also supported.
+
+This documents the existing project functionality; it does not announce or introduce a new GeneralsOnline service integration.
+
 ## Current release status
 
 The project is preparing its **first public release**. No public APK download is available yet.
