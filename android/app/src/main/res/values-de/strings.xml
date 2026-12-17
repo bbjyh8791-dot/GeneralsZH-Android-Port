@@ -766,4 +766,18 @@
     <string name="setup_resolution_saved">Auflösung gespeichert. Starte das Spiel neu, um sie anzuwenden.</string>
     <string name="setup_resolution_original">Original (100 %)</string>
     <string name="setup_launcher_version">Launcher-Version: %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">Updates &amp; Versionen</string>
+    <string name="settings_updates_desc">Launcher aktualisieren und Versionen verfolgen</string>
+    <string name="settings_appearance_title">Erscheinungsbild &amp; Anpassung</string>
+    <string name="settings_appearance_desc">Sprache, Farben und Textgröße</string>
+    <string name="settings_controls_title">Steuerung &amp; Gameplay</string>
+    <string name="settings_controls_desc">Steuerung und Spielverhalten anpassen</string>
+    <string name="settings_diagnostics_title">Diagnose &amp; Protokolle</string>
+    <string name="settings_diagnostics_desc">Protokolle, Abstürze und Diagnosedaten anzeigen</string>
+    <string name="settings_launcher_info_title">Launcher-Informationen</string>
+    <string name="settings_launcher_info_desc">Version, Mitwirkende, Lizenz und Funktionsweise</string>
+    <string name="settings_support_title">Support &amp; Hilfe</string>
+    <string name="settings_support_desc">Kontakt, Community-Support und Problemlösungen</string>
 </resources>
