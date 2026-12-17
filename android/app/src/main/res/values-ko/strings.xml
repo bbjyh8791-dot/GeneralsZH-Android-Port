@@ -551,6 +551,7 @@
     <string name="setup_theme_color_indigo">남색</string>
     <string name="setup_theme_color_rose">장미색</string>
     <string name="setup_theme_color_mint">민트색</string>
+    <string name="setup_theme_color_coral">undefined</string>
 
     <!-- Replay library management -->
     <string name="replay_library_import">가져오기</string>
