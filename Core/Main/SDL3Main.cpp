@@ -718,6 +718,20 @@ int main(int argc, char* argv[])
 			// at internal storage for registry.ini only.
 			setenv("HOME", internalPath, 1);
 
+            // Read the launcher's saved construction HUD preference. Missing marker
+            // preserves the existing percentage display for older installations.
+            char constructionMarkerPath[1024];
+            snprintf(constructionMarkerPath, sizeof(constructionMarkerPath), "%s/gx_construction_indicators", internalPath);
+            FILE *constructionMarker = fopen(constructionMarkerPath, "r");
+            char constructionSetting = '1';
+            if (constructionMarker != nullptr) {
+                int markerValue = fgetc(constructionMarker);
+                if (markerValue == '0') constructionSetting = '0';
+                fclose(constructionMarker);
+            }
+            setenv("GENERALSX_SHOW_CONSTRUCTION_INDICATORS",
+                constructionSetting == '0' ? "0" : "1", 1);
+
 			// GeneralsX @feature Android port 18/07/2026 issue #9 follow-up:
 			// give the engine's user-data dir (GlobalData.cpp,
 			// BuildUserDataPathFromRegistry) a plain, top-level, always-visible
