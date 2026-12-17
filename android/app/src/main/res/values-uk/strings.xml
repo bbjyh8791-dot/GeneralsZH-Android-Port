@@ -765,4 +765,11 @@
     <string name="setup_resolution_saved">Роздільну здатність збережено. Перезапустіть гру, щоб застосувати її.</string>
     <string name="setup_resolution_original">Оригінальна (100%)</string>
     <string name="setup_launcher_version">Версія лаунчера: %1$s</string>
+    <string name="settings_backup_title">Резервне копіювання та відновлення</string>
+    <string name="settings_backup_create">Створити ZIP-копію</string>
+    <string name="settings_backup_restore">Відновити ZIP-копію</string>
+    <string name="settings_backup_created">Резервну копію створено.</string>
+    <string name="settings_backup_restored">Резервну копію відновлено.</string>
+    <string name="settings_backup_failed">Помилка операції: %1$s</string>
+    <string name="settings_backup_restore_confirm">Відновлення замінить відповідні ігрові дані. Продовжити?</string>
 </resources>
