@@ -1484,7 +1484,7 @@ public class SetupActivity extends Activity {
             description = "显示建筑施工进度，并在生产建筑上方显示当前生产单位或升级的图标、完成百分比和进度条。";
         } else if ("isv".equals(language)) {
             section = "Gameplay HUD"; title = "Show construction and production indicators";
-            description = "Show construction progress and the active unit or upgrade icon, percentage and progress bar above its production building."
+            description = "Show construction progress and the active unit or upgrade icon, percentage and progress bar above its production building.";
         }
         LinearLayout card = UiKit.card(root);
         UiKit.sectionHeader(card, R.drawable.ic_gzh_display, section, true);
