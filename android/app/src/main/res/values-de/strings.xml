@@ -787,4 +787,5 @@
     <string name="settings_backup_restored">Sicherung erfolgreich wiederhergestellt.</string>
     <string name="settings_backup_failed">Sicherung fehlgeschlagen: %1$s</string>
     <string name="settings_backup_restore_confirm">Beim Wiederherstellen werden passende Spieldaten überschrieben. Fortfahren?</string>
+    <string name="settings_backup_desc">ZIP-Dateien mit deinen Spieldaten erstellen und wiederherstellen</string>
 </resources>
