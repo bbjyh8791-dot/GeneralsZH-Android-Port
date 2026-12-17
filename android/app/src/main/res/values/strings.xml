@@ -409,6 +409,7 @@
     <string name="setup_theme_color_indigo">Indigo</string>
     <string name="setup_theme_color_rose">Rose</string>
     <string name="setup_theme_color_mint">Mint</string>
+    <string name="setup_theme_color_coral">Coral</string>
     <string name="setup_cursor_size_label">Cursor size: %1$d%%</string>
     <string name="setup_switch_skip_intro">Skip intro movies</string>
     <string name="setup_switch_skip_intro_desc">EA logos, the intro and other movies before the menu are skipped; the game goes straight to loading. For both games, mods included.</string>
