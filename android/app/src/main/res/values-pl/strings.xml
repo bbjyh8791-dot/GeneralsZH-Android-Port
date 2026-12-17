@@ -786,4 +786,5 @@
     <string name="settings_backup_restored">Kopia została przywrócona.</string>
     <string name="settings_backup_failed">Niepowodzenie operacji: %1$s</string>
     <string name="settings_backup_restore_confirm">Przywracanie zastąpi pasujące dane gry. Kontynuować?</string>
+    <string name="settings_backup_desc">Twórz i przywracaj pliki ZIP z danymi gry</string>
 </resources>
