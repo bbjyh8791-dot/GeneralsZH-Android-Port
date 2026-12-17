@@ -780,4 +780,11 @@
     <string name="settings_launcher_info_desc">Version, Mitwirkende, Lizenz und Funktionsweise</string>
     <string name="settings_support_title">Support &amp; Hilfe</string>
     <string name="settings_support_desc">Kontakt, Community-Support und Problemlösungen</string>
+    <string name="settings_backup_title">Sicherung &amp; Wiederherstellung</string>
+    <string name="settings_backup_create">ZIP-Sicherung erstellen</string>
+    <string name="settings_backup_restore">ZIP-Sicherung wiederherstellen</string>
+    <string name="settings_backup_created">Sicherung erfolgreich erstellt.</string>
+    <string name="settings_backup_restored">Sicherung erfolgreich wiederhergestellt.</string>
+    <string name="settings_backup_failed">Sicherung fehlgeschlagen: %1$s</string>
+    <string name="settings_backup_restore_confirm">Beim Wiederherstellen werden passende Spieldaten überschrieben. Fortfahren?</string>
 </resources>
