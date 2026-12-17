@@ -772,4 +772,5 @@
     <string name="settings_backup_restored">Резервну копію відновлено.</string>
     <string name="settings_backup_failed">Помилка операції: %1$s</string>
     <string name="settings_backup_restore_confirm">Відновлення замінить відповідні ігрові дані. Продовжити?</string>
+    <string name="settings_backup_desc">Створення та відновлення ZIP-файлів з ігровими даними</string>
 </resources>
