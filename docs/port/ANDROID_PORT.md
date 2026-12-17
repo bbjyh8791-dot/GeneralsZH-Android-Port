@@ -2,8 +2,8 @@
 
 **Status: campaign/skirmish/Challenge run natively, and online multiplayer
 works.** GitHub Actions (§3, Option A) builds and links the full engine,
-compiles DXVK's d3d8/d3d9 for Android, and packages a signed APK on every
-push — first achieved 07/07/2026. Since then this has moved well past initial
+compiles DXVK's d3d8/d3d9 for Android, and packages a signed APK on deliberate
+version-tag pushes. Ordinary commits do not start this expensive build. Since then this has moved well past initial
 bring-up: **GeneralsOnline**, a from-scratch NGMP-based multiplayer backend
 (REST + WebSocket) replacing the long-dead GameSpy servers, has been built and
 wired into the original `.wnd` UI — account login, the multiplayer Welcome
@@ -199,7 +199,7 @@ camera-mode change.
 
 `.github/workflows/build-android.yml` builds the Android native stack, packages
 and verifies the APK, and publishes a GitHub Release when a deliberate version
-tag is pushed (for example `v1.0.0`). The tag must point to a commit already
+tag is pushed (for example `v2.1.0`). The tag must point to a commit already
 reachable from `main`. Ordinary commits do not start this expensive build.
 
 The release build embeds the tag version as the APK's `versionName`, uses the
@@ -213,7 +213,7 @@ To publish a release:
 1. Merge the reviewed release-ready changes into `main`.
 2. Ensure `versionCode` in `android/app/build.gradle` is higher than the
    version already installed on target devices.
-3. Push a version tag, such as `v1.0.0`, pointing at that `main` commit.
+3. Push a version tag, such as `v2.1.0`, pointing at that `main` commit.
 4. Wait for **Actions → Build Android** to finish, then check the published
    release and install the attached APK on a real device.
 
