@@ -531,8 +531,31 @@ public class SetupActivity extends Activity {
     }
 
     private void addSettingsEntry(LinearLayout page, int icon, int title, int description, int destination) {
-        LinearLayout card = UiKit.card(page);
-        UiKit.listRow(card, icon, getString(title), getString(description), () -> openSettingsPage(destination));
+        String titleText = getString(title);
+        String descriptionText = limitSettingsDescription(getString(description), 10);
+        SpannableStringBuilder label = new SpannableStringBuilder(titleText)
+            .append("\\n").append(descriptionText);
+        label.setSpan(new android.text.style.RelativeSizeSpan(0.78f),
+            titleText.length(), label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        label.setSpan(new android.text.style.ForegroundColorSpan(
+                UiKit.color(this, R.color.gzh_on_surface_variant)),
+            titleText.length(), label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        MaterialButton button = UiKit.button(page, UiKit.BTN_TONAL, icon, label,
+            () -> openSettingsPage(destination));
+        button.setGravity(android.view.Gravity.CENTER_VERTICAL | android.view.Gravity.START);
+        button.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        button.setMinHeight(UiKit.dp(this, 72));
+        button.setPadding(UiKit.dp(this, 20), UiKit.dp(this, 12),
+            UiKit.dp(this, 16), UiKit.dp(this, 12));
+    }
+
+    private String limitSettingsDescription(String text, int maxWords) {
+        String trimmed = text == null ? "" : text.trim().replaceAll("\\s+", " ");
+        if (trimmed.isEmpty()) return "";
+        String[] words = trimmed.split(" ");
+        if (words.length <= maxWords) return trimmed;
+        return android.text.TextUtils.join(" ", java.util.Arrays.copyOf(words, maxWords)) + "…";
     }
 
     private void openSettingsPage(int destination) { settingsPage = destination; showTab(TAB_INTERFACE); }
