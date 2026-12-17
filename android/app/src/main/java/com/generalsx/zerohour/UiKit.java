@@ -191,7 +191,7 @@ final class UiKit {
             TextView over = new TextView(c);
             over.setText(overline);
             over.setTextSize(TypedValue.COMPLEX_UNIT_PX, dim(c, R.dimen.gzh_text_overline));
-            over.setTextColor(color(c, R.color.gzh_on_surface_faint));
+            over.setTextColor(color(c, R.color.gzh_primary));
             over.setAllCaps(true);
             over.setLetterSpacing(0.09f);
             over.setMaxLines(1);
