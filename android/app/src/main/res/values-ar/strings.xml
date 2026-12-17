@@ -765,4 +765,18 @@
     <string name="setup_resolution_saved">تم حفظ الدقة. أعد تشغيل اللعبة لتطبيقها.</string>
     <string name="setup_resolution_original">الأصلية (100%)</string>
     <string name="setup_launcher_version">إصدار اللانشر: %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">التحديث وإدارة الإصدارات</string>
+    <string name="settings_updates_desc">تحديث اللانشر ومتابعة الإصدارات</string>
+    <string name="settings_appearance_title">المظهر والتخصيص</string>
+    <string name="settings_appearance_desc">اللغة والألوان وحجم النص</string>
+    <string name="settings_controls_title">التحكم واللعب</string>
+    <string name="settings_controls_desc">تخصيص أزرار التحكم وطريقة اللعب</string>
+    <string name="settings_diagnostics_title">التشخيص والسجلات</string>
+    <string name="settings_diagnostics_desc">عرض السجلات ومعلومات الأعطال والتشخيص</string>
+    <string name="settings_launcher_info_title">معلومات اللانشر</string>
+    <string name="settings_launcher_info_desc">إصدار اللانشر والمطورون والترخيص وطريقة العمل</string>
+    <string name="settings_support_title">الدعم والمساعدة</string>
+    <string name="settings_support_desc">التواصل ودعم المجتمع وحل المشكلات</string>
 </resources>
