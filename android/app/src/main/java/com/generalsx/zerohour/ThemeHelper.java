@@ -34,6 +34,7 @@ public final class ThemeHelper {
     static final int INDIGO = 8;
     static final int ROSE = 9;
     static final int MINT = 10;
+    static final int CORAL = 11;
 
 private static final String PREF_COLOR = "launcher_theme_color";
     private static final android.util.SparseIntArray sNavy = new android.util.SparseIntArray();
@@ -59,11 +60,11 @@ private static final String PREF_COLOR = "launcher_theme_color";
             LocaleHelper.PREFS_NAME, Context.MODE_PRIVATE
         ).getInt(PREF_COLOR, CYAN);
 
-        return color >= BLUE && color <= MINT ? color : CYAN;
+        return color >= BLUE && color <= CORAL ? color : CYAN;
     }
    
     static void setColor(Context context, int color) {
-        if (color < BLUE || color > MINT) {
+        if (color < BLUE || color > CORAL) {
             throw new IllegalArgumentException("Unsupported theme color");
         }
 
@@ -100,6 +101,7 @@ private static final String PREF_COLOR = "launcher_theme_color";
             case INDIGO: colorPrefix = "gzh_indigo_"; break;
             case ROSE: colorPrefix = "gzh_rose_"; break;
             case MINT: colorPrefix = "gzh_mint_"; break;
+            case CORAL: colorPrefix = "gzh_coral_"; break;
             default: colorPrefix = "gzh_cyan_"; break;
         }
 
@@ -201,6 +203,9 @@ int palette = palette(activity);
             break;
         case MINT:
             accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentMint;
+            break;
+        case CORAL:
+            accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentCoral;
             break;
         default:
             accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentCyan;
