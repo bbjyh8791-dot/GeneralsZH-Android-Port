@@ -78,6 +78,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+import java.io.ByteArrayOutputStream;
 
 /**
  * On-screen hotkeys with an in-game editor. Use: HotkeyOverlay.attach(this);
@@ -2536,84 +2540,85 @@ public class HotkeyOverlay {
     }
 
     private void exportDialog() {
-        choiceDialog(activity.getString(R.string.hotkey_ui_export_title, profileDisplayName(active)),
-                new String[]{activity.getString(R.string.hotkey_ui_export_file), activity.getString(R.string.hotkey_ui_export_share), activity.getString(R.string.hotkey_ui_export_clipboard)},
-                new Runnable[]{this::exportFile, this::exportShare, () -> {
-                    clipboard().setPrimaryClip(ClipData.newPlainText("hotkeys", bundle()));
-                    toast(activity.getString(R.string.hotkey_ui_copied));
-                }});
+        exportFile();
     }
 
     private void exportFile() {
-        String fname = "hotkeys-" + active.replaceAll("[^\\p{L}\\p{N}_-]+", "_") + ".json";
-        byte[] data = bundle().getBytes(StandardCharsets.UTF_8);
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/zip");
+        i.putExtra(Intent.EXTRA_TITLE, "hotkeys-" +
+                active.replaceAll("[^\\\\p{L}\\\\p{N}_-]+", "_") + ".zip");
         try {
-            if (Build.VERSION.SDK_INT >= 29) {
-                ContentValues cv = new ContentValues();
-                cv.put(MediaStore.MediaColumns.DISPLAY_NAME, fname);
-                cv.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
-                cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/GeneralsHotkeys");
-                Uri uri = activity.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-                if (uri == null) throw new java.io.IOException("insert failed");
-                try (OutputStream os = activity.getContentResolver().openOutputStream(uri)) {
-                    if (os == null) throw new java.io.IOException("open failed");
-                    os.write(data);
-                }
-                toast(activity.getString(R.string.hotkey_ui_saved_download, fname));
-            } else {
-                File dir = activity.getExternalFilesDir(null);
-                if (dir == null) throw new java.io.IOException("no storage");
-                File f = new File(dir, fname);
-                try (FileOutputStream os = new FileOutputStream(f)) {
-                    os.write(data);
-                }
-                toast(activity.getString(R.string.hotkey_ui_saved_path, f.getAbsolutePath()));
-            }
+            activity.startActivityForResult(i, REQ_EXPORT);
         } catch (Exception e) {
             toast(activity.getString(R.string.hotkey_ui_save_failed));
         }
     }
 
-    private void exportShare() {
-        Intent send = new Intent(Intent.ACTION_SEND);
-        send.setType("text/plain");
-        send.putExtra(Intent.EXTRA_SUBJECT, "hotkeys-" + active);
-        send.putExtra(Intent.EXTRA_TEXT, bundle());
-        activity.startActivity(Intent.createChooser(send, activity.getString(R.string.hotkey_ui_share_layout)));
+    private void importDialog() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/zip");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            activity.startActivityForResult(i, REQ_IMPORT);
+        } catch (Exception e) {
+            toast(activity.getString(R.string.hotkey_ui_open_files_failed));
+        }
     }
 
-    private void importDialog() {
-        choiceDialog(activity.getString(R.string.hotkey_ui_import_title),
-                new String[]{activity.getString(R.string.hotkey_ui_from_file), activity.getString(R.string.hotkey_ui_from_clipboard)},
-                new Runnable[]{() -> {
-                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                    i.addCategory(Intent.CATEGORY_OPENABLE);
-                    i.setType("*/*");
-                    try {
-                        activity.startActivityForResult(i, REQ_IMPORT);
-                    } catch (Exception e) {
-                        toast(activity.getString(R.string.hotkey_ui_open_files_failed));
-                    }
-                }, () -> {
-                    ClipData clip = clipboard().getPrimaryClip();
-                    String text = clip == null || clip.getItemCount() == 0
-                            ? "" : String.valueOf(clip.getItemAt(0).getText());
-                    importText(text);
-                }});
-    }
+    private static final int REQ_EXPORT = 7732;
+    private static final String ZIP_ENTRY = "hotkey-layout.json";
+    private static final String ZIP_SIGNATURE = "GENERALSZH_HOTKEY_LAYOUT_V1";
 
     private void handleResult(int req, int res, Intent data) {
-        if (req != REQ_IMPORT || res != Activity.RESULT_OK || data == null || data.getData() == null) return;
-        try (InputStream in = activity.getContentResolver().openInputStream(data.getData())) {
-            if (in == null) throw new java.io.IOException("open failed");
-            BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder();
-            char[] buf = new char[4096];
-            int n;
-            while ((n = r.read(buf)) > 0 && sb.length() < 1_000_000) sb.append(buf, 0, n);
-            importText(sb.toString());
+        if (res != Activity.RESULT_OK || data == null || data.getData() == null) return;
+        if (req == REQ_EXPORT) {
+            try (OutputStream raw = activity.getContentResolver().openOutputStream(data.getData());
+                 ZipOutputStream zip = raw == null ? null : new ZipOutputStream(raw)) {
+                if (zip == null) throw new java.io.IOException("open failed");
+                zip.putNextEntry(new ZipEntry("format.txt"));
+                zip.write(ZIP_SIGNATURE.getBytes(StandardCharsets.UTF_8));
+                zip.closeEntry();
+                zip.putNextEntry(new ZipEntry(ZIP_ENTRY));
+                zip.write(bundle().getBytes(StandardCharsets.UTF_8));
+                zip.closeEntry();
+                zip.finish();
+                toast(activity.getString(R.string.hotkey_ui_saved_download,
+                        "hotkeys-" + active + ".zip"));
+            } catch (Exception e) {
+                toast(activity.getString(R.string.hotkey_ui_save_failed));
+            }
+            return;
+        }
+        if (req != REQ_IMPORT) return;
+        try (InputStream raw = activity.getContentResolver().openInputStream(data.getData());
+             ZipInputStream zip = raw == null ? null : new ZipInputStream(raw)) {
+            if (zip == null) throw new java.io.IOException("open failed");
+            String signature = null;
+            String layout = null;
+            ZipEntry entry;
+            byte[] buffer = new byte[8192];
+            while ((entry = zip.getNextEntry()) != null) {
+                if (entry.isDirectory()) continue;
+                if (!"format.txt".equals(entry.getName()) && !ZIP_ENTRY.equals(entry.getName()))
+                    throw new java.io.IOException("Unexpected ZIP entry");
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                int n;
+                while ((n = zip.read(buffer)) != -1) {
+                    if (bytes.size() + n > 1_000_000) throw new java.io.IOException("ZIP entry too large");
+                    bytes.write(buffer, 0, n);
+                }
+                String value = new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+                if ("format.txt".equals(entry.getName())) signature = value.trim();
+                else layout = value;
+            }
+            if (!ZIP_SIGNATURE.equals(signature) || layout == null)
+                throw new java.io.IOException("Invalid hotkey ZIP");
+            importText(layout);
         } catch (Exception e) {
-            toast(activity.getString(R.string.hotkey_ui_read_failed));
+            toast(activity.getString(R.string.hotkey_ui_invalid_layout));
         }
     }
 
