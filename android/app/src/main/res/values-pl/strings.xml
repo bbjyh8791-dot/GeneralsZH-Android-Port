@@ -765,4 +765,18 @@
     <string name="setup_resolution_saved">Rozdzielczość zapisana. Uruchom grę ponownie, aby ją zastosować.</string>
     <string name="setup_resolution_original">Oryginalna (100%)</string>
     <string name="setup_launcher_version">Wersja launchera: %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">Aktualizacje i wersje</string>
+    <string name="settings_updates_desc">Aktualizuj launcher i śledź wydania</string>
+    <string name="settings_appearance_title">Wygląd i personalizacja</string>
+    <string name="settings_appearance_desc">Język, kolory i rozmiar tekstu</string>
+    <string name="settings_controls_title">Sterowanie i rozgrywka</string>
+    <string name="settings_controls_desc">Dostosuj sterowanie i sposób gry</string>
+    <string name="settings_diagnostics_title">Diagnostyka i logi</string>
+    <string name="settings_diagnostics_desc">Przeglądaj logi, awarie i informacje diagnostyczne</string>
+    <string name="settings_launcher_info_title">Informacje o launcherze</string>
+    <string name="settings_launcher_info_desc">Wersja, autorzy, licencja i sposób działania</string>
+    <string name="settings_support_title">Wsparcie i pomoc</string>
+    <string name="settings_support_desc">Kontakt, społeczność i rozwiązywanie problemów</string>
 </resources>
