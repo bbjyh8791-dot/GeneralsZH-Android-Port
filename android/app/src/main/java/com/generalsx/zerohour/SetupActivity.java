@@ -901,8 +901,9 @@ public class SetupActivity extends Activity {
 
     // Contact links and community support content live only in Support.
     private void buildLauncherSupportSection(LinearLayout page) {
+        // Keep contact and update-channel links, but never show the remote donation/support card.
+        // About information remains available in Launcher Information.
         buildContactSection(page);
-        buildCommunitySupportSection(page);
     }
     // Contact and problem reporting.
     private void buildContactSection(LinearLayout page) {
