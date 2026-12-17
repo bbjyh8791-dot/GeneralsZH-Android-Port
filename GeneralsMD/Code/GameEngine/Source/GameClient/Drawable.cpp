@@ -57,6 +57,8 @@
 #include "GameLogic/GameLogic.h"		// for logic frame count
 #include "GameLogic/Object.h"
 #include "GameLogic/Locomotor.h"
+#include "GameLogic/Module/ProductionUpdate.h"
+#include "Common/Upgrade.h"
 #include "GameLogic/Module/AIUpdate.h"
 #include "GameLogic/Module/BodyModule.h"
 #include "GameLogic/Module/ContainModule.h"
@@ -388,6 +390,8 @@ Drawable::Drawable( const ThingTemplate *thingTemplate, DrawableStatusBits statu
 	m_expirationDate = 0;  // 0 == never expires
 
 	m_lastConstructDisplayed = -1.0f;
+	m_lastProductionDisplayed = -1.0f;
+	m_productionDisplayString = nullptr;
 	//Fix for the building percent
 	m_constructDisplayString = TheDisplayStringManager->newDisplayString();
 	if (m_constructDisplayString)
@@ -557,6 +561,10 @@ Drawable::~Drawable()
 	if( m_constructDisplayString )
 		TheDisplayStringManager->freeDisplayString( m_constructDisplayString );
 	m_constructDisplayString = nullptr;
+
+	if( m_productionDisplayString )
+		TheDisplayStringManager->freeDisplayString( m_productionDisplayString );
+	m_productionDisplayString = nullptr;
 
 	if ( m_captionDisplayString )
 		TheDisplayStringManager->freeDisplayString( m_captionDisplayString );
@@ -2789,6 +2797,7 @@ void Drawable::drawIconUI()
 
 		drawCaption( healthBarRegion );
 		drawConstructPercent( healthBarRegion );
+		drawProductionProgress( healthBarRegion );
 
 		//All Icons Below only draw on ALIVE things, so  bail here -------------------------
 		if( obj->isEffectivelyDead() || obj->isKindOf( KINDOF_IGNORED_IN_GUI )) // object explicitly wants nothing to do with these icons, so...
@@ -3815,6 +3824,110 @@ void Drawable::drawConstructPercent( const IRegion2D *healthBarRegion )
     TheDisplay->drawOpenRect(barX, barY, barWidth, barHeight, 1.0f,
         GameMakeColor(220, 235, 240, 230));
 
+}
+
+//-------------------------------------------------------------------------------------------------
+/** Draw the active unit/upgrade production item and its live progress above the producer. */
+//-------------------------------------------------------------------------------------------------
+void Drawable::drawProductionProgress( const IRegion2D *healthBarRegion )
+{
+	const char *productionHud = getenv("GENERALSX_SHOW_CONSTRUCTION_INDICATORS");
+	if (productionHud != nullptr && productionHud[0] == '0')
+	{
+		if (m_productionDisplayString)
+		{
+			TheDisplayStringManager->freeDisplayString(m_productionDisplayString);
+			m_productionDisplayString = nullptr;
+		}
+		m_lastProductionDisplayed = -1.0f;
+		return;
+	}
+
+	Object *obj = getObject();
+	ProductionUpdateInterface *productionUpdate = obj ? obj->getProductionUpdateInterface() : nullptr;
+	const ProductionEntry *entry = productionUpdate ? productionUpdate->firstProduction() : nullptr;
+	if (obj == nullptr || obj->isEffectivelyDead() || m_drawableFullyObscuredByShroud || entry == nullptr)
+	{
+		if (m_productionDisplayString)
+		{
+			TheDisplayStringManager->freeDisplayString(m_productionDisplayString);
+			m_productionDisplayString = nullptr;
+		}
+		m_lastProductionDisplayed = -1.0f;
+		return;
+	}
+
+	const Image *productionImage = nullptr;
+	if (entry->getProductionType() == PRODUCTION_UNIT)
+	{
+		const ThingTemplate *unitTemplate = entry->getProductionObject();
+		if (unitTemplate)
+			productionImage = unitTemplate->getButtonImage();
+	}
+	else if (entry->getProductionType() == PRODUCTION_UPGRADE)
+	{
+		const UpgradeTemplate *upgradeTemplate = entry->getProductionUpgrade();
+		if (upgradeTemplate)
+			productionImage = upgradeTemplate->getButtonImage();
+	}
+
+	Real progress = entry->getPercentComplete();
+	if (progress < 0.0f) progress = 0.0f;
+	if (progress > 100.0f) progress = 100.0f;
+	const Int displayedPercent = (Int)(progress + 0.5f);
+
+	if (m_productionDisplayString == nullptr)
+	{
+		m_productionDisplayString = TheDisplayStringManager->newDisplayString();
+		if (m_productionDisplayString)
+			m_productionDisplayString->setFont(ResolveDrawableCaptionFont());
+	}
+
+	if (m_productionDisplayString && m_lastProductionDisplayed != (Real)displayedPercent)
+	{
+		UnicodeString buffer;
+		buffer.format(L"%d%%", displayedPercent);
+		m_productionDisplayString->setText(buffer);
+		m_lastProductionDisplayed = (Real)displayedPercent;
+	}
+
+	Int centerX = 0;
+	Int anchorY = 0;
+	if (healthBarRegion)
+	{
+		centerX = (healthBarRegion->lo.x + healthBarRegion->hi.x) / 2;
+		anchorY = healthBarRegion->lo.y;
+	}
+	else
+	{
+		Coord3D worldPosition;
+		ICoord2D screenPosition;
+		getDrawableGeometryInfo().getCenterPosition(*getPosition(), worldPosition);
+		if (!TheTacticalView->worldToScreen(&worldPosition, &screenPosition))
+			return;
+		centerX = screenPosition.x;
+		anchorY = screenPosition.y - 18;
+	}
+
+	const Int iconSize = 24;
+	const Int iconX = centerX - iconSize / 2;
+	const Int iconY = anchorY - 31;
+	if (productionImage)
+		TheDisplay->drawImage(productionImage, iconX, iconY, iconX + iconSize, iconY + iconSize);
+
+	if (m_productionDisplayString)
+		m_productionDisplayString->draw(centerX - m_productionDisplayString->getWidth() / 2,
+			iconY + iconSize, GameMakeColor(255, 255, 255, 255), GameMakeColor(0, 0, 0, 255));
+
+	const Int barWidth = 48;
+	const Int barHeight = 4;
+	const Int barX = centerX - barWidth / 2;
+	const Int barY = iconY + iconSize + 13;
+	TheDisplay->drawFillRect(barX, barY, barWidth, barHeight, GameMakeColor(18, 24, 32, 220));
+	TheDisplay->drawFillRect(barX, barY, (Int)(barWidth * progress / 100.0f), barHeight,
+		GameMakeColor(80, 205, 196, 255));
+	TheDisplay->drawOpenRect(barX, barY, barWidth, barHeight, 1.0f,
+		GameMakeColor(220, 235, 240, 230));
 }
 
 //-------------------------------------------------------------------------------------------------

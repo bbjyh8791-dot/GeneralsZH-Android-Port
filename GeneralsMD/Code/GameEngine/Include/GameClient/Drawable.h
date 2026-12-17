@@ -717,6 +717,8 @@ private:
 	ModelConditionFlags	m_conditionState;				///< The Drawables current behavior state
 	Real								m_lastConstructDisplayed;						///< last construct percent used to make the string
 	DisplayString*			m_constructDisplayString;  ///< string to display construction % complete
+	Real								m_lastProductionDisplayed;				///< last active production percent shown
+	DisplayString*			m_productionDisplayString;		///< active production percentage label
 	DisplayString*			m_captionDisplayString;		///< string to display caption
 	DisplayString*			m_groupNumber;						///< string to display the group number of this drawable
 
@@ -757,6 +759,7 @@ public:
 private:
 	// "icon" drawing methods **************
 	void drawConstructPercent( const IRegion2D *healthBarRegion );  ///< display % construction complete
+	void drawProductionProgress( const IRegion2D *healthBarRegion ); ///< display active unit/upgrade production progress
 	void drawCaption( const IRegion2D *healthBarRegion );						///< draw caption
 	void drawAmmo( const IRegion2D *healthBarRegion );							///< draw icons
 	void drawContained( const IRegion2D *healthBarRegion );					///< draw icons

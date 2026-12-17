@@ -1444,46 +1444,47 @@ public class SetupActivity extends Activity {
     private void buildConstructionIndicatorsSection(LinearLayout root) {
         final String language = getResources().getConfiguration().getLocales().get(0).getLanguage();
         String section = "Gameplay indicators";
-        String title = "Show construction indicators";
-        String description = "Show a build icon, completion percentage and progress bar above buildings under construction.";
+        String title = "Show construction and production indicators";
+        String description = "Show construction progress above buildings under construction, plus the active unit or upgrade icon, percentage and progress bar above its production building.";
         if ("ar".equals(language)) {
-            section = "مؤشرات واجهة اللعب"; title = "عرض مؤشرات البناء";
-            description = "إظهار رمز البناء ونسبة الإنجاز وشريط التقدم فوق المباني قيد الإنشاء.";
+            section = "مؤشرات واجهة اللعب"; title = "عرض مؤشرات البناء والإنتاج";
+            description = "إظهار تقدم إنشاء المباني، وأيقونة الوحدة أو الترقية الجاري إنتاجها ونسبتها وشريط تقدمها فوق مبنى الإنتاج.";
         } else if ("de".equals(language)) {
-            section = "Spielanzeigen"; title = "Baufortschritt anzeigen";
-            description = "Bausymbol, Fertigstellungsgrad und Fortschrittsbalken über Gebäuden im Bau anzeigen.";
+            section = "Spielanzeigen"; title = "Bau- und Produktionsfortschritt anzeigen";
+            description = "Baufortschritt sowie Symbol, Prozentwert und Fortschrittsbalken der aktiven Einheit oder Verbesserung über dem Produktionsgebäude anzeigen.";
         } else if ("es".equals(language)) {
-            section = "Indicadores de juego"; title = "Mostrar indicadores de construcción";
-            description = "Mostrar un icono de construcción, el porcentaje y una barra de progreso sobre los edificios en construcción.";
+            section = "Indicadores de juego"; title = "Mostrar indicadores de construcción y producción";
+            description = "Mostrar el progreso de construcción y el icono, porcentaje y barra de la unidad o mejora activa sobre su edificio de producción.";
         } else if ("fa".equals(language)) {
-            section = "نشانگرهای رابط بازی"; title = "نمایش نشانگرهای ساخت";
-            description = "نمایش نماد ساخت، درصد تکمیل و نوار پیشرفت بالای ساختمان‌های در حال ساخت.";
+            section = "نشانگرهای رابط بازی"; title = "نمایش نشانگرهای ساخت و تولید";
+            description = "نمایش پیشرفت ساخت‌وساز و نماد، درصد و نوار پیشرفت واحد یا ارتقای در حال تولید بالای ساختمان تولیدکننده.";
         } else if ("fr".equals(language)) {
-            section = "Indicateurs de jeu"; title = "Afficher les indicateurs de construction";
-            description = "Afficher une icône de construction, le pourcentage et une barre de progression au-dessus des bâtiments en construction.";
+            section = "Indicateurs de jeu"; title = "Afficher les indicateurs de construction et de production";
+            description = "Afficher la progression de construction ainsi que l’icône, le pourcentage et la barre de l’unité ou amélioration produite au-dessus du bâtiment producteur.";
         } else if ("in".equals(language)) {
-            section = "Indikator permainan"; title = "Tampilkan indikator pembangunan";
-            description = "Tampilkan ikon pembangunan, persentase selesai, dan bilah progres di atas bangunan yang sedang dibangun.";
+            section = "Indikator permainan"; title = "Tampilkan indikator pembangunan dan produksi";
+            description = "Tampilkan progres pembangunan serta ikon, persentase, dan bilah progres unit atau peningkatan aktif di atas gedung produksinya.";
         } else if ("ko".equals(language)) {
-            section = "게임 화면 표시"; title = "건설 진행 표시";
-            description = "건설 중인 건물 위에 건설 아이콘, 완료율 및 진행 막대를 표시합니다.";
+            section = "게임 화면 표시"; title = "건설 및 생산 진행 표시";
+            description = "건설 진행 상황과 생산 건물 위에 현재 생산 중인 유닛 또는 업그레이드의 아이콘, 완료율 및 진행 막대를 표시합니다.";
         } else if ("pl".equals(language)) {
-            section = "Wskaźniki gry"; title = "Pokaż wskaźniki budowy";
-            description = "Wyświetl ikonę budowy, procent ukończenia i pasek postępu nad budowanymi budynkami.";
+            section = "Wskaźniki gry"; title = "Pokaż wskaźniki budowy i produkcji";
+            description = "Wyświetl postęp budowy oraz ikonę, procent i pasek postępu aktualnie produkowanej jednostki lub ulepszenia nad budynkiem produkcyjnym.";
         } else if ("pt".equals(language)) {
-            section = "Indicadores de jogo"; title = "Exibir indicadores de construção";
-            description = "Exibe um ícone de construção, a porcentagem de conclusão e uma barra de progresso sobre edifícios em construção.";
+            section = "Indicadores de jogo"; title = "Exibir indicadores de construção e produção";
+            description = "Exibe o progresso da construção e o ícone, a porcentagem e a barra da unidade ou melhoria em produção sobre o edifício produtor.";
         } else if ("ru".equals(language)) {
-            section = "Игровые индикаторы"; title = "Показывать ход строительства";
-            description = "Показывать значок строительства, процент завершения и индикатор над строящимися зданиями.";
+            section = "Игровые индикаторы"; title = "Показывать ход строительства и производства";
+            description = "Показывать ход строительства, а также значок, процент и шкалу текущего производства юнита или улучшения над производящим зданием.";
         } else if ("uk".equals(language)) {
-            section = "Ігрові індикатори"; title = "Показувати індикатори будівництва";
-            description = "Показувати значок будівництва, відсоток завершення та смугу прогресу над будівлями, що споруджуються.";
+            section = "Ігрові індикатори"; title = "Показувати індикатори будівництва та виробництва";
+            description = "Показувати хід будівництва, а також значок, відсоток і смугу поточного виробництва юніта або поліпшення над будівлею-виробником.";
         } else if ("zh".equals(language)) {
-            section = "游戏界面指示器"; title = "显示建造指示器";
-            description = "在建造中的建筑上方显示建造图标、完成百分比和进度条。";
+            section = "游戏界面指示器"; title = "显示建造和生产指示器";
+            description = "显示建筑施工进度，并在生产建筑上方显示当前生产单位或升级的图标、完成百分比和进度条。";
         } else if ("isv".equals(language)) {
-            section = "Construction HUD"; title = "Show construction indicators";
+            section = "Gameplay HUD"; title = "Show construction and production indicators";
+            description = "Show construction progress and the active unit or upgrade icon, percentage and progress bar above its production building."
         }
         LinearLayout card = UiKit.card(root);
         UiKit.sectionHeader(card, R.drawable.ic_gzh_display, section, true);
