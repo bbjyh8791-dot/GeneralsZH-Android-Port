@@ -29,7 +29,7 @@ import java.util.zip.GZIPInputStream;
 /**
  * GeneralsX @feature Android port 27/09/2026 Updates without reinstalling the APK.
  *
- * The repository's {@code updates} branch holds one commit: {@code manifest.json}, its signature
+ * The project's {@code updates/} directory holds {@code manifest.json}, its signature
  * {@code manifest.json.sig}, and, when there is one, a newer engine ({@code engine/<seq>/
  * libmain.so.gz}, {@code libmain60.so.gz}). The launcher fetches the manifest, and uses it only if
  *
@@ -65,9 +65,9 @@ final class UpdateManager {
         "https://raw.githubusercontent.com/bbjyh8791-dot/GeneralsZH-Android-Port/development/ongoing-improvements/";
 
     /**
-     * GeneralsX @feature Android port 18/10/2026 Two channels. Releases read the {@code updates}
-     * branch; a test build (assets/update_channel.txt = "test", written by the packaging script
-     * when GX_UPDATE_CHANNEL=test) reads {@code updates-test}, so a test engine reaches testers
+     * GeneralsX @feature Android port 18/10/2026 Two channels. Releases read the {@code updates/}
+     * directory; a test build (assets/update_channel.txt = "test", written by the packaging script
+     * when GX_UPDATE_CHANNEL=test) reads {@code updates-test/}, so a test engine reaches testers
      * over the air without ever being offered to players. Without the file it is a release.
      */
     static boolean isTestChannel(Context ctx) {
