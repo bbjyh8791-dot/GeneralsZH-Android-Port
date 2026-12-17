@@ -535,6 +535,7 @@
     <string name="setup_contact_title">联系与问题反馈</string>
     <string name="setup_contact_help">如果遇到问题或有建议，请通过 Telegram 联系我，并尽可能附上屏幕截图或日志。</string>
     <string name="setup_contact_telegram">Telegram</string>
+    <string name="setup_updates_channel">更新频道</string>
     <string name="setup_hotkeys_title">屏幕快捷按钮</string>
     <string name="setup_hotkeys_help">在游戏中显示快捷按钮和设置按钮 ⚙。</string>
     <string name="setup_theme_color_title">主题颜色</string>
