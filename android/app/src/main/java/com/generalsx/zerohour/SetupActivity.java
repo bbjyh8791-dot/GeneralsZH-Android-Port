@@ -874,12 +874,22 @@ public class SetupActivity extends Activity {
 
     // Launcher identity, version, operating guide, developer credits and license
     // are kept together in the dedicated Launcher Information destination.
+    private String launcherVersionName() {
+        try {
+            String versionName = getPackageManager()
+                .getPackageInfo(getPackageName(), 0).versionName;
+            return versionName != null ? versionName : "2.1";
+        } catch (PackageManager.NameNotFoundException ignored) {
+            return "2.1";
+        }
+    }
+
     private void buildLauncherInfoSection(LinearLayout page) {
         LinearLayout about = UiKit.card(page);
         UiKit.sectionHeader(about, R.drawable.ic_gzh_info,
             getString(R.string.setup_window_title), false);
         UiKit.supporting(about, getString(R.string.setup_subtitle));
-        UiKit.supporting(about, getString(R.string.setup_launcher_version, BuildConfig.VERSION_NAME));
+        UiKit.supporting(about, getString(R.string.setup_launcher_version, launcherVersionName()));
 
         LinearLayout help = UiKit.card(page);
         UiKit.sectionHeader(help, R.drawable.ic_gzh_doc,
