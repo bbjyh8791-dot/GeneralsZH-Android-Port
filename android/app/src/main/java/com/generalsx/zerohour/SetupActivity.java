@@ -1502,39 +1502,42 @@ public class SetupActivity extends Activity {
         UiKit.supporting(card, getString(R.string.setup_theme_color_title));
         UiKit.caption(card, getString(R.string.setup_theme_color_help));
 
+        // Keep array positions aligned with ThemeHelper's persisted colour IDs.
         int[] colors = {
-            R.color.gzh_purple_primary,
             R.color.gzh_blue_primary,
+            R.color.gzh_purple_primary,
             R.color.gzh_cyan_primary,
-            R.color.gzh_teal_primary,
             R.color.gzh_green_primary,
-            R.color.gzh_mint_primary,
-            R.color.gzh_indigo_primary,
             R.color.gzh_orange_primary,
+            R.color.gzh_red_primary,
             R.color.gzh_gold_primary,
+            R.color.gzh_teal_primary,
+            R.color.gzh_indigo_primary,
             R.color.gzh_rose_primary,
-            R.color.gzh_red_primary
+            R.color.gzh_mint_primary
         };
 
         String[] names = {
-            getString(R.string.setup_theme_color_purple),
             getString(R.string.setup_theme_color_blue),
+            getString(R.string.setup_theme_color_purple),
             getString(R.string.setup_theme_color_cyan),
-            getString(R.string.setup_theme_color_teal),
             getString(R.string.setup_theme_color_green),
-            getString(R.string.setup_theme_color_mint),
-            getString(R.string.setup_theme_color_indigo),
             getString(R.string.setup_theme_color_orange),
+            getString(R.string.setup_theme_color_red),
             getString(R.string.setup_theme_color_gold),
+            getString(R.string.setup_theme_color_teal),
+            getString(R.string.setup_theme_color_indigo),
             getString(R.string.setup_theme_color_rose),
-            getString(R.string.setup_theme_color_red)
+            getString(R.string.setup_theme_color_mint)
         };
+        // Present related hues in a balanced order without changing stored IDs.
+        int[] displayOrder = { 1, 0, 2, 7, 3, 10, 8, 4, 6, 9, 5 };
 
         // Compact three-column swatch grid: each choice has a clear colour,
         // a readable localized label, and a visible selected state. Only
         // lightweight framework views and solid fills are used.
         int selected = ThemeHelper.getColor(this);
-        for (int start = 0; start < colors.length; start += 3) {
+        for (int start = 0; start < displayOrder.length; start += 3) {
             LinearLayout colorRow = new LinearLayout(this);
             colorRow.setOrientation(LinearLayout.HORIZONTAL);
             colorRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -1545,25 +1548,25 @@ public class SetupActivity extends Activity {
             }
             card.addView(colorRow, rowLp);
 
-            int end = Math.min(start + 3, colors.length);
-            for (int i = start; i < end; i++) {
-                final int colorIndex = i;
+            int end = Math.min(start + 3, displayOrder.length);
+            for (int position = start; position < end; position++) {
+                final int colorIndex = displayOrder[position];
                 LinearLayout tile = new LinearLayout(this);
                 tile.setOrientation(LinearLayout.VERTICAL);
                 tile.setGravity(android.view.Gravity.CENTER);
                 tile.setClickable(true);
                 tile.setFocusable(true);
-                tile.setContentDescription(names[i]);
+                tile.setContentDescription(names[colorIndex]);
                 colorRow.addView(tile, new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
 
                 View swatch = new View(this);
                 GradientDrawable circle = new GradientDrawable();
                 circle.setShape(GradientDrawable.OVAL);
-                circle.setColor(UiKit.color(this, colors[i]));
+                circle.setColor(UiKit.color(this, colors[colorIndex]));
                 circle.setStroke(
-                    UiKit.dp(this, selected == i ? 3 : 1),
-                    UiKit.color(this, selected == i
+                    UiKit.dp(this, selected == colorIndex ? 3 : 1),
+                    UiKit.color(this, selected == colorIndex
                         ? R.color.gzh_primary : R.color.gzh_outline)
                 );
                 swatch.setBackground(circle);
@@ -1571,21 +1574,21 @@ public class SetupActivity extends Activity {
                     UiKit.dp(this, 27), UiKit.dp(this, 27)));
 
                 TextView label = new TextView(this);
-                label.setText(names[i]);
+                label.setText(names[colorIndex]);
                 label.setTextSize(12f);
                 label.setSingleLine(true);
                 label.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 label.setGravity(android.view.Gravity.CENTER);
-                label.setTextColor(UiKit.color(this, selected == i
+                label.setTextColor(UiKit.color(this, selected == colorIndex
                     ? R.color.gzh_primary : R.color.gzh_on_surface_variant));
-                label.setTypeface(null, selected == i
+                label.setTypeface(null, selected == colorIndex
                     ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
                 LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 labelLp.topMargin = UiKit.dp(this, 5);
                 tile.addView(label, labelLp);
 
-                tile.setSelected(selected == i);
+                tile.setSelected(selected == colorIndex);
                 tile.setOnClickListener(v -> {
                     ThemeHelper.setColor(this, colorIndex);
                     recreate();
