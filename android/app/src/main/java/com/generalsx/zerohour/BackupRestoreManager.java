@@ -73,7 +73,6 @@ final class BackupRestoreManager {
     static void restore(Context context, InputStream source) throws IOException {
         File staging = new File(context.getCacheDir(), "backup-restore-" + System.currentTimeMillis());
         if (!staging.mkdirs()) throw new IOException("Cannot create restore staging folder");
-        boolean valid = false;
         try {
             int entries = 0;
             long total = 0;
@@ -113,7 +112,6 @@ final class BackupRestoreManager {
             applyGameData(staging, "zero_hour", DataPackInstaller.userDataDir());
             File control = new File(staging, "launcher/control_scheme");
             if (control.isFile()) copy(control, new File(context.getFilesDir(), SetupActivity.CONTROL_SCHEME_FILE));
-            valid = true;
         } finally {
             deleteTree(staging);
         }
@@ -130,6 +128,10 @@ final class BackupRestoreManager {
     }
 
     private static boolean isAllowed(String name) {
+        if (name == null || name.isEmpty() || name.startsWith("/") || name.indexOf('\\\\') >= 0) return false;
+        for (String part : name.split("/")) {
+            if (part.isEmpty() || part.equals(".") || part.equals("..")) return false;
+        }
         if (name.equals("backup-info.txt") || name.equals("launcher/control_scheme")) return true;
         String[] roots = {"generals/", "zero_hour/"};
         for (String root : roots) {
