@@ -766,4 +766,18 @@
     <string name="setup_resolution_saved">Resolución guardada. Reinicia el juego para aplicarla.</string>
     <string name="setup_resolution_original">Original (100 %)</string>
     <string name="setup_launcher_version">Versión del launcher: %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">Actualizaciones y versiones</string>
+    <string name="settings_updates_desc">Actualiza el launcher y consulta las versiones</string>
+    <string name="settings_appearance_title">Apariencia y personalización</string>
+    <string name="settings_appearance_desc">Idioma, colores y tamaño del texto</string>
+    <string name="settings_controls_title">Controles y juego</string>
+    <string name="settings_controls_desc">Personaliza los controles y la jugabilidad</string>
+    <string name="settings_diagnostics_title">Diagnóstico y registros</string>
+    <string name="settings_diagnostics_desc">Consulta registros, fallos e información de diagnóstico</string>
+    <string name="settings_launcher_info_title">Información del launcher</string>
+    <string name="settings_launcher_info_desc">Versión, créditos, licencia y funcionamiento</string>
+    <string name="settings_support_title">Soporte y ayuda</string>
+    <string name="settings_support_desc">Contacto, comunidad y solución de problemas</string>
 </resources>
