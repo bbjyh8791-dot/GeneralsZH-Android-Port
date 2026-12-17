@@ -761,8 +761,8 @@
 
     <!-- Native engine resolution choices. -->
     <string name="setup_resolution_title">렌더링 해상도</string>
-    <string name="setup_resolution_help">게임 인터페이스에는 최소 600픽셀의 논리적 높이가 필요하므로 480p와 540p는 숨겨집니다. 화면 비율을 유지하며 디스플레이보다 높은 해상도는 제공하지 않습니다. 변경 사항을 적용하려면 게임을 다시 시작하세요.</string>
     <string name="setup_resolution_current">현재 해상도: %1$d × %2$d</string>
     <string name="setup_resolution_saved">해상도가 저장되었습니다. 적용하려면 게임을 다시 시작하세요.</string>
     <string name="setup_resolution_original">원본 (100%)</string>
+    <string name="setup_launcher_version">런처 버전: %1$s</string>
 </resources>
