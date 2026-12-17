@@ -554,6 +554,7 @@
     <string name="setup_theme_color_indigo">Индиго</string>
     <string name="setup_theme_color_rose">Розовый</string>
     <string name="setup_theme_color_mint">Мятный</string>
+    <string name="setup_theme_color_coral">Коралловый</string>
 
     <!-- Replay library management -->
     <string name="replay_library_import">Импорт</string>
