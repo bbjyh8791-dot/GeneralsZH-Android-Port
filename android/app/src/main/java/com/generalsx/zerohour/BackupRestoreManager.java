@@ -83,7 +83,7 @@ final class BackupRestoreManager {
                 byte[] buffer = new byte[64 * 1024];
                 while ((entry = zip.getNextEntry()) != null) {
                     if (++entries > MAX_ENTRIES) throw new IOException("Backup contains too many files");
-                    String name = entry.getName().replace('\\\\', '/');
+                    String name = entry.getName().replace('\\', '/');
                     if (!isAllowed(name)) throw new IOException("Unsupported backup entry: " + name);
                     if (name.equals("backup-info.txt")) {
                         byte[] bytes = readLimited(zip, 256);
