@@ -50,4 +50,33 @@
     <color name="gzh_gold_on_primary_container">#FFECB3</color>
     <color name="gzh_gold_ripple_primary">#33FFD54F</color>
 
+
+    <!-- Teal -->
+    <color name="gzh_teal_primary">#80CBC4</color>
+    <color name="gzh_teal_on_primary">#003731</color>
+    <color name="gzh_teal_primary_container">#005047</color>
+    <color name="gzh_teal_on_primary_container">#B2DFDB</color>
+    <color name="gzh_teal_ripple_primary">#3380CBC4</color>
+
+    <!-- Indigo -->
+    <color name="gzh_indigo_primary">#9FA8DA</color>
+    <color name="gzh_indigo_on_primary">#20265B</color>
+    <color name="gzh_indigo_primary_container">#303B78</color>
+    <color name="gzh_indigo_on_primary_container">#DDE1FF</color>
+    <color name="gzh_indigo_ripple_primary">#339FA8DA</color>
+
+    <!-- Rose -->
+    <color name="gzh_rose_primary">#F48FB1</color>
+    <color name="gzh_rose_on_primary">#4A1028</color>
+    <color name="gzh_rose_primary_container">#6B2943</color>
+    <color name="gzh_rose_on_primary_container">#FFD9E5</color>
+    <color name="gzh_rose_ripple_primary">#33F48FB1</color>
+
+    <!-- Mint -->
+    <color name="gzh_mint_primary">#B7E4C7</color>
+    <color name="gzh_mint_on_primary">#163B2A</color>
+    <color name="gzh_mint_primary_container">#28513B</color>
+    <color name="gzh_mint_on_primary_container">#D4F8DF</color>
+    <color name="gzh_mint_ripple_primary">#33B7E4C7</color>
+
 </resources>
