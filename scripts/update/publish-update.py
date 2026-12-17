@@ -4,17 +4,15 @@
 #
 # Produces a channel payload in --out; push-updates-branch.sh installs it under
 # updates/ or updates-test/ on development/ongoing-improvements.
-# The engine entry names/ the SHA-256 of every other native library in the APK
+# The engine entry records the SHA-256 of every other native library in the APK
 # (requires_libs): the launcher runs a downloaded engine only on an install whose libraries
 # are exactly those, so an engine linked against a different SDL/OpenAL/DXVK never loads.
 import datetime
-import argparse, base64, gzip, hashlib, json, os, subprocess, sys, tempfile, urllib.request, zipfile
+import argparse, base64, gzip, hashlib, json, os, subprocess, sys, urllib.request, zipfile
 
 RAW_ROOT = "https://raw.githubusercontent.com/bbjyh8791-dot/GeneralsZH-Android-Port/development/ongoing-improvements/"
-# which only test builds read (UpdateManager.isTestChannel).
 BASE_URL = RAW_ROOT + "updates/"
 ENGINE_LIBS = ("libmain.so", "libmain60.so")
-DATAPACK_CDN_MANIFEST = "https://cdn.playgenerals.online/manifest.json"
 
 
 def sha256(data):
@@ -27,36 +25,6 @@ def current_serial():
             return int(json.load(r).get("serial", 0))
     except Exception:
         return 0
-
-
-def fetch(url, timeout):
-    # The CDN answers 403 to urllib's default User-Agent.
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "GeneralsX-publish/1"}),
-                                  timeout=timeout)
-
-
-def mirror_datapack_manifest(out_dir, name):
-    """The CDN manifest with every string trimmed, after checking that the trimmed sha256 and the
-    size really are those of the package it names -- a mirror must never be what breaks installs."""
-    with fetch(DATAPACK_CDN_MANIFEST, 30) as r:
-        cdn = json.load(r)
-    fixed = {k: v.strip() if isinstance(v, str) else v for k, v in cdn.items()}
-    h = hashlib.sha256()
-    size = 0
-    with fetch(fixed["download_url"], 120) as r:
-        while True:
-            chunk = r.read(1 << 20)
-            if not chunk:
-                break
-            h.update(chunk)
-            size += len(chunk)
-    if h.hexdigest().lower() != fixed["sha256"].lower() or size != fixed.get("size", size):
-        sys.exit("data package %s does not match its own manifest (sha256 %s, size %d)"
-                 % (fixed.get("version"), h.hexdigest(), size))
-    with open(os.path.join(out_dir, name), "w", encoding="utf-8") as f:
-        json.dump(fixed, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-    print("data package manifest mirrored: %s" % fixed.get("version"))
 
 
 def keep_published_engine(manifest, out_dir):
