@@ -779,4 +779,11 @@
     <string name="settings_launcher_info_desc">إصدار اللانشر والمطورون والترخيص وطريقة العمل</string>
     <string name="settings_support_title">الدعم والمساعدة</string>
     <string name="settings_support_desc">التواصل ودعم المجتمع وحل المشكلات</string>
+    <string name="settings_backup_title">النسخ الاحتياطي والاسترداد</string>
+    <string name="settings_backup_create">إنشاء نسخة احتياطية ZIP</string>
+    <string name="settings_backup_restore">استعادة نسخة احتياطية ZIP</string>
+    <string name="settings_backup_created">تم إنشاء النسخة الاحتياطية بنجاح.</string>
+    <string name="settings_backup_restored">تمت استعادة النسخة الاحتياطية بنجاح.</string>
+    <string name="settings_backup_failed">فشلت عملية النسخ الاحتياطي: %1$s</string>
+    <string name="settings_backup_restore_confirm">ستؤدي الاستعادة إلى استبدال الملفات المطابقة من الخرائط والإعادات والحفظ وإعدادات اللعبة وتخطيط الأزرار. هل تريد المتابعة؟</string>
 </resources>
