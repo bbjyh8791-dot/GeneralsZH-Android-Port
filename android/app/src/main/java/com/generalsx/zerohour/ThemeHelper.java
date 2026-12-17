@@ -57,9 +57,9 @@ private static final String PREF_COLOR = "launcher_theme_color";
     static int getColor(Context context) {
         int color = context.getSharedPreferences(
             LocaleHelper.PREFS_NAME, Context.MODE_PRIVATE
-        ).getInt(PREF_COLOR, PURPLE);
+        ).getInt(PREF_COLOR, CYAN);
 
-        return color >= BLUE && color <= MINT ? color : PURPLE;
+        return color >= BLUE && color <= MINT ? color : CYAN;
     }
    
     static void setColor(Context context, int color) {
@@ -100,7 +100,7 @@ private static final String PREF_COLOR = "launcher_theme_color";
             case INDIGO: colorPrefix = "gzh_indigo_"; break;
             case ROSE: colorPrefix = "gzh_rose_"; break;
             case MINT: colorPrefix = "gzh_mint_"; break;
-            default: colorPrefix = "gzh_purple_"; break;
+            default: colorPrefix = "gzh_cyan_"; break;
         }
 
         String accentRole = null;
@@ -203,7 +203,7 @@ int palette = palette(activity);
             accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentMint;
             break;
         default:
-            accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentPurple;
+            accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentCyan;
             break;
     }
 
