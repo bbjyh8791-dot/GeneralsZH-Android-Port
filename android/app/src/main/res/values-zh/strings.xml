@@ -765,4 +765,11 @@
     <string name="setup_resolution_saved">分辨率已保存。重启游戏后生效。</string>
     <string name="setup_resolution_original">原始 (100%)</string>
     <string name="setup_launcher_version">启动器版本：%1$s</string>
+    <string name="settings_backup_title">备份与恢复</string>
+    <string name="settings_backup_create">创建 ZIP 备份</string>
+    <string name="settings_backup_restore">恢复 ZIP 备份</string>
+    <string name="settings_backup_created">备份创建成功。</string>
+    <string name="settings_backup_restored">备份恢复成功。</string>
+    <string name="settings_backup_failed">备份操作失败：%1$s</string>
+    <string name="settings_backup_restore_confirm">恢复将覆盖匹配的游戏数据。是否继续？</string>
 </resources>
