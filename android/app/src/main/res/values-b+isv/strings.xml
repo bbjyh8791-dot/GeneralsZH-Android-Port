@@ -535,6 +535,7 @@
     <string name="setup_contact_title">Kontakt i soobšćenje o problemě</string>
     <string name="setup_contact_help">Ako imaš problem ili predloženje, kontaktuj mene v Telegram i, ako možno, priloži snimku ekrana ili log.</string>
     <string name="setup_contact_telegram">Telegram</string>
+    <string name="setup_updates_channel">Update Channel</string>
     <string name="setup_hotkeys_title">Ekranne knopky bystrogo dostupa</string>
     <string name="setup_hotkeys_help">Pokazovati knopky bystrogo dostupa i knopku nastavjenij ⚙ v igře.</string>
     <string name="setup_theme_color_title">Barva teme</string>
