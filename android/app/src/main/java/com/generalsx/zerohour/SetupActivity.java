@@ -523,6 +523,14 @@ public class SetupActivity extends Activity {
         LinearLayout intro = UiKit.card(page);
         UiKit.sectionHeader(intro, R.drawable.ic_gzh_sliders, getString(R.string.nav_tab_interface), false);
         UiKit.supporting(intro, getString(R.string.setup_subtitle));
+
+        LinearLayout backup = UiKit.card(page);
+        UiKit.sectionHeader(backup, R.drawable.ic_gzh_folder, getString(R.string.settings_backup_title), false);
+        UiKit.button(backup, UiKit.BTN_TONAL, R.drawable.ic_gzh_download,
+            getString(R.string.settings_backup_create), this::createBackupZip);
+        UiKit.button(backup, UiKit.BTN_OUTLINE, R.drawable.ic_gzh_refresh,
+            getString(R.string.settings_backup_restore), this::chooseBackupZip);
+
         addSettingsEntry(page, R.drawable.ic_gzh_refresh, R.string.settings_updates_title, R.string.settings_updates_desc, SETTINGS_UPDATES);
         addSettingsEntry(page, R.drawable.ic_gzh_display, R.string.settings_appearance_title, R.string.settings_appearance_desc, SETTINGS_APPEARANCE);
         addSettingsEntry(page, R.drawable.ic_gzh_sliders, R.string.settings_controls_title, R.string.settings_controls_desc, SETTINGS_CONTROLS);
@@ -4903,9 +4911,74 @@ public class SetupActivity extends Activity {
         }
     }
 
+    private static final int REQUEST_BACKUP_ZIP_CREATE = 6201;
+    private static final int REQUEST_BACKUP_ZIP_RESTORE = 6202;
+
+    private void createBackupZip() {
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/zip");
+        intent.putExtra(Intent.EXTRA_TITLE, "GeneralsZH-backup.zip");
+        startActivityForResult(intent, REQUEST_BACKUP_ZIP_CREATE);
+    }
+
+    private void chooseBackupZip() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/zip");
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        startActivityForResult(intent, REQUEST_BACKUP_ZIP_RESTORE);
+    }
+
+    private void runBackupTask(Uri uri, boolean restore) {
+        new Thread(() -> {
+            Exception failure = null;
+            try {
+                if (restore) {
+                    try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                        if (in == null) throw new java.io.IOException("Cannot open selected ZIP");
+                        BackupRestoreManager.restore(this, in);
+                    }
+                } else {
+                    try (java.io.OutputStream out = getContentResolver().openOutputStream(uri, "w")) {
+                        if (out == null) throw new java.io.IOException("Cannot create backup ZIP");
+                        BackupRestoreManager.create(this, out);
+                    }
+                }
+            } catch (Exception e) { failure = e; }
+            final Exception result = failure;
+            runOnUiThread(() -> {
+                if (isFinishing()) return;
+                if (result == null) {
+                    Toast.makeText(this, restore ? R.string.settings_backup_restored : R.string.settings_backup_created,
+                        Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(this, getString(R.string.settings_backup_failed, String.valueOf(result.getMessage())),
+                        Toast.LENGTH_LONG).show();
+                }
+            });
+        }, restore ? "gzh-backup-restore" : "gzh-backup-create").start();
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+            if (requestCode == REQUEST_BACKUP_ZIP_CREATE) {
+                runBackupTask(data.getData(), false);
+                return;
+            }
+            if (requestCode == REQUEST_BACKUP_ZIP_RESTORE) {
+                new android.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.settings_backup_restore)
+                    .setMessage(R.string.settings_backup_restore_confirm)
+                    .setNegativeButton(R.string.common_cancel, null)
+                    .setPositiveButton(R.string.settings_backup_restore, (dialog, which) ->
+                        runBackupTask(data.getData(), true))
+                    .show();
+                return;
+            }
+        }
         if (requestCode == REQUEST_MODS) {
             // Back on Home: the mods switched on may have changed.
             showTab(currentTab);
