@@ -786,4 +786,5 @@
     <string name="settings_backup_restored">تمت استعادة النسخة الاحتياطية بنجاح.</string>
     <string name="settings_backup_failed">فشلت عملية النسخ الاحتياطي: %1$s</string>
     <string name="settings_backup_restore_confirm">ستؤدي الاستعادة إلى استبدال الملفات المطابقة من الخرائط والإعادات والحفظ وإعدادات اللعبة وتخطيط الأزرار. هل تريد المتابعة؟</string>
+    <string name="settings_backup_desc">إنشاء واستعادة ملفات ZIP التي تضم بيانات ألعابك</string>
 </resources>
