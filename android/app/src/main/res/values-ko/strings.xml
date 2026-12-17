@@ -535,6 +535,7 @@
     <string name="setup_contact_title">문의 및 문제 신고</string>
     <string name="setup_contact_help">문제나 제안이 있으면 Telegram으로 연락해 주세요. 가능하면 스크린샷이나 로그도 함께 보내 주세요.</string>
     <string name="setup_contact_telegram">Telegram</string>
+    <string name="setup_updates_channel">업데이트 채널</string>
     <string name="setup_hotkeys_title">화면 바로가기 버튼</string>
     <string name="setup_hotkeys_help">게임 안에 바로가기 버튼과 설정 버튼 ⚙을 표시합니다.</string>
     <string name="setup_theme_color_title">테마 색상</string>
