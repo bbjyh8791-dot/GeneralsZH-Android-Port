@@ -799,33 +799,61 @@ public abstract class BasePacksActivity extends Activity {
     }
 
     private void showDetails(PackManager.Pack p) {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        int detailsInset = getResources().getConfiguration().screenWidthDp <= 360 ? 14 : 22;
+        content.setPadding(dp(detailsInset), dp(10), dp(detailsInset), dp(12));
+
+        // Reuse the same verified pack artwork shown in the library card.
+        // Packs without a matching preview simply show the metadata first.
+        addPackPreview(content, p);
+
+        String count = getResources().getQuantityString(L.countPlural, p.itemCount(), p.itemCount());
+        String date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(p.importedAt));
+        content.addView(text(getString(R.string.lib_meta, count,
+                Formatter.formatShortFileSize(this, p.bytes), date), 13, MUTED, false),
+                lp(-1, -2, 6));
+
+        if (p.isActive()) {
+            TextView badge = text(getString(R.string.lib_live_badge), 12, ACCENT, true);
+            badge.setLetterSpacing(0.08f);
+            content.addView(badge, lp(-2, -2, 8));
+        }
+
         StringBuilder sb = new StringBuilder();
         int n = 0;
         for (PackManager.Item it : p.items) {
             if (n++ >= 300) { sb.append("…\n"); break; }
-            sb.append("• ").append(it.name).append("  (").append(Formatter.formatShortFileSize(this, it.bytes)).append(")\n");
+            sb.append("• ").append(it.name).append("  (")
+                    .append(Formatter.formatShortFileSize(this, it.bytes)).append(")\n");
         }
         for (String w : p.warnings) {
-            if (w.startsWith("duplicate:")) sb.append('\n').append(getString(R.string.lib_warn_duplicate, w.substring(10)));
+            if (w.startsWith("duplicate:")) {
+                sb.append('\n').append(getString(R.string.lib_warn_duplicate, w.substring(10)));
+            }
         }
-        TextView body = text(sb.length() == 0 ? getString(R.string.lib_details_empty) : sb.toString().trim(), 14, TEXT, false);
-        int detailsInset = getResources().getConfiguration().screenWidthDp <= 360 ? 14 : 22;
-        body.setPadding(dp(detailsInset), dp(12), dp(detailsInset), dp(12));
+        TextView body = text(sb.length() == 0 ? getString(R.string.lib_details_empty)
+                : sb.toString().trim(), 14, TEXT, false);
+        body.setPadding(0, dp(8), 0, dp(4));
         body.setTextIsSelectable(true);
+        content.addView(body, lp(-1, -2, 0));
+
         ScrollView sv = new ScrollView(this);
         sv.setFillViewport(true);
         sv.setVerticalScrollBarEnabled(true);
         sv.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
-        sv.addView(body, new ScrollView.LayoutParams(
+        sv.addView(content, new ScrollView.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         AlertDialog details = dialog().setTitle(p.name).setView(sv)
-                .setPositiveButton(R.string.lib_close, null).create();
+                .setNegativeButton(R.string.lib_close, null)
+                .setPositiveButton(R.string.lib_remove, (d, w) -> confirmRemove(p))
+                .create();
         details.show();
         int screenHeight = getResources().getDisplayMetrics().heightPixels;
-        int maxHeight = Math.max(dp(180), (int) (screenHeight * 0.62f));
+        int maxHeight = Math.max(dp(180), (int) (screenHeight * 0.68f));
         sv.post(() -> {
-            if (details.isShowing() && body.getHeight() > maxHeight) {
+            if (details.isShowing() && content.getHeight() > maxHeight) {
                 ViewGroup.LayoutParams params = sv.getLayoutParams();
                 params.height = maxHeight;
                 sv.setLayoutParams(params);
