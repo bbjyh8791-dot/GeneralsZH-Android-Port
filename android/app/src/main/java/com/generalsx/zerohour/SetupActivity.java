@@ -521,7 +521,6 @@ public class SetupActivity extends Activity {
         LinearLayout intro = UiKit.card(page);
         UiKit.sectionHeader(intro, R.drawable.ic_gzh_sliders, getString(R.string.nav_tab_interface), false);
         UiKit.supporting(intro, getString(R.string.setup_subtitle));
-        UiKit.supporting(intro, getString(R.string.setup_launcher_version, BuildConfig.VERSION_NAME));
         addSettingsEntry(page, R.drawable.ic_gzh_refresh, R.string.setup_card_updates, R.string.setup_updates_help, SETTINGS_UPDATES);
         addSettingsEntry(page, R.drawable.ic_gzh_display, R.string.setup_appearance_title, R.string.setup_appearance_help, SETTINGS_APPEARANCE);
         addSettingsEntry(page, R.drawable.ic_gzh_sliders, R.string.setup_card_control_scheme, R.string.setup_control_scheme_classic_desc, SETTINGS_CONTROLS);
@@ -858,8 +857,7 @@ public class SetupActivity extends Activity {
         UiKit.sectionHeader(about, R.drawable.ic_gzh_info,
             getString(R.string.setup_window_title), false);
         UiKit.supporting(about, getString(R.string.setup_subtitle));
-        UiKit.chip(about, R.drawable.ic_gzh_check, versionLabel(),
-            R.color.gzh_primary, R.color.gzh_surface_container_high);
+        UiKit.supporting(about, getString(R.string.setup_launcher_version, BuildConfig.VERSION_NAME));
 
         buildContactSection(page);
 
