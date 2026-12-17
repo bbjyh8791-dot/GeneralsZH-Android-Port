@@ -233,7 +233,6 @@ public class SetupActivity extends Activity {
             buildFallbackUi(t);
         }
         moveOffVulkanOnce();
-        //maybeShowSupportPopup();
     }
 
     @Override
@@ -840,7 +839,6 @@ public class SetupActivity extends Activity {
                 updateCheckRunning = false;
                 refreshUpdatesStatus();
                 // A new announcement may have just arrived with it.
-                //maybeShowSupportPopup();
                 if (!r.ok) {
                     if (userAsked) {
                         toast(r.offline
