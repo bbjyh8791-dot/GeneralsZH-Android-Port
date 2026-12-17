@@ -786,4 +786,11 @@
     <string name="settings_launcher_info_desc">Version, credits, license and how it works</string>
     <string name="settings_support_title">Support &amp; Help</string>
     <string name="settings_support_desc">Contact, community support and troubleshooting</string>
+    <string name="settings_backup_title">Backup &amp; Restore</string>
+    <string name="settings_backup_create">Create ZIP backup</string>
+    <string name="settings_backup_restore">Restore ZIP backup</string>
+    <string name="settings_backup_created">Backup created successfully.</string>
+    <string name="settings_backup_restored">Backup restored successfully.</string>
+    <string name="settings_backup_failed">Backup operation failed: %1$s</string>
+    <string name="settings_backup_restore_confirm">Restoring will overwrite matching maps, replays, saves, game settings and button layout. Continue?</string>
 </resources>
