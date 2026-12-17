@@ -772,4 +772,5 @@
     <string name="settings_backup_restored">备份恢复成功。</string>
     <string name="settings_backup_failed">备份操作失败：%1$s</string>
     <string name="settings_backup_restore_confirm">恢复将覆盖匹配的游戏数据。是否继续？</string>
+    <string name="settings_backup_desc">创建和恢复包含游戏数据的 ZIP 文件</string>
 </resources>
