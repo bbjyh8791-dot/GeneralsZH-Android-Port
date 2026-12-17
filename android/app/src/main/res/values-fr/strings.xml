@@ -779,4 +779,11 @@
     <string name="settings_launcher_info_desc">Version, crédits, licence et fonctionnement</string>
     <string name="settings_support_title">Assistance et aide</string>
     <string name="settings_support_desc">Contact, communauté et résolution des problèmes</string>
+    <string name="settings_backup_title">Sauvegarde et restauration</string>
+    <string name="settings_backup_create">Créer une sauvegarde ZIP</string>
+    <string name="settings_backup_restore">Restaurer une sauvegarde ZIP</string>
+    <string name="settings_backup_created">Sauvegarde créée avec succès.</string>
+    <string name="settings_backup_restored">Sauvegarde restaurée avec succès.</string>
+    <string name="settings_backup_failed">Échec de l’opération : %1$s</string>
+    <string name="settings_backup_restore_confirm">La restauration remplacera les données de jeu correspondantes. Continuer ?</string>
 </resources>
