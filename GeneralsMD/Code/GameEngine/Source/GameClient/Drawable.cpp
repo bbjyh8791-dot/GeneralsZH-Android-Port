@@ -3880,7 +3880,7 @@ void Drawable::drawProductionProgress( const IRegion2D *healthBarRegion )
 	{
 		m_productionDisplayString = TheDisplayStringManager->newDisplayString();
 		if (m_productionDisplayString)
-			m_productionDisplayString->setFont(ResolveDrawableCaptionFont(1.8f));
+			m_productionDisplayString->setFont(ResolveDrawableCaptionFont(1.5f));
 	}
 
 	if (m_productionDisplayString && m_lastProductionDisplayed != (Real)displayedPercent)
@@ -3909,12 +3909,22 @@ void Drawable::drawProductionProgress( const IRegion2D *healthBarRegion )
 		anchorY = screenPosition.y - 18;
 	}
 
-	// Use a larger, readable production marker on high-resolution Android displays.
-	const Int iconSize = 46;
+	// Larger, sharper product icon, followed by its progress bar and a compact percentage.
+	const Int iconSize = 58;
 	const Int iconX = centerX - iconSize / 2;
-	const Int iconY = anchorY - 62;
+	const Int iconY = anchorY - 78;
 	if (productionImage)
 		TheDisplay->drawImage(productionImage, iconX, iconY, iconX + iconSize, iconY + iconSize);
+
+	const Int barWidth = 86;
+	const Int barHeight = 7;
+	const Int barX = centerX - barWidth / 2;
+	const Int barY = iconY + iconSize + 5;
+	TheDisplay->drawFillRect(barX, barY, barWidth, barHeight, GameMakeColor(18, 24, 32, 230));
+	TheDisplay->drawFillRect(barX, barY, (Int)(barWidth * progress / 100.0f), barHeight,
+		GameMakeColor(80, 205, 196, 255));
+	TheDisplay->drawOpenRect(barX, barY, barWidth, barHeight, 1.0f,
+		GameMakeColor(235, 245, 250, 255));
 
 	Int textWidth = 0;
 	Int textHeight = 0;
@@ -3922,20 +3932,10 @@ void Drawable::drawProductionProgress( const IRegion2D *healthBarRegion )
 	{
 		m_productionDisplayString->getSize(&textWidth, &textHeight);
 		const Int textX = centerX - textWidth / 2;
-		const Int textY = iconY + iconSize + 1;
+		const Int textY = barY + barHeight + 3;
 		m_productionDisplayString->draw(textX, textY,
 			GameMakeColor(255, 255, 255, 255), GameMakeColor(0, 0, 0, 255));
 	}
-
-	const Int barWidth = 76;
-	const Int barHeight = 6;
-	const Int barX = centerX - barWidth / 2;
-	const Int barY = iconY + iconSize + textHeight + 5;
-	TheDisplay->drawFillRect(barX, barY, barWidth, barHeight, GameMakeColor(18, 24, 32, 230));
-	TheDisplay->drawFillRect(barX, barY, (Int)(barWidth * progress / 100.0f), barHeight,
-		GameMakeColor(80, 205, 196, 255));
-	TheDisplay->drawOpenRect(barX, barY, barWidth, barHeight, 1.0f,
-		GameMakeColor(235, 245, 250, 255));
 }
 
 //-------------------------------------------------------------------------------------------------
