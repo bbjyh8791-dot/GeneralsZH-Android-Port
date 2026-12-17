@@ -515,6 +515,10 @@
     <string name="setup_theme_color_orange">Oranye</string>
     <string name="setup_theme_color_red">Merah</string>
     <string name="setup_theme_color_gold">Emas</string>
+    <string name="setup_theme_color_teal">Toska</string>
+    <string name="setup_theme_color_indigo">Nila</string>
+    <string name="setup_theme_color_rose">Mawar</string>
+    <string name="setup_theme_color_mint">Mint</string>
 
     <!-- Replay library management -->
     <string name="replay_library_import">Impor</string>
