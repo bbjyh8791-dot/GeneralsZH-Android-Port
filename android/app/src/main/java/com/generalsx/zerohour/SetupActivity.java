@@ -337,7 +337,9 @@ public class SetupActivity extends Activity {
     private static final int TAB_HELP = 5;
 
     private int currentTab = TAB_HOME;
-    private static final int SETTINGS_ROOT = 0, SETTINGS_UPDATES = 1, SETTINGS_APPEARANCE = 2, SETTINGS_CONTROLS = 3, SETTINGS_DIAGNOSTICS = 4, SETTINGS_LEGAL = 5, SETTINGS_HELP = 6;
+    private static final int SETTINGS_ROOT = 0, SETTINGS_UPDATES = 1, SETTINGS_APPEARANCE = 2, SETTINGS_CONTROLS = 3, SETTINGS_DIAGNOSTICS = 4, SETTINGS_INFO = 5, SETTINGS_SUPPORT = 6;
+    // Keep the old saved-page identifiers mapped to their new destinations.
+    private static final int SETTINGS_LEGAL = SETTINGS_INFO, SETTINGS_HELP = SETTINGS_SUPPORT;
     private int settingsPage = SETTINGS_ROOT;
     private static final int HOME_ROOT = 0, HOME_GAME_FOLDER = 1;
     private int homePage = HOME_ROOT;
@@ -497,8 +499,8 @@ public class SetupActivity extends Activity {
             case SETTINGS_APPEARANCE: return R.string.setup_appearance_title;
             case SETTINGS_CONTROLS: return R.string.setup_card_control_scheme;
             case SETTINGS_DIAGNOSTICS: return R.string.setup_card_diagnostics;
-            case SETTINGS_LEGAL: return R.string.setup_legal_title;
-            case SETTINGS_HELP: return R.string.setup_card_how_it_works;
+            case SETTINGS_INFO: return R.string.settings_launcher_info_title;
+            case SETTINGS_SUPPORT: return R.string.settings_support_title;
             default: return R.string.nav_tab_interface;
         }
     }
@@ -511,8 +513,8 @@ public class SetupActivity extends Activity {
                 buildLanguageSection(page); buildThemeSection(page); buildUiScaleSection(page); buildInterfaceScaleSection(page); break;
             case SETTINGS_CONTROLS: buildControlSchemeSection(page); buildHotkeysSection(page); break;
             case SETTINGS_DIAGNOSTICS: buildLogsSection(page); buildDiagnosticsSection(page); break;
-            case SETTINGS_LEGAL: buildLegalSection(page); break;
-            case SETTINGS_HELP: buildHelpSection(page); break;
+            case SETTINGS_INFO: buildLauncherInfoSection(page); break;
+            case SETTINGS_SUPPORT: buildLauncherSupportSection(page); break;
             default: settingsPage = SETTINGS_ROOT; buildSettingsHome(page); break;
         }
     }
@@ -521,12 +523,12 @@ public class SetupActivity extends Activity {
         LinearLayout intro = UiKit.card(page);
         UiKit.sectionHeader(intro, R.drawable.ic_gzh_sliders, getString(R.string.nav_tab_interface), false);
         UiKit.supporting(intro, getString(R.string.setup_subtitle));
-        addSettingsEntry(page, R.drawable.ic_gzh_refresh, R.string.setup_card_updates, R.string.setup_updates_help, SETTINGS_UPDATES);
-        addSettingsEntry(page, R.drawable.ic_gzh_display, R.string.setup_appearance_title, R.string.setup_appearance_help, SETTINGS_APPEARANCE);
-        addSettingsEntry(page, R.drawable.ic_gzh_sliders, R.string.setup_card_control_scheme, R.string.setup_control_scheme_classic_desc, SETTINGS_CONTROLS);
-        addSettingsEntry(page, R.drawable.ic_gzh_wrench, R.string.setup_card_diagnostics, R.string.setup_diagnostics_help, SETTINGS_DIAGNOSTICS);
-        addSettingsEntry(page, R.drawable.ic_gzh_doc, R.string.setup_legal_title, R.string.setup_legal_p1, SETTINGS_LEGAL);
-        addSettingsEntry(page, R.drawable.ic_gzh_info, R.string.setup_card_how_it_works, R.string.setup_how_it_works_body, SETTINGS_HELP);
+        addSettingsEntry(page, R.drawable.ic_gzh_refresh, R.string.settings_updates_title, R.string.settings_updates_desc, SETTINGS_UPDATES);
+        addSettingsEntry(page, R.drawable.ic_gzh_display, R.string.settings_appearance_title, R.string.settings_appearance_desc, SETTINGS_APPEARANCE);
+        addSettingsEntry(page, R.drawable.ic_gzh_sliders, R.string.settings_controls_title, R.string.settings_controls_desc, SETTINGS_CONTROLS);
+        addSettingsEntry(page, R.drawable.ic_gzh_wrench, R.string.settings_diagnostics_title, R.string.settings_diagnostics_desc, SETTINGS_DIAGNOSTICS);
+        addSettingsEntry(page, R.drawable.ic_gzh_info, R.string.settings_launcher_info_title, R.string.settings_launcher_info_desc, SETTINGS_INFO);
+        addSettingsEntry(page, R.drawable.ic_gzh_heart, R.string.settings_support_title, R.string.settings_support_desc, SETTINGS_SUPPORT);
     }
 
     private void addSettingsEntry(LinearLayout page, int icon, int title, int description, int destination) {
@@ -852,19 +854,27 @@ public class SetupActivity extends Activity {
 
     // ------------------------------------------------------------ Help page
 
-    private void buildHelpSection(LinearLayout page) {
+    // Launcher identity, version, operating guide, developer credits and license
+    // are kept together in the dedicated Launcher Information destination.
+    private void buildLauncherInfoSection(LinearLayout page) {
         LinearLayout about = UiKit.card(page);
         UiKit.sectionHeader(about, R.drawable.ic_gzh_info,
             getString(R.string.setup_window_title), false);
         UiKit.supporting(about, getString(R.string.setup_subtitle));
         UiKit.supporting(about, getString(R.string.setup_launcher_version, BuildConfig.VERSION_NAME));
 
-        buildContactSection(page);
-
         LinearLayout help = UiKit.card(page);
         UiKit.sectionHeader(help, R.drawable.ic_gzh_doc,
             getString(R.string.setup_card_how_it_works), false);
         UiKit.supporting(help, getString(R.string.setup_how_it_works_body));
+
+        buildLegalSection(page);
+    }
+
+    // Contact links and community support content live only in Support.
+    private void buildLauncherSupportSection(LinearLayout page) {
+        buildContactSection(page);
+        buildCommunitySupportSection(page);
     }
     // Contact and problem reporting.
     private void buildContactSection(LinearLayout page) {
@@ -892,7 +902,7 @@ public class SetupActivity extends Activity {
             + getString(R.string.setup_legal_p7));
     }
 
-    private void buildSupportSection(LinearLayout page) {
+    private void buildCommunitySupportSection(LinearLayout page) {
         SupportLinks support = SupportLinks.load(this);
         if (support == null) {
             return;
