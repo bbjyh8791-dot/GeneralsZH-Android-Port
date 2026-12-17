@@ -733,4 +733,18 @@
     <string name="setup_resolution_saved">Resolusi disimpan. Mulai ulang game untuk menerapkannya.</string>
     <string name="setup_resolution_original">Asli (100%)</string>
     <string name="setup_launcher_version">Versi peluncur: %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">Pembaruan &amp; Versi</string>
+    <string name="settings_updates_desc">Perbarui launcher dan pantau rilis</string>
+    <string name="settings_appearance_title">Tampilan &amp; Personalisasi</string>
+    <string name="settings_appearance_desc">Bahasa, warna, dan ukuran teks</string>
+    <string name="settings_controls_title">Kontrol &amp; Permainan</string>
+    <string name="settings_controls_desc">Sesuaikan kontrol dan cara bermain</string>
+    <string name="settings_diagnostics_title">Diagnostik &amp; Log</string>
+    <string name="settings_diagnostics_desc">Lihat log, detail kerusakan, dan diagnostik</string>
+    <string name="settings_launcher_info_title">Informasi Launcher</string>
+    <string name="settings_launcher_info_desc">Versi, kredit, lisensi, dan cara kerja</string>
+    <string name="settings_support_title">Dukungan &amp; Bantuan</string>
+    <string name="settings_support_desc">Kontak, dukungan komunitas, dan pemecahan masalah</string>
 </resources>
