@@ -123,9 +123,9 @@ Keep release notes in English. Before every release check
 `docs/WORKDIR/planning/PLAN-026_LANGUAGE_PACKS_PER_GAME.md`; language-pack changes
 are release-gated and step 2 still requires the owner's explicit approval.
 
-CI (`Actions tab → Build Android → Run workflow`) still exists for release
-artifacts and the symbol bundle. For a local build's prerequisites see
-`docs/port/ANDROID_PORT.md §3`:
+Manual CI dispatch (`Actions tab → Build Android → Run workflow`) remains
+available only for explicitly requested test builds. For local build
+prerequisites see `docs/port/ANDROID_PORT.md §3`:
 ```bash
 git submodule update --init references/fbraz3-dxvk
 export ANDROID_NDK_HOME=~/Android/Sdk/ndk/<version>
