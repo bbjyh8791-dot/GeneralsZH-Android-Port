@@ -534,7 +534,7 @@ public class SetupActivity extends Activity {
         String titleText = getString(title);
         String descriptionText = limitSettingsDescription(getString(description), 10);
         SpannableStringBuilder label = new SpannableStringBuilder(titleText)
-            .append("\\n").append(descriptionText);
+            .append("\n").append(descriptionText);
         label.setSpan(new android.text.style.RelativeSizeSpan(0.78f),
             titleText.length(), label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         label.setSpan(new android.text.style.ForegroundColorSpan(
