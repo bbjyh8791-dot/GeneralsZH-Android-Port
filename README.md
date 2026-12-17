@@ -31,7 +31,7 @@ The repository contains the Android port, its launcher, and the supporting tools
 
 The project is preparing its **first public release**. No public APK download is available yet.
 
-When the first release is ready, its APK download link and release notes will be published here. The planned download host is **MediaFire**.
+When the first release is ready, its APK and release notes will be published on the [GitHub Releases page](https://github.com/bbjyh8791-dot/GeneralsZH-Android-Port/releases).
 
 Please do not treat development builds or test APKs as stable public releases.
 
