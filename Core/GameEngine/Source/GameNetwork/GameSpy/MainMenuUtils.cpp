@@ -836,26 +836,15 @@ void StartPatchCheck()
 #if defined(GENERALS_ONLINE)
 	// GeneralsX @feature Android port 10/07/2026 the legacy GameSpy path below
 	// is DNS-checking servers EA shut down years ago -- it can never succeed.
-	// If the Android game has a GeneralsOnline session, connect to the
-	// service directly. Without one, open the shared account screen rather
-	// than falling through to EA's retired GameSpy path.
+	// If the Android launcher already has a GeneralsOnline session, skip it
+	// entirely and connect to GeneralsOnline instead. Falls through to the
+	// old (always-fails) path if there's no session yet.
 	if (TryStartGeneralsOnline())
 	{
-		fprintf(stderr, "DEBUG-ONLINE: StartPatchCheck -- GeneralsOnline session handled it, returning\n");
+		fprintf(stderr, "DEBUG-ONLINE: StartPatchCheck -- TryStartGeneralsOnline handled it, returning\n");
 		fflush(stderr);
 		return;
 	}
-#if defined(__ANDROID__)
-	// First-time sign-in is part of the in-game Online flow. The account screen
-	// uses the same secure browser/device-code flow as Setup and writes the
-	// session marker consumed by TryStartGeneralsOnline() on the next tap.
-	if (GeneralsOnline_OpenAccountActivity())
-	{
-		fprintf(stderr, "DEBUG-ONLINE: StartPatchCheck -- opened GeneralsOnline account screen\n");
-		fflush(stderr);
-		return;
-	}
-#endif
 #endif
 
 	fprintf(stderr, "DEBUG-ONLINE: StartPatchCheck -- falling through to legacy GameSpy DNS-check path\n");
