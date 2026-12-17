@@ -269,12 +269,9 @@ how it works, support the project). Everything that used to need `adb` is here:
    navigate to it in the picker and tap **Use This Folder**. The picker
    flags a folder green once it sees `INIZH.big`/`INI.big`.
 4. Tap **Launch Game** (the folder choice is saved).
-5. For online play, press **Online** in the game's main menu. If there is no
-   active GeneralsOnline session, the game opens the same secure account screen
-   used by Setup; sign in there, return to the game, and press **Online** again.
-   You can also open **Home → GeneralsOnline Account** in Setup before launching.
-   Install the **Online game data** from that account screen. The game renews
-   the sign-in by itself while it runs.
+5. For online play: **Home → GeneralsOnline Account**, sign in (one account per
+   device -- the service keeps one active sign-in per account), and install the
+   **Online game data** there. The game renews the sign-in by itself while it runs.
 
 The engine reads the picked path from a marker file
 (`SDL3Main.cpp` chdir logic) written by Setup — no `adb push` into the
