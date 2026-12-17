@@ -779,4 +779,11 @@
     <string name="settings_launcher_info_desc">Wersja, autorzy, licencja i sposób działania</string>
     <string name="settings_support_title">Wsparcie i pomoc</string>
     <string name="settings_support_desc">Kontakt, społeczność i rozwiązywanie problemów</string>
+    <string name="settings_backup_title">Kopia zapasowa i przywracanie</string>
+    <string name="settings_backup_create">Utwórz kopię ZIP</string>
+    <string name="settings_backup_restore">Przywróć kopię ZIP</string>
+    <string name="settings_backup_created">Kopia została utworzona.</string>
+    <string name="settings_backup_restored">Kopia została przywrócona.</string>
+    <string name="settings_backup_failed">Niepowodzenie operacji: %1$s</string>
+    <string name="settings_backup_restore_confirm">Przywracanie zastąpi pasujące dane gry. Kontynuować?</string>
 </resources>
