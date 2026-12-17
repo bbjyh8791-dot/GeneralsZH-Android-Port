@@ -536,6 +536,11 @@ public class SetupActivity extends Activity {
         String descriptionText = limitSettingsDescription(getString(description), 10);
         SpannableStringBuilder label = new SpannableStringBuilder(titleText)
             .append("\n").append(descriptionText);
+        // Section names use the user's active launcher accent palette;
+        // descriptions remain muted for a clear visual hierarchy.
+        label.setSpan(new android.text.style.ForegroundColorSpan(
+                UiKit.color(this, R.color.gzh_primary)),
+            0, titleText.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         label.setSpan(new android.text.style.RelativeSizeSpan(0.78f),
             titleText.length(), label.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         label.setSpan(new android.text.style.ForegroundColorSpan(
