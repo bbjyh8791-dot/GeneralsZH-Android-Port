@@ -16,8 +16,12 @@ permissions:
   actions: write
 
 on:
-  # Full Android builds are intentionally manual to avoid spending Actions
-  # minutes on every launcher/UI commit. Run from Actions when a test APK is needed.
+  # A deliberately pushed version tag is the only automatic release trigger.
+  # Ordinary commits never start this expensive Android build.
+  push:
+    tags:
+      - 'v*'
+  # Keep manual dispatch for explicitly requested test builds.
   workflow_dispatch:
     inputs:
       preset:
@@ -81,6 +85,20 @@ jobs:
         with:
           fetch-depth: 0
           submodules: false
+
+      - name: Verify release tag points to main
+        if: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Android release tags must point to a commit already reachable from main."
+            exit 1
+          fi
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+(\.[0-9]+){1,2}([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Use a version tag such as v1.0 or v1.0.0."
+            exit 1
+          fi
 
       - name: Checkout DXVK fork submodule
         run: |
@@ -429,16 +447,26 @@ jobs:
 
       - name: Set artifact version
         id: artifact
+        env:
+          INPUT_VERSION_NAME: ${{ inputs.version_name || '' }}
+          INPUT_VERSION_CODE: ${{ inputs.version_code || '' }}
         run: |
-          # GeneralsX @feature Android port 08/07/2026 Version numbers are
-          # manually managed (android/app/build.gradle), not auto-bumped from
-          # the workflow run number anymore. A manual "Run workflow" dispatch
-          # can still override them for a one-off build via the version_name /
-          # version_code inputs above; a normal push build passes neither, so
-          # Gradle falls back to whatever is committed in build.gradle.
-          echo "version_code=${{ inputs.version_code || '' }}" >> "$GITHUB_OUTPUT"
-          echo "version_name=${{ inputs.version_name || '' }}" >> "$GITHUB_OUTPUT"
-          echo "apk_name=GeneralsXZH-android-run${{ github.run_number }}.apk" >> "$GITHUB_OUTPUT"
+          # Release tags supply the APK version; manual test builds may override
+          # the committed Gradle defaults through workflow_dispatch inputs.
+          VERSION_NAME="$INPUT_VERSION_NAME"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            VERSION_NAME="${GITHUB_REF_NAME#v}"
+            if [[ -z "$VERSION_NAME" ]]; then
+              echo "::error::Release tag must contain a version after the v prefix."
+              exit 1
+            fi
+            echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+            echo "apk_name=GeneralsXZH-android-v${VERSION_NAME}.apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+            echo "apk_name=GeneralsXZH-android-run${GITHUB_RUN_NUMBER}.apk" >> "$GITHUB_OUTPUT"
+          fi
+          echo "version_code=$INPUT_VERSION_CODE" >> "$GITHUB_OUTPUT"
 
       - name: Prepare signing key
         env:
@@ -461,7 +489,7 @@ jobs:
           GX_ANDROID_STAGING: ${{ github.workspace }}/android-staging
           GX_ANDROID_VERSION_CODE: ${{ steps.artifact.outputs.version_code }}
           GX_ANDROID_VERSION_NAME: ${{ steps.artifact.outputs.version_name }}
-          GX_UPDATE_CHANNEL: ${{ inputs.update_channel || 'test' }}
+          GX_UPDATE_CHANNEL: ${{ github.ref_type == 'tag' && 'release' || inputs.update_channel || 'test' }}
           EZ_KEYSTORE_PASSWORD: ${{ secrets.EZ_KEYSTORE_PASSWORD }}
           EZ_KEY_ALIAS: ${{ secrets.EZ_KEY_ALIAS }}
           EZ_KEY_PASSWORD: ${{ secrets.EZ_KEY_PASSWORD }}          
@@ -558,21 +586,23 @@ jobs:
       # publishes an actual GitHub Release with the APK attached instead,
       # tagged from version_name (set alongside it above) so the release name
       # always matches what's baked into the APK's own versionName.
-      - name: Create GitHub Release
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.create_release }}
+      - name: Validate release version
+        if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.create_release) }}
+        env:
+          RELEASE_VERSION: ${{ steps.artifact.outputs.version_name }}
         run: |
           set -euo pipefail
-          if [ -z "${{ inputs.version_name }}" ]; then
-            echo "::error::create_release requires version_name to be set (used as the release tag)."
+          if [ -z "$RELEASE_VERSION" ]; then
+            echo "::error::A release requires a version (tag v<version> or version_name input)."
             exit 1
           fi
 
       - name: Publish GitHub Release
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.create_release }}
+        if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.create_release) }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ inputs.version_name }}
-          name: v${{ inputs.version_name }}
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', steps.artifact.outputs.version_name) }}
+          name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', steps.artifact.outputs.version_name) }}
           body: ${{ inputs.release_notes }}
           files: |
             ${{ steps.locate.outputs.path }}
