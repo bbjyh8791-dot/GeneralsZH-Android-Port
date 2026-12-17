@@ -902,6 +902,9 @@ public class SetupActivity extends Activity {
         UiKit.listRow(card, R.drawable.ic_gzh_globe, getString(R.string.setup_contact_telegram),
             "https://t.me/Zain_as_Dev",
             () -> openSupportLink("https://t.me/Zain_as_Dev"));
+        UiKit.listRow(card, R.drawable.ic_gzh_globe, getString(R.string.setup_updates_channel),
+            "https://t.me/EZ_General",
+            () -> openSupportLink("https://t.me/EZ_General"));
     }
 
     private void buildLegalSection(LinearLayout page) {
