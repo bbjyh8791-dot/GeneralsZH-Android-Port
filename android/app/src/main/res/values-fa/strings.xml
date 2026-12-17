@@ -535,6 +535,7 @@
     <string name="setup_contact_title">تماس و گزارش مشکل</string>
     <string name="setup_contact_help">اگر با مشکلی روبه‌رو شدید یا پیشنهادی دارید، از طریق Telegram با من تماس بگیرید و در صورت امکان تصویر صفحه یا گزارش خطا را نیز ارسال کنید.</string>
     <string name="setup_contact_telegram">Telegram</string>
+    <string name="setup_updates_channel">کانال به‌روزرسانی‌ها</string>
     <string name="setup_hotkeys_title">دکمه‌های میانبر روی صفحه</string>
     <string name="setup_hotkeys_help">نمایش دکمه‌های میانبر و دکمه تنظیمات ⚙ درون بازی.</string>
     <string name="setup_theme_color_title">رنگ پوسته</string>
