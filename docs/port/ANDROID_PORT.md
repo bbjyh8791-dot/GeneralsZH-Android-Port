@@ -195,26 +195,32 @@ camera-mode change.
 
 ## 3. Building
 
-### Option A — GitHub Actions (no local NDK/toolchain needed)
+### Option A — GitHub Actions release build
 
-`.github/workflows/build-android.yml` builds the whole stack on a GitHub-hosted
-runner and uploads a ready-to-sideload APK as a workflow artifact:
-vcpkg deps → DXVK d3d8/d3d9 → `libmain.so` → Gradle `assembleDebug`, with the
-same artifact verification (`Sdl3WsiDriver` compiled in, AArch64 ELF) the local
-build script does.
+`.github/workflows/build-android.yml` builds the Android native stack, packages
+and verifies the APK, and publishes a GitHub Release when a deliberate version
+tag is pushed (for example `v1.0.0`). The tag must point to a commit already
+reachable from `main`. Ordinary commits do not start this expensive build.
 
-Trigger it from the **Actions** tab → *Build Android* → *Run workflow*, or just
-push to `main`/`claude/**` touching engine or `android/` files. Download the
-`GeneralsXZH-android-<run>.apk` artifact from the run summary and `adb install`
-it (or transfer + tap-install on the phone).
+The release build embeds the tag version as the APK's `versionName`, uses the
+committed `versionCode` from `android/app/build.gradle`, and packages both
+30 Hz and 60 Hz engine variants. The resulting APK and symbol table are attached
+to the GitHub Release. Release tags are the only automatic trigger; manual
+workflow dispatch remains available for explicitly requested test builds.
+
+To publish a release:
+
+1. Merge the reviewed release-ready changes into `main`.
+2. Ensure `versionCode` in `android/app/build.gradle` is higher than the
+   version already installed on target devices.
+3. Push a version tag, such as `v1.0.0`, pointing at that `main` commit.
+4. Wait for **Actions → Build Android** to finish, then check the published
+   release and install the attached APK on a real device.
 
 **Every CI build is signed with the same committed debug key**
-(`android/app/debug.keystore` — a fixed, non-secret debug key checked into the
-repo instead of the machine-local key Android tooling normally auto-generates)
-and gets a strictly increasing `versionCode` from the workflow run number.
-That combination is what makes consecutive CI builds installable **as updates
-over each other** — tap a newer APK on the phone without uninstalling first —
-instead of Android refusing the install over a signature mismatch.
+(`android/app/debug.keystore`). It is suitable for sideloaded community
+builds, not for a store listing. Keep the signing configuration consistent
+between releases so users can install updates without uninstalling first.
 
 **On a fork, Actions must be enabled once**: GitHub disables workflow runs on
 forks by default. Go to the repo's **Actions** tab → click **"I understand my
