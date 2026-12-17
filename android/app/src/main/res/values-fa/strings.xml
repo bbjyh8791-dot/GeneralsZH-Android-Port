@@ -779,4 +779,11 @@
     <string name="settings_launcher_info_desc">نسخه، سازندگان، مجوز و نحوه کار</string>
     <string name="settings_support_title">پشتیبانی و راهنما</string>
     <string name="settings_support_desc">ارتباط، پشتیبانی جامعه و رفع مشکلات</string>
+    <string name="settings_backup_title">پشتیبان‌گیری و بازیابی</string>
+    <string name="settings_backup_create">ایجاد نسخه پشتیبان ZIP</string>
+    <string name="settings_backup_restore">بازیابی نسخه پشتیبان ZIP</string>
+    <string name="settings_backup_created">نسخه پشتیبان با موفقیت ایجاد شد.</string>
+    <string name="settings_backup_restored">نسخه پشتیبان با موفقیت بازیابی شد.</string>
+    <string name="settings_backup_failed">عملیات پشتیبان‌گیری ناموفق بود: %1$s</string>
+    <string name="settings_backup_restore_confirm">بازیابی، داده‌های بازیِ همسان را بازنویسی می‌کند. ادامه می‌دهید؟</string>
 </resources>
