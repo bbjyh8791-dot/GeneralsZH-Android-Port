@@ -747,4 +747,11 @@
     <string name="settings_launcher_info_desc">Versi, kredit, lisensi, dan cara kerja</string>
     <string name="settings_support_title">Dukungan &amp; Bantuan</string>
     <string name="settings_support_desc">Kontak, dukungan komunitas, dan pemecahan masalah</string>
+    <string name="settings_backup_title">Cadangan &amp; Pemulihan</string>
+    <string name="settings_backup_create">Buat cadangan ZIP</string>
+    <string name="settings_backup_restore">Pulihkan cadangan ZIP</string>
+    <string name="settings_backup_created">Cadangan berhasil dibuat.</string>
+    <string name="settings_backup_restored">Cadangan berhasil dipulihkan.</string>
+    <string name="settings_backup_failed">Operasi cadangan gagal: %1$s</string>
+    <string name="settings_backup_restore_confirm">Pemulihan akan menimpa data game yang cocok. Lanjutkan?</string>
 </resources>
