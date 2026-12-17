@@ -765,4 +765,11 @@
     <string name="setup_resolution_saved">Resolução salva. Reinicie o jogo para aplicá-la.</string>
     <string name="setup_resolution_original">Original (100%)</string>
     <string name="setup_launcher_version">Versão do launcher: %1$s</string>
+    <string name="settings_backup_title">Backup e restauração</string>
+    <string name="settings_backup_create">Criar backup ZIP</string>
+    <string name="settings_backup_restore">Restaurar backup ZIP</string>
+    <string name="settings_backup_created">Backup criado com sucesso.</string>
+    <string name="settings_backup_restored">Backup restaurado com sucesso.</string>
+    <string name="settings_backup_failed">Falha na operação: %1$s</string>
+    <string name="settings_backup_restore_confirm">A restauração substituirá os dados de jogo correspondentes. Continuar?</string>
 </resources>
