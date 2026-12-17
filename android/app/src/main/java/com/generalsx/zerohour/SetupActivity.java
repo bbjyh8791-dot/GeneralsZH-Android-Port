@@ -2455,7 +2455,6 @@ public class SetupActivity extends Activity {
             status.setText(getString(R.string.setup_resolution_current, chosen[0], chosen[1]));
             Toast.makeText(this, R.string.setup_resolution_saved, Toast.LENGTH_LONG).show();
         });
-        UiKit.helpText(card, getString(R.string.setup_resolution_help));
     }
 
     // GeneralsX @feature Android port 17/12/2026 Native shadow controls.
