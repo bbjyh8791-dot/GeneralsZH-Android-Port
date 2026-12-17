@@ -337,7 +337,7 @@ public class SetupActivity extends Activity {
     private static final int TAB_HELP = 5;
 
     private int currentTab = TAB_HOME;
-    private static final int SETTINGS_ROOT = 0, SETTINGS_UPDATES = 1, SETTINGS_APPEARANCE = 2, SETTINGS_CONTROLS = 3, SETTINGS_DIAGNOSTICS = 4, SETTINGS_INFO = 5, SETTINGS_SUPPORT = 6;
+    private static final int SETTINGS_ROOT = 0, SETTINGS_UPDATES = 1, SETTINGS_APPEARANCE = 2, SETTINGS_CONTROLS = 3, SETTINGS_DIAGNOSTICS = 4, SETTINGS_INFO = 5, SETTINGS_SUPPORT = 6, SETTINGS_BACKUP = 7;
     // Keep the old saved-page identifiers mapped to their new destinations.
     private static final int SETTINGS_LEGAL = SETTINGS_INFO, SETTINGS_HELP = SETTINGS_SUPPORT;
     private int settingsPage = SETTINGS_ROOT;
@@ -501,6 +501,7 @@ public class SetupActivity extends Activity {
             case SETTINGS_DIAGNOSTICS: return R.string.setup_card_diagnostics;
             case SETTINGS_INFO: return R.string.settings_launcher_info_title;
             case SETTINGS_SUPPORT: return R.string.settings_support_title;
+            case SETTINGS_BACKUP: return R.string.settings_backup_title;
             default: return R.string.nav_tab_interface;
         }
     }
@@ -515,6 +516,7 @@ public class SetupActivity extends Activity {
             case SETTINGS_DIAGNOSTICS: buildLogsSection(page); buildDiagnosticsSection(page); break;
             case SETTINGS_INFO: buildLauncherInfoSection(page); break;
             case SETTINGS_SUPPORT: buildLauncherSupportSection(page); break;
+            case SETTINGS_BACKUP: buildBackupRestoreSection(page); break;
             default: settingsPage = SETTINGS_ROOT; buildSettingsHome(page); break;
         }
     }
@@ -524,19 +526,23 @@ public class SetupActivity extends Activity {
         UiKit.sectionHeader(intro, R.drawable.ic_gzh_sliders, getString(R.string.nav_tab_interface), false);
         UiKit.supporting(intro, getString(R.string.setup_subtitle));
 
-        LinearLayout backup = UiKit.card(page);
-        UiKit.sectionHeader(backup, R.drawable.ic_gzh_folder, getString(R.string.settings_backup_title), false);
-        UiKit.button(backup, UiKit.BTN_TONAL, R.drawable.ic_gzh_download,
-            getString(R.string.settings_backup_create), this::createBackupZip);
-        UiKit.button(backup, UiKit.BTN_OUTLINE, R.drawable.ic_gzh_refresh,
-            getString(R.string.settings_backup_restore), this::chooseBackupZip);
-
         addSettingsEntry(page, R.drawable.ic_gzh_refresh, R.string.settings_updates_title, R.string.settings_updates_desc, SETTINGS_UPDATES);
         addSettingsEntry(page, R.drawable.ic_gzh_display, R.string.settings_appearance_title, R.string.settings_appearance_desc, SETTINGS_APPEARANCE);
         addSettingsEntry(page, R.drawable.ic_gzh_sliders, R.string.settings_controls_title, R.string.settings_controls_desc, SETTINGS_CONTROLS);
         addSettingsEntry(page, R.drawable.ic_gzh_wrench, R.string.settings_diagnostics_title, R.string.settings_diagnostics_desc, SETTINGS_DIAGNOSTICS);
         addSettingsEntry(page, R.drawable.ic_gzh_info, R.string.settings_launcher_info_title, R.string.settings_launcher_info_desc, SETTINGS_INFO);
         addSettingsEntry(page, R.drawable.ic_gzh_heart, R.string.settings_support_title, R.string.settings_support_desc, SETTINGS_SUPPORT);
+        addSettingsEntry(page, R.drawable.ic_gzh_folder, R.string.settings_backup_title, R.string.settings_backup_desc, SETTINGS_BACKUP);
+    }
+
+    private void buildBackupRestoreSection(LinearLayout page) {
+        LinearLayout backup = UiKit.card(page);
+        UiKit.sectionHeader(backup, R.drawable.ic_gzh_folder, getString(R.string.settings_backup_title), false);
+        UiKit.supporting(backup, getString(R.string.settings_backup_desc));
+        UiKit.button(backup, UiKit.BTN_TONAL, R.drawable.ic_gzh_download,
+            getString(R.string.settings_backup_create), this::createBackupZip);
+        UiKit.button(backup, UiKit.BTN_OUTLINE, R.drawable.ic_gzh_refresh,
+            getString(R.string.settings_backup_restore), this::chooseBackupZip);
     }
 
     private void addSettingsEntry(LinearLayout page, int icon, int title, int description, int destination) {
