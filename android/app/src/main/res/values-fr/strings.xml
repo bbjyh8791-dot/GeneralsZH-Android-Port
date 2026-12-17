@@ -765,4 +765,18 @@
     <string name="setup_resolution_saved">Résolution enregistrée. Redémarrez le jeu pour l’appliquer.</string>
     <string name="setup_resolution_original">Originale (100 %)</string>
     <string name="setup_launcher_version">Version du lanceur : %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">Mises à jour et versions</string>
+    <string name="settings_updates_desc">Mettre à jour le lanceur et suivre les versions</string>
+    <string name="settings_appearance_title">Apparence et personnalisation</string>
+    <string name="settings_appearance_desc">Langue, couleurs et taille du texte</string>
+    <string name="settings_controls_title">Commandes et jeu</string>
+    <string name="settings_controls_desc">Personnaliser les commandes et le gameplay</string>
+    <string name="settings_diagnostics_title">Diagnostic et journaux</string>
+    <string name="settings_diagnostics_desc">Consulter les journaux, les pannes et les diagnostics</string>
+    <string name="settings_launcher_info_title">Informations sur le lanceur</string>
+    <string name="settings_launcher_info_desc">Version, crédits, licence et fonctionnement</string>
+    <string name="settings_support_title">Assistance et aide</string>
+    <string name="settings_support_desc">Contact, communauté et résolution des problèmes</string>
 </resources>
