@@ -535,6 +535,7 @@
     <string name="setup_contact_title">Зв’язок і повідомлення про проблему</string>
     <string name="setup_contact_help">Якщо виникла проблема або є пропозиція, зв’яжіться зі мною в Telegram і, за можливості, додайте знімок екрана або журнал.</string>
     <string name="setup_contact_telegram">Telegram</string>
+    <string name="setup_updates_channel">Канал оновлень</string>
     <string name="setup_hotkeys_title">Екранні кнопки швидкого доступу</string>
     <string name="setup_hotkeys_help">Показувати в грі кнопки швидкого доступу та кнопку налаштувань ⚙.</string>
     <string name="setup_theme_color_title">Колір теми</string>
