@@ -786,4 +786,5 @@
     <string name="settings_backup_restored">نسخه پشتیبان با موفقیت بازیابی شد.</string>
     <string name="settings_backup_failed">عملیات پشتیبان‌گیری ناموفق بود: %1$s</string>
     <string name="settings_backup_restore_confirm">بازیابی، داده‌های بازیِ همسان را بازنویسی می‌کند. ادامه می‌دهید؟</string>
+    <string name="settings_backup_desc">ایجاد و بازیابی فایل‌های ZIP شامل داده‌های بازی</string>
 </resources>
