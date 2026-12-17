@@ -503,6 +503,7 @@
     <string name="setup_contact_title">Kontak &amp; Laporkan Masalah</string>
     <string name="setup_contact_help">Jika mengalami masalah atau memiliki saran, hubungi saya melalui Telegram dan sertakan tangkapan layar atau log jika memungkinkan.</string>
     <string name="setup_contact_telegram">Telegram</string>
+    <string name="setup_updates_channel">Saluran Pembaruan</string>
     <string name="setup_hotkeys_title">Tombol Pintasan di Layar</string>
     <string name="setup_hotkeys_help">Tampilkan tombol pintasan dan tombol pengaturan ⚙ di dalam game.</string>
     <string name="setup_theme_color_title">Warna tema</string>
