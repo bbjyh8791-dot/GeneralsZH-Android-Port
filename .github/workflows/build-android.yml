@@ -26,6 +26,11 @@ on:
         options:
           - android-vulkan
         default: android-vulkan
+      update_channel:
+        type: choice
+        description: "Update channel embedded in the APK"
+        options: [release, test]
+        default: test
       version_name:
         type: string
         description: "Override versionName (e.g. 1.2.0). Leave blank to use the committed default (android/app/build.gradle)."
@@ -456,6 +461,7 @@ jobs:
           GX_ANDROID_STAGING: ${{ github.workspace }}/android-staging
           GX_ANDROID_VERSION_CODE: ${{ steps.artifact.outputs.version_code }}
           GX_ANDROID_VERSION_NAME: ${{ steps.artifact.outputs.version_name }}
+          GX_UPDATE_CHANNEL: ${{ inputs.update_channel || 'test' }}
           EZ_KEYSTORE_PASSWORD: ${{ secrets.EZ_KEYSTORE_PASSWORD }}
           EZ_KEY_ALIAS: ${{ secrets.EZ_KEY_ALIAS }}
           EZ_KEY_PASSWORD: ${{ secrets.EZ_KEY_PASSWORD }}          
