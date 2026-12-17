@@ -772,4 +772,5 @@
     <string name="settings_backup_restored">Backup restaurado com sucesso.</string>
     <string name="settings_backup_failed">Falha na operação: %1$s</string>
     <string name="settings_backup_restore_confirm">A restauração substituirá os dados de jogo correspondentes. Continuar?</string>
+    <string name="settings_backup_desc">Crie e restaure arquivos ZIP com os dados do jogo</string>
 </resources>
