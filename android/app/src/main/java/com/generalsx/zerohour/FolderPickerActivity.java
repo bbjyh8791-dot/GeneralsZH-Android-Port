@@ -192,7 +192,26 @@ public class FolderPickerActivity extends Activity {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 TextView row = (TextView) super.getView(position, convertView, parent);
-                row.setTextColor(UiKit.color(FolderPickerActivity.this, R.color.gzh_on_surface));
+                String entryName = getItem(position);
+                boolean isGameFolder = entryName != null
+                    && !getString(R.string.folderpicker_up_entry).equals(entryName)
+                    && SetupActivity.isValidGameFolder(
+                        new File(currentDir, entryName), SetupActivity.getSelectedGame(FolderPickerActivity.this));
+                int successGreen = android.graphics.Color.rgb(76, 175, 80);
+                if (isGameFolder) {
+                    // Make the exact game folder immediately recognizable while browsing.
+                    // Keep the marker in the row itself; no extra translated string is needed.
+                    android.text.SpannableString markedName =
+                        new android.text.SpannableString(entryName + "   ✓");
+                    markedName.setSpan(new android.text.style.ForegroundColorSpan(successGreen),
+                        0, markedName.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    markedName.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                        0, markedName.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    row.setText(markedName);
+                    row.setTextColor(successGreen);
+                } else {
+                    row.setTextColor(UiKit.color(FolderPickerActivity.this, R.color.gzh_on_surface));
+                }
                 row.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
                     UiKit.dim(FolderPickerActivity.this, R.dimen.gzh_text_body));
                 int padH = UiKit.dim(FolderPickerActivity.this, R.dimen.gzh_item_gap);
