@@ -30,6 +30,10 @@ public final class ThemeHelper {
     static final int ORANGE = 4;
     static final int RED = 5;
     static final int GOLD = 6;
+    static final int TEAL = 7;
+    static final int INDIGO = 8;
+    static final int ROSE = 9;
+    static final int MINT = 10;
 
 private static final String PREF_COLOR = "launcher_theme_color";
     private static final android.util.SparseIntArray sNavy = new android.util.SparseIntArray();
@@ -55,11 +59,11 @@ private static final String PREF_COLOR = "launcher_theme_color";
             LocaleHelper.PREFS_NAME, Context.MODE_PRIVATE
         ).getInt(PREF_COLOR, PURPLE);
 
-        return color >= BLUE && color <= GOLD ? color : PURPLE;
+        return color >= BLUE && color <= MINT ? color : PURPLE;
     }
    
     static void setColor(Context context, int color) {
-        if (color < BLUE || color > GOLD) {
+        if (color < BLUE || color > MINT) {
             throw new IllegalArgumentException("Unsupported theme color");
         }
 
@@ -92,6 +96,10 @@ private static final String PREF_COLOR = "launcher_theme_color";
             case ORANGE: colorPrefix = "gzh_orange_"; break;
             case RED: colorPrefix = "gzh_red_"; break;
             case GOLD: colorPrefix = "gzh_gold_"; break;
+            case TEAL: colorPrefix = "gzh_teal_"; break;
+            case INDIGO: colorPrefix = "gzh_indigo_"; break;
+            case ROSE: colorPrefix = "gzh_rose_"; break;
+            case MINT: colorPrefix = "gzh_mint_"; break;
             default: colorPrefix = "gzh_purple_"; break;
         }
 
@@ -181,6 +189,18 @@ int palette = palette(activity);
             break;
         case GOLD:
             accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentGold;
+            break;
+        case TEAL:
+            accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentTeal;
+            break;
+        case INDIGO:
+            accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentIndigo;
+            break;
+        case ROSE:
+            accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentRose;
+            break;
+        case MINT:
+            accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentMint;
             break;
         default:
             accentStyle = R.style.ThemeOverlay_GeneralsZH_AccentPurple;
