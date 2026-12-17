@@ -2,24 +2,15 @@
 # GeneralsX @feature Android port 27/09/2026 Build a signed update for the launcher's updater
 # (android/.../UpdateManager.java). See docs/HOWTO/PUBLISH_UPDATE.md.
 #
-# Produces, in --out, exactly what the `updates` branch holds:
-#   manifest.json        what the launcher reads (config, optional engine)
-#   manifest.json.sig    base64 ECDSA-P256/SHA-256 signature of manifest.json's bytes
-#   datapack-manifest.json  when config's datapack_manifest_url points at the updates branch: the
-#                        GeneralsOnline CDN manifest with its fields trimmed, for launchers up to
-#                        1.3.0 that fail on the CDN's " 0E45..." sha256 (newer ones read the CDN)
-#   support/<sha>.json   the launcher's "Support the project" card (with --support; its SHA-256
-#                        is in the manifest, so the manifest's signature covers it)
-#   engine/<seq>/libmain.so.gz, libmain60.so.gz   (with --apk)
-#
-# The engine entry names the SHA-256 of every other native library in the APK
+# Produces a channel payload in --out; push-updates-branch.sh installs it under
+# updates/ or updates-test/ on development/ongoing-improvements.
+# The engine entry names/ the SHA-256 of every other native library in the APK
 # (requires_libs): the launcher runs a downloaded engine only on an install whose libraries
 # are exactly those, so an engine linked against a different SDL/OpenAL/DXVK never loads.
 import datetime
 import argparse, base64, gzip, hashlib, json, os, subprocess, sys, tempfile, urllib.request, zipfile
 
 RAW_ROOT = "https://raw.githubusercontent.com/bbjyh8791-dot/GeneralsZH-Android-Port/development/ongoing-improvements/"
-# GeneralsX @feature Android port 18/10/2026 --channel test publishes to the updates-test branch,
 # which only test builds read (UpdateManager.isTestChannel).
 BASE_URL = RAW_ROOT + "updates/"
 ENGINE_LIBS = ("libmain.so", "libmain60.so")
@@ -99,8 +90,6 @@ def keep_published_engine(manifest, out_dir):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=os.path.join(os.path.dirname(__file__), "..", "..", "update", "config.json"))
-    ap.add_argument("--support", default=os.path.join(os.path.dirname(__file__), "..", "..", "update", "support.json"),
-                    help="the support card's file; a missing file withdraws the card")
     ap.add_argument("--apk", help="APK whose engine to publish; omit for a settings-only update, which "
                     "keeps the engine already published")
     ap.add_argument("--requires-from", help="released APK whose libraries the engine must find (requires_libs); "
@@ -111,7 +100,7 @@ def main():
     ap.add_argument("--key", help="PEM private key (never commit it); omit to leave signing to the Sign update workflow")
     ap.add_argument("--out", required=True)
     ap.add_argument("--channel", choices=("release", "test"), default="release",
-                    help="release: the updates branch, read by every release; test: updates-test, read by test builds")
+                    help="release: updates/ directory; test: updates-test/ directory on the development branch")
     ap.add_argument("--serial", type=int, help="default: the published serial + 1")
     ap.add_argument("--note", default="")
     a = ap.parse_args()
@@ -127,10 +116,6 @@ def main():
         manifest["note"] = a.note
     with open(a.config, encoding="utf-8") as f:
         manifest["config"] = json.load(f)
-    datapack_url = manifest["config"].get("datapack_manifest_url", "")
-    if datapack_url.startswith(BASE_URL):
-        mirror_datapack_manifest(a.out, datapack_url[len(BASE_URL):])
-
     # GeneralsX @feature Android port 18/10/2026 Feature switches (update/features.json) are "0" or
     # "1": anything else would read as off in the engine and the launcher alike, silently.
     if subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "features.py"), "check"]).returncode:
