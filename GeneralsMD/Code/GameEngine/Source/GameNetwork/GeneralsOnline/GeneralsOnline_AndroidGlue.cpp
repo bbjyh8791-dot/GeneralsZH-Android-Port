@@ -20,7 +20,6 @@
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <cstring>
-#include <jni.h>
 #endif
 
 #if defined(__ANDROID__)
@@ -259,51 +258,6 @@ bool GeneralsOnline_StoreRenewedSession(const std::string& sessionToken, const s
 #endif
 }
 
-bool GeneralsOnline_OpenAccountActivity()
-{
-#if defined(__ANDROID__)
-	JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
-	jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
-	if (env == nullptr || activity == nullptr)
-	{
-		fprintf(stderr, "DEBUG-ONLINE: cannot open account screen -- Android JNI activity unavailable\n");
-		fflush(stderr);
-		return false;
-	}
-
-	jclass activityClass = env->GetObjectClass(activity);
-	if (activityClass == nullptr)
-	{
-		env->DeleteLocalRef(activity);
-		return false;
-	}
-
-	jmethodID openMethod = env->GetMethodID(activityClass, "openGeneralsOnlineAccount", "()V");
-	if (openMethod == nullptr || env->ExceptionCheck())
-	{
-		env->ExceptionClear();
-		env->DeleteLocalRef(activityClass);
-		env->DeleteLocalRef(activity);
-		fprintf(stderr, "DEBUG-ONLINE: Java account-screen entry point was not found\n");
-		fflush(stderr);
-		return false;
-	}
-
-	env->CallVoidMethod(activity, openMethod);
-	bool ok = !env->ExceptionCheck();
-	if (!ok)
-	{
-		env->ExceptionDescribe();
-		env->ExceptionClear();
-	}
-	env->DeleteLocalRef(activityClass);
-	env->DeleteLocalRef(activity);
-	return ok;
-#else
-	return false;
-#endif
-}
-
 bool TryStartGeneralsOnline()
 {
 #if defined(__ANDROID__)
@@ -312,9 +266,11 @@ bool TryStartGeneralsOnline()
 	AndroidSession session;
 	if (!ReadAndroidSession(session))
 	{
-		// No session yet. The StartPatchCheck caller opens the account screen
-		// from the in-game Online button instead of using retired GameSpy.
-		fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- no valid session\n");
+		// Not signed in yet -- the player needs to use the GeneralsOnline
+		// Account screen in the Settings app first. Fall through to the
+		// legacy path (which will show its own "can't connect" message);
+		// a friendlier prompt here is a follow-up.
+		fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- no valid session, falling through to legacy path\n");
 		fflush(stderr);
 		return false;
 	}
