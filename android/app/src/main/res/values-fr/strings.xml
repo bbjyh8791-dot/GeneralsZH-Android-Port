@@ -761,8 +761,8 @@
 
     <!-- Native engine resolution choices. -->
     <string name="setup_resolution_title">Résolution de rendu</string>
-    <string name="setup_resolution_help">Les modes 480p et 540p sont masqués, car l’interface du jeu nécessite une hauteur logique d’au moins 600 pixels. Les choix conservent le format de l’écran ; les résolutions supérieures à l’écran ne sont pas proposées. Redémarrez le jeu pour appliquer le changement.</string>
     <string name="setup_resolution_current">Résolution actuelle : %1$d × %2$d</string>
     <string name="setup_resolution_saved">Résolution enregistrée. Redémarrez le jeu pour l’appliquer.</string>
     <string name="setup_resolution_original">Originale (100 %)</string>
+    <string name="setup_launcher_version">Version du lanceur : %1$s</string>
 </resources>
