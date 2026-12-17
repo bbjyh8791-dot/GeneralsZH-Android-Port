@@ -77,4 +77,10 @@
     <color name="gzh_day_surface_container_low">#EEF2F8</color>
     <color name="gzh_day_tertiary">#8E4933</color>
     <color name="gzh_day_tertiary_container">#FAE2D7</color>
+    <!-- Coral accent: warm, vivid and distinct from the existing red and rose choices. -->
+    <color name="gzh_coral_primary">#FF766A</color>
+    <color name="gzh_coral_on_primary">#3B0805</color>
+    <color name="gzh_coral_primary_container">#5C211D</color>
+    <color name="gzh_coral_on_primary_container">#FFDAD5</color>
+    <color name="gzh_coral_ripple_primary">#33FF766A</color>
 </resources>
