@@ -765,4 +765,18 @@
     <string name="setup_resolution_saved">해상도가 저장되었습니다. 적용하려면 게임을 다시 시작하세요.</string>
     <string name="setup_resolution_original">원본 (100%)</string>
     <string name="setup_launcher_version">런처 버전: %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">업데이트 및 버전 관리</string>
+    <string name="settings_updates_desc">런처를 업데이트하고 새 버전 확인</string>
+    <string name="settings_appearance_title">모양 및 사용자 지정</string>
+    <string name="settings_appearance_desc">언어, 색상 및 글자 크기</string>
+    <string name="settings_controls_title">조작 및 게임플레이</string>
+    <string name="settings_controls_desc">조작 버튼과 게임 방식 사용자 지정</string>
+    <string name="settings_diagnostics_title">진단 및 로그</string>
+    <string name="settings_diagnostics_desc">로그, 충돌 세부 정보 및 진단 확인</string>
+    <string name="settings_launcher_info_title">런처 정보</string>
+    <string name="settings_launcher_info_desc">버전, 제작자, 라이선스 및 작동 방식</string>
+    <string name="settings_support_title">지원 및 도움말</string>
+    <string name="settings_support_desc">연락처, 커뮤니티 지원 및 문제 해결</string>
 </resources>
