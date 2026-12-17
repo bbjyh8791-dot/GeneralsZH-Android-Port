@@ -847,7 +847,6 @@ public abstract class BasePacksActivity extends Activity {
 
         AlertDialog details = dialog().setTitle(p.name).setView(sv)
                 .setNegativeButton(R.string.lib_close, null)
-                .setPositiveButton(R.string.lib_remove, (d, w) -> confirmRemove(p))
                 .create();
         details.show();
         int screenHeight = getResources().getDisplayMetrics().heightPixels;
