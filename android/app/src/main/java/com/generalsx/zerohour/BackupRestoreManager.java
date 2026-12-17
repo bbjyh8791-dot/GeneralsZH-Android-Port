@@ -128,7 +128,7 @@ final class BackupRestoreManager {
     }
 
     private static boolean isAllowed(String name) {
-        if (name == null || name.isEmpty() || name.startsWith("/") || name.indexOf('\\\\') >= 0) return false;
+        if (name == null || name.isEmpty() || name.startsWith("/") || name.indexOf('\\') >= 0) return false;
         for (String part : name.split("/")) {
             if (part.isEmpty() || part.equals(".") || part.equals("..")) return false;
         }
