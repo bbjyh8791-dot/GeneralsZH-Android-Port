@@ -18,7 +18,7 @@
 import datetime
 import argparse, base64, gzip, hashlib, json, os, subprocess, sys, tempfile, urllib.request, zipfile
 
-RAW_ROOT = "https://raw.githubusercontent.com/MYSOREZ/GeneralsZH-Android-Port/"
+RAW_ROOT = "https://raw.githubusercontent.com/bbjyh8791-dot/GeneralsZH-Android-Port/development/ongoing-improvements/"
 # GeneralsX @feature Android port 18/10/2026 --channel test publishes to the updates-test branch,
 # which only test builds read (UpdateManager.isTestChannel).
 BASE_URL = RAW_ROOT + "updates/"
@@ -130,21 +130,6 @@ def main():
     datapack_url = manifest["config"].get("datapack_manifest_url", "")
     if datapack_url.startswith(BASE_URL):
         mirror_datapack_manifest(a.out, datapack_url[len(BASE_URL):])
-
-    if os.path.isfile(a.support):
-        with open(a.support, "rb") as f:
-            data = f.read()
-        doc = json.loads(data.decode("utf-8"))
-        if not doc.get("entries") or "en" not in doc.get("text", {}):
-            sys.exit("support.json needs entries and an \"en\" text (the fallback language)")
-        # Named by its digest, like the engine files by seq: raw.githubusercontent caches every
-        # path for five minutes on its own, so a fixed name could pair a fresh manifest with the
-        # previous file, which the launcher then (rightly) refuses -- and keeps the old card.
-        rel = "support/%s.json" % sha256(data)[:16]
-        os.makedirs(os.path.join(a.out, "support"), exist_ok=True)
-        with open(os.path.join(a.out, rel), "wb") as f:
-            f.write(data)
-        manifest["support"] = {"url": BASE_URL + rel, "sha256": sha256(data), "size": len(data)}
 
     # GeneralsX @feature Android port 18/10/2026 Feature switches (update/features.json) are "0" or
     # "1": anything else would read as off in the engine and the launcher alike, silently.
