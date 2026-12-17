@@ -28,6 +28,7 @@
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
+#include <stdlib.h>
 
 #include <Utility/intrin_compat.h>	// For _isnan compatibility
 #include "Common/AudioEventInfo.h"
@@ -3173,6 +3174,16 @@ void Drawable::drawConstructPercent( const IRegion2D *healthBarRegion )
 	// this data is in an attached object
 	Object *obj = getObject();
 
+    // Preserve the original lightweight HUD when the launcher switch is off.
+    const char *constructionHud = getenv("GENERALSX_SHOW_CONSTRUCTION_INDICATORS");
+    if (constructionHud != nullptr && constructionHud[0] == '0') {
+        if (m_constructDisplayString) {
+            TheDisplayStringManager->freeDisplayString(m_constructDisplayString);
+            m_constructDisplayString = nullptr;
+        }
+        return;
+    }
+
 	if( obj == nullptr || !obj->getStatusBits().test( OBJECT_STATUS_UNDER_CONSTRUCTION ) ||
 			obj->getStatusBits().test( OBJECT_STATUS_SOLD ) )
 	{
@@ -3222,7 +3233,31 @@ void Drawable::drawConstructPercent( const IRegion2D *healthBarRegion )
 	Color color = GameMakeColor( 255, 255, 255, 255 );
 	Color dropColor = GameMakeColor( 0, 0, 0, 255 );
 	screen.x -= (m_constructDisplayString->getWidth() / 2);
-	m_constructDisplayString->draw( screen.x, screen.y, color, dropColor );
+    // Compact, static construction HUD: building glyph, localized percentage and progress bar.
+    const Int textX = screen.x - (m_constructDisplayString->getWidth() / 2);
+    const Int iconX = textX - 12;
+    const Int iconY = screen.y + 2;
+    Color iconColor = GameMakeColor(255, 190, 70, 255);
+    TheDisplay->drawFillRect(iconX + 2, iconY, 7, 2, iconColor);
+    TheDisplay->drawFillRect(iconX + 1, iconY + 2, 2, 7, iconColor);
+    TheDisplay->drawFillRect(iconX + 8, iconY + 2, 2, 7, iconColor);
+    TheDisplay->drawFillRect(iconX + 3, iconY + 5, 4, 4, iconColor);
+
+	m_constructDisplayString->draw( textX, screen.y, color, dropColor );
+
+    const Int barWidth = 52;
+    const Int barHeight = 4;
+    const Int barX = screen.x - (barWidth / 2);
+    const Int barY = screen.y + 15;
+    Real progress = obj->getConstructionPercent() / 100.0f;
+    if (progress < 0.0f) progress = 0.0f;
+    if (progress > 1.0f) progress = 1.0f;
+    TheDisplay->drawFillRect(barX, barY, barWidth, barHeight,
+        GameMakeColor(18, 24, 32, 220));
+    TheDisplay->drawFillRect(barX, barY, barWidth * progress, barHeight,
+        GameMakeColor(80, 205, 196, 255));
+    TheDisplay->drawOpenRect(barX, barY, barWidth, barHeight, 1.0f,
+        GameMakeColor(220, 235, 240, 230));
 
 }
 
