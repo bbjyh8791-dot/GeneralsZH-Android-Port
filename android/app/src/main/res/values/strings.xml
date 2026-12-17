@@ -793,4 +793,5 @@
     <string name="settings_backup_restored">Backup restored successfully.</string>
     <string name="settings_backup_failed">Backup operation failed: %1$s</string>
     <string name="settings_backup_restore_confirm">Restoring will overwrite matching maps, replays, saves, game settings and button layout. Continue?</string>
+    <string name="settings_backup_desc">Create and restore ZIP files containing your game data</string>
 </resources>
