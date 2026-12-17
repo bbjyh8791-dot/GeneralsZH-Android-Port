@@ -1585,7 +1585,8 @@ public class SetupActivity extends Activity {
             R.color.gzh_teal_primary,
             R.color.gzh_indigo_primary,
             R.color.gzh_rose_primary,
-            R.color.gzh_mint_primary
+            R.color.gzh_mint_primary,
+            R.color.gzh_coral_primary
         };
 
         String[] names = {
@@ -1599,10 +1600,11 @@ public class SetupActivity extends Activity {
             getString(R.string.setup_theme_color_teal),
             getString(R.string.setup_theme_color_indigo),
             getString(R.string.setup_theme_color_rose),
-            getString(R.string.setup_theme_color_mint)
+            getString(R.string.setup_theme_color_mint),
+            getString(R.string.setup_theme_color_coral)
         };
         // Present related hues in a balanced order without changing stored IDs.
-        int[] displayOrder = { 1, 0, 2, 7, 3, 10, 8, 4, 6, 9, 5 };
+        int[] displayOrder = { 1, 0, 2, 7, 3, 10, 8, 11, 4, 6, 9, 5 };
 
         // Compact three-column swatch grid: each choice has a clear colour,
         // a readable localized label, and a visible selected state. Only
