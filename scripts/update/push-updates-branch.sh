@@ -13,7 +13,7 @@ test "${BRANCH}" = "development/ongoing-improvements" || {
 }
 DEST="${REPO}/${CHANNEL}"
 mkdir -p "${DEST}"
-find "${DEST}" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+find "${DEST}" -mindepth 1 -maxdepth 1 ! -name README.md -exec rm -rf -- {} +
 cp -a "${SRC}/." "${DEST}/"
 SERIAL="$(python3 -c "import json;print(json.load(open('${DEST}/manifest.json'))['serial'])")"
 git -C "${REPO}" add -A -- "${CHANNEL}"
