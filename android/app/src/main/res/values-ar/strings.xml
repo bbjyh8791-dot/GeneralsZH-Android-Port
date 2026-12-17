@@ -551,7 +551,7 @@
     <string name="setup_theme_color_indigo">نيلي</string>
     <string name="setup_theme_color_rose">وردي</string>
     <string name="setup_theme_color_mint">نعناعي</string>
-    <string name="setup_theme_color_coral">undefined</string>
+    <string name="setup_theme_color_coral">مرجاني</string>
 
     <!-- Replay library management -->
     <string name="replay_library_import">استيراد</string>
