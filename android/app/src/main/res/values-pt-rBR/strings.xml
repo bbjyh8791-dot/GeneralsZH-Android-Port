@@ -535,6 +535,7 @@
     <string name="setup_contact_title">Contato e relato de problemas</string>
     <string name="setup_contact_help">Se tiver algum problema ou sugestão, entre em contato comigo pelo Telegram e, se possível, inclua uma captura de tela ou o registro.</string>
     <string name="setup_contact_telegram">Telegram</string>
+    <string name="setup_updates_channel">Canal de atualizações</string>
     <string name="setup_hotkeys_title">Botões de atalho na tela</string>
     <string name="setup_hotkeys_help">Mostrar os botões de atalho e o botão de configurações ⚙ dentro do jogo.</string>
     <string name="setup_theme_color_title">Cor do tema</string>
