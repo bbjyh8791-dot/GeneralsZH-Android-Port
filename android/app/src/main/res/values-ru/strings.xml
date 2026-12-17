@@ -775,4 +775,5 @@
     <string name="settings_backup_restored">Резервная копия восстановлена.</string>
     <string name="settings_backup_failed">Ошибка операции: %1$s</string>
     <string name="settings_backup_restore_confirm">Восстановление заменит совпадающие игровые данные. Продолжить?</string>
+    <string name="settings_backup_desc">Создание и восстановление ZIP-файлов с игровыми данными</string>
 </resources>
