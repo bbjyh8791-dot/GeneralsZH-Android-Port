@@ -765,4 +765,18 @@
     <string name="setup_resolution_saved">وضوح ذخیره شد. برای اعمال آن بازی را دوباره اجرا کنید.</string>
     <string name="setup_resolution_original">اصلی (۱۰۰٪)</string>
     <string name="setup_launcher_version">نسخه لانچر: %1$s</string>
+
+    <!-- Focused Settings section buttons -->
+    <string name="settings_updates_title">به‌روزرسانی و مدیریت نسخه‌ها</string>
+    <string name="settings_updates_desc">به‌روزرسانی لانچر و پیگیری نسخه‌ها</string>
+    <string name="settings_appearance_title">ظاهر و شخصی‌سازی</string>
+    <string name="settings_appearance_desc">زبان، رنگ‌ها و اندازه متن</string>
+    <string name="settings_controls_title">کنترل و بازی</string>
+    <string name="settings_controls_desc">شخصی‌سازی دکمه‌های کنترل و شیوه بازی</string>
+    <string name="settings_diagnostics_title">عیب‌یابی و گزارش‌ها</string>
+    <string name="settings_diagnostics_desc">مشاهده گزارش‌ها، جزئیات خطا و اطلاعات عیب‌یابی</string>
+    <string name="settings_launcher_info_title">اطلاعات لانچر</string>
+    <string name="settings_launcher_info_desc">نسخه، سازندگان، مجوز و نحوه کار</string>
+    <string name="settings_support_title">پشتیبانی و راهنما</string>
+    <string name="settings_support_desc">ارتباط، پشتیبانی جامعه و رفع مشکلات</string>
 </resources>
