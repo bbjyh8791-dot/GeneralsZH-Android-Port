@@ -66,12 +66,16 @@ Before starting work, read:
 
 ## Build Commands
 
-### Android — build locally, do NOT use CI
-**The repository owner has a limited Actions budget and has asked repeatedly for
-local builds only.** A push does NOT trigger CI (the `push:` trigger was removed
-on 01/08/2026 precisely because unattended builds were burning the budget), so
-the only way to start one is `workflow_dispatch` — do not. Build here and copy
-the APK into `apk/`, then push, so the download link is a raw GitHub URL:
+### Android — local test builds; tagged releases use CI
+Ordinary commits and launcher changes must NOT trigger Android builds. The owner
+has explicitly approved one automatic full Android build for each deliberately
+pushed version tag (`v1.0`, `v1.0.0`, etc.). The tag workflow builds both
+simulation-rate engines, packages the APK, and publishes a GitHub Release.
+Release tags must point to a commit already reachable from `main`.
+
+Do not dispatch expensive Android builds manually unless the owner explicitly
+asks for a test build. Do not add a build-on-every-push trigger. For local builds,
+use `build-dual-hz.sh` and the steps below:
 
 ```bash
 ./scripts/build/android/build-dual-hz.sh   # both engines: libmain.so 30 Hz + libmain60.so 60 Hz
@@ -111,21 +115,17 @@ current build (`testers/` on the `apk` branch).
 
 **Give the user the APK link first, at the top of the reply, not at the end.**
 
-**Releases** are published from the local build too: bump `versionName`/`versionCode` in
-`android/app/build.gradle`, build with `build-dual-hz.sh`, commit the APK as the one file in `apk/`
-and the notes (plus the symbol tables of both engines) under `docs/releases/v<version>/` -- **in English
-only, no Russian blocks** (owner, 19/10/2026: "On GitHub, English only") --, push to
-`main`, then run `Actions → Publish Android Release` with the version. It builds nothing, so it
-costs seconds. Then duplicate the release on GitVerse -- same title, notes and APK:
-`./scripts/build/android/publish-apk-gitverse.sh --release <version>`, and give its page
-(`https://gitverse.ru/<GITVERSE_REPO>/releases/tag/v<version>`) next to the GitHub one.
-**Before every release** check `docs/WORKDIR/planning/PLAN-026_LANGUAGE_PACKS_PER_GAME.md`: the
-language packs move to one file per game in two steps, each done at a release (never in a test
-build).
+**Android releases**: merge the reviewed release-ready commit to `main`, then push a
+version tag such as `v1.0.0`. The `Build Android` workflow runs once for that tag,
+builds both 30 Hz and 60 Hz engines, packages and verifies the APK, then publishes
+the APK and symbol table as a GitHub Release. It does not run for ordinary commits.
+Keep release notes in English. Before every release check
+`docs/WORKDIR/planning/PLAN-026_LANGUAGE_PACKS_PER_GAME.md`; language-pack changes
+are release-gated and step 2 still requires the owner's explicit approval.
 
-CI (`Actions tab → Build Android → Run workflow`) still exists for release
-artifacts and the symbol bundle. For a local build's prerequisites see
-`docs/port/ANDROID_PORT.md §3`:
+Manual CI dispatch (`Actions tab → Build Android → Run workflow`) remains
+available only for explicitly requested test builds. For local build
+prerequisites see `docs/port/ANDROID_PORT.md §3`:
 ```bash
 git submodule update --init references/fbraz3-dxvk
 export ANDROID_NDK_HOME=~/Android/Sdk/ndk/<version>
