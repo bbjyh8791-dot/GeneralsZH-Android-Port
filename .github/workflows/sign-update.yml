@@ -1,15 +1,10 @@
-# GeneralsX @feature Android port 27/09/2026 Sign the manifest on the `updates` branch with the
-# key kept in the repository secret UPDATE_SIGNING_KEY (PEM, ECDSA P-256), so the key never has
-# to be in a clone. Manual only, and it only signs: a run takes seconds. See
-# docs/HOWTO/PUBLISH_UPDATE.md.
 name: Sign update
 
 on:
   workflow_dispatch:
     inputs:
-      branch:
-        # GeneralsX @feature Android port 18/10/2026 updates-test: the test builds' channel.
-        description: "Branch to sign: updates (releases) or updates-test (test builds)"
+      channel:
+        description: "Directory to sign on development/ongoing-improvements"
         type: choice
         options: [updates, updates-test]
         default: updates
@@ -23,22 +18,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.branch || 'updates' }}
-          fetch-depth: 1
-      - name: Sign manifest.json
+          ref: development/ongoing-improvements
+          fetch-depth: 0
+      - name: Sign channel manifest
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          CHANNEL: ${{ inputs.channel || 'updates' }}
         run: |
+          set -euo pipefail
           test -n "$UPDATE_SIGNING_KEY" || { echo "UPDATE_SIGNING_KEY secret is not set"; exit 1; }
+          test -f "$CHANNEL/manifest.json" || { echo "Missing $CHANNEL/manifest.json"; exit 1; }
           umask 077
-          printf '%s\n' "$UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
-          openssl dgst -sha256 -sign "$RUNNER_TEMP/key.pem" manifest.json | base64 -w0 > manifest.json.sig
-          echo >> manifest.json.sig
+          printf '%s\\n' "$UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/key.pem"
+          openssl dgst -sha256 -sign "$RUNNER_TEMP/key.pem" "$CHANNEL/manifest.json" | base64 -w0 > "$CHANNEL/manifest.json.sig"
+          echo >> "$CHANNEL/manifest.json.sig"
           rm -f "$RUNNER_TEMP/key.pem"
-      - name: Replace the branch's single commit
+      - name: Commit signature to launcher branch
+        env:
+          CHANNEL: ${{ inputs.channel || 'updates' }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json.sig
-          git commit --amend --no-edit
-          git push --force origin "HEAD:${{ inputs.branch || 'updates' }}"
+          git add "$CHANNEL/manifest.json.sig"
+          git diff --cached --quiet && { echo "Signature unchanged"; exit 0; }
+          git commit -m "update: sign $CHANNEL manifest"
+          git push origin HEAD:development/ongoing-improvements
