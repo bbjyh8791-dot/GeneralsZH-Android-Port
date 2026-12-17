@@ -580,12 +580,9 @@ jobs:
           # agreed with the log. Keep these for the full 90 days.
           retention-days: 90
 
-      # GeneralsX @feature Android port 09/07/2026 Actions artifacts expire
-      # (30 days) and require a GitHub login to download -- not a real "here,
-      # everyone download this" link. Manual dispatch with create_release=true
-      # publishes an actual GitHub Release with the APK attached instead,
-      # tagged from version_name (set alongside it above) so the release name
-      # always matches what's baked into the APK's own versionName.
+      # A version-tag push publishes the verified APK as a real GitHub
+      # Release. Manual test builds can still opt into release creation with
+      # create_release=true and an explicit version_name.
       - name: Validate release version
         if: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.create_release) }}
         env:
