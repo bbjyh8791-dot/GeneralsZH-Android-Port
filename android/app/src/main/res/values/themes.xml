@@ -315,4 +315,14 @@
         <item name="android:textColorHighlight">@color/gzh_mint_ripple_primary</item>
     </style>
 
+    <style name="ThemeOverlay.GeneralsZH.AccentCoral" parent="">
+        <item name="colorPrimary">@color/gzh_coral_primary</item>
+        <item name="colorOnPrimary">@color/gzh_coral_on_primary</item>
+        <item name="colorPrimaryContainer">@color/gzh_coral_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/gzh_coral_on_primary_container</item>
+        <item name="colorAccent">@color/gzh_coral_primary</item>
+        <item name="colorPrimaryDark">@color/gzh_coral_primary</item>
+        <item name="android:colorAccent">@color/gzh_coral_primary</item>
+        <item name="android:textColorHighlight">@color/gzh_coral_ripple_primary</item>
+    </style>
 </resources>
