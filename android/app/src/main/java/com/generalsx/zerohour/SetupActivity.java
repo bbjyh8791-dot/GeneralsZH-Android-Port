@@ -512,7 +512,7 @@ public class SetupActivity extends Activity {
             case SETTINGS_UPDATES: buildUpdatesSection(page); break;
             case SETTINGS_APPEARANCE:
                 buildLanguageSection(page); buildThemeSection(page); buildUiScaleSection(page); buildInterfaceScaleSection(page); break;
-            case SETTINGS_CONTROLS: buildControlSchemeSection(page); buildHotkeysSection(page); break;
+            case SETTINGS_CONTROLS: buildControlSchemeSection(page); buildHotkeysSection(page); buildConstructionIndicatorsSection(page); break;
             case SETTINGS_DIAGNOSTICS: buildLogsSection(page); buildDiagnosticsSection(page); break;
             case SETTINGS_INFO: buildLauncherInfoSection(page); break;
             case SETTINGS_SUPPORT: buildLauncherSupportSection(page); break;
@@ -1422,6 +1422,76 @@ public class SetupActivity extends Activity {
         UiKit.helpText(content, getString(R.string.setup_control_scheme_help));
         UiKit.divider(content);
         buildMouseModeRows(content);
+    }
+
+    // Construction HUD preference shared with the native engine through a launch marker.
+    private static final String PREF_SHOW_CONSTRUCTION_INDICATORS = "show_construction_indicators";
+
+    static boolean isConstructionIndicatorsEnabled(android.content.Context ctx) {
+        return ctx.getSharedPreferences(PREFS_NAME, android.content.Context.MODE_PRIVATE)
+            .getBoolean(PREF_SHOW_CONSTRUCTION_INDICATORS, true);
+    }
+
+    static void writeConstructionIndicatorsMarker(android.content.Context ctx) {
+        File marker = new File(ctx.getFilesDir(), "gx_construction_indicators");
+        try (java.io.FileWriter writer = new java.io.FileWriter(marker, false)) {
+            writer.write(isConstructionIndicatorsEnabled(ctx) ? "1\n" : "0\n");
+        } catch (java.io.IOException e) {
+            android.util.Log.w("SetupActivity", "could not write construction indicators marker", e);
+        }
+    }
+
+    private void buildConstructionIndicatorsSection(LinearLayout root) {
+        final String language = getResources().getConfiguration().getLocales().get(0).getLanguage();
+        String section = "Gameplay indicators";
+        String title = "Show construction indicators";
+        String description = "Show a build icon, completion percentage and progress bar above buildings under construction.";
+        if ("ar".equals(language)) {
+            section = "مؤشرات واجهة اللعب"; title = "عرض مؤشرات البناء";
+            description = "إظهار رمز البناء ونسبة الإنجاز وشريط التقدم فوق المباني قيد الإنشاء.";
+        } else if ("de".equals(language)) {
+            section = "Spielanzeigen"; title = "Baufortschritt anzeigen";
+            description = "Bausymbol, Fertigstellungsgrad und Fortschrittsbalken über Gebäuden im Bau anzeigen.";
+        } else if ("es".equals(language)) {
+            section = "Indicadores de juego"; title = "Mostrar indicadores de construcción";
+            description = "Mostrar un icono de construcción, el porcentaje y una barra de progreso sobre los edificios en construcción.";
+        } else if ("fa".equals(language)) {
+            section = "نشانگرهای رابط بازی"; title = "نمایش نشانگرهای ساخت";
+            description = "نمایش نماد ساخت، درصد تکمیل و نوار پیشرفت بالای ساختمان‌های در حال ساخت.";
+        } else if ("fr".equals(language)) {
+            section = "Indicateurs de jeu"; title = "Afficher les indicateurs de construction";
+            description = "Afficher une icône de construction, le pourcentage et une barre de progression au-dessus des bâtiments en construction.";
+        } else if ("in".equals(language)) {
+            section = "Indikator permainan"; title = "Tampilkan indikator pembangunan";
+            description = "Tampilkan ikon pembangunan, persentase selesai, dan bilah progres di atas bangunan yang sedang dibangun.";
+        } else if ("ko".equals(language)) {
+            section = "게임 화면 표시"; title = "건설 진행 표시";
+            description = "건설 중인 건물 위에 건설 아이콘, 완료율 및 진행 막대를 표시합니다.";
+        } else if ("pl".equals(language)) {
+            section = "Wskaźniki gry"; title = "Pokaż wskaźniki budowy";
+            description = "Wyświetl ikonę budowy, procent ukończenia i pasek postępu nad budowanymi budynkami.";
+        } else if ("pt".equals(language)) {
+            section = "Indicadores de jogo"; title = "Exibir indicadores de construção";
+            description = "Exibe um ícone de construção, a porcentagem de conclusão e uma barra de progresso sobre edifícios em construção.";
+        } else if ("ru".equals(language)) {
+            section = "Игровые индикаторы"; title = "Показывать ход строительства";
+            description = "Показывать значок строительства, процент завершения и индикатор над строящимися зданиями.";
+        } else if ("uk".equals(language)) {
+            section = "Ігрові індикатори"; title = "Показувати індикатори будівництва";
+            description = "Показувати значок будівництва, відсоток завершення та смугу прогресу над будівлями, що споруджуються.";
+        } else if ("zh".equals(language)) {
+            section = "游戏界面指示器"; title = "显示建造指示器";
+            description = "在建造中的建筑上方显示建造图标、完成百分比和进度条。";
+        } else if ("isv".equals(language)) {
+            section = "Construction HUD"; title = "Show construction indicators";
+        }
+        LinearLayout card = UiKit.card(root);
+        UiKit.sectionHeader(card, R.drawable.ic_gzh_display, section, true);
+        SwitchCompat enabled = UiKit.switchRow(card, title, description);
+        enabled.setChecked(isConstructionIndicatorsEnabled(this));
+        enabled.setOnCheckedChangeListener((button, checked) ->
+            getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
+                .putBoolean(PREF_SHOW_CONSTRUCTION_INDICATORS, checked).apply());
     }
 
     private static int controlSchemeIndex(boolean[] state) {
