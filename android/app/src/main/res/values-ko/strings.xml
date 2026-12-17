@@ -786,4 +786,5 @@
     <string name="settings_backup_restored">백업이 복원되었습니다.</string>
     <string name="settings_backup_failed">백업 작업 실패: %1$s</string>
     <string name="settings_backup_restore_confirm">복원하면 일치하는 게임 데이터가 덮어써집니다. 계속할까요?</string>
+    <string name="settings_backup_desc">게임 데이터가 포함된 ZIP 파일을 만들고 복원합니다</string>
 </resources>
