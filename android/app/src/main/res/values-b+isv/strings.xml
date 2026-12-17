@@ -551,6 +551,7 @@
     <string name="setup_theme_color_indigo">Indigo</string>
     <string name="setup_theme_color_rose">Rose</string>
     <string name="setup_theme_color_mint">Mint</string>
+    <string name="setup_theme_color_coral">undefined</string>
 
     <!-- Replay library management -->
     <string name="replay_library_import">Importovati</string>
