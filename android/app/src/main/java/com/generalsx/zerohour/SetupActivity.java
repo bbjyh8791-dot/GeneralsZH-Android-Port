@@ -1503,44 +1503,58 @@ public class SetupActivity extends Activity {
         UiKit.caption(card, getString(R.string.setup_theme_color_help));
 
         int[] colors = {
-            R.color.gzh_blue_primary,
             R.color.gzh_purple_primary,
+            R.color.gzh_blue_primary,
             R.color.gzh_cyan_primary,
+            R.color.gzh_teal_primary,
             R.color.gzh_green_primary,
+            R.color.gzh_mint_primary,
+            R.color.gzh_indigo_primary,
             R.color.gzh_orange_primary,
-            R.color.gzh_red_primary,
-            R.color.gzh_gold_primary
+            R.color.gzh_gold_primary,
+            R.color.gzh_rose_primary,
+            R.color.gzh_red_primary
         };
 
         String[] names = {
-            getString(R.string.setup_theme_color_blue),
             getString(R.string.setup_theme_color_purple),
+            getString(R.string.setup_theme_color_blue),
             getString(R.string.setup_theme_color_cyan),
+            getString(R.string.setup_theme_color_teal),
             getString(R.string.setup_theme_color_green),
+            getString(R.string.setup_theme_color_mint),
+            getString(R.string.setup_theme_color_indigo),
             getString(R.string.setup_theme_color_orange),
-            getString(R.string.setup_theme_color_red),
-            getString(R.string.setup_theme_color_gold)
+            getString(R.string.setup_theme_color_gold),
+            getString(R.string.setup_theme_color_rose),
+            getString(R.string.setup_theme_color_red)
         };
 
-        // Four equal cells per row keep all seven choices visible on narrow
-        // phones, while the same grid stays balanced on tablets and landscape.
+        // Compact three-column swatch grid: each choice has a clear colour,
+        // a readable localized label, and a visible selected state. Only
+        // lightweight framework views and solid fills are used.
         int selected = ThemeHelper.getColor(this);
-        for (int start = 0; start < colors.length; start += 4) {
+        for (int start = 0; start < colors.length; start += 3) {
             LinearLayout colorRow = new LinearLayout(this);
             colorRow.setOrientation(LinearLayout.HORIZONTAL);
             colorRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
             LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, UiKit.dp(this, 48));
+                LinearLayout.LayoutParams.MATCH_PARENT, UiKit.dp(this, 76));
             if (start > 0) {
-                rowLp.topMargin = UiKit.dp(this, 2);
+                rowLp.topMargin = UiKit.dp(this, 4);
             }
             card.addView(colorRow, rowLp);
 
-            int end = Math.min(start + 4, colors.length);
+            int end = Math.min(start + 3, colors.length);
             for (int i = start; i < end; i++) {
                 final int colorIndex = i;
-                android.widget.FrameLayout cell = new android.widget.FrameLayout(this);
-                colorRow.addView(cell, new LinearLayout.LayoutParams(
+                LinearLayout tile = new LinearLayout(this);
+                tile.setOrientation(LinearLayout.VERTICAL);
+                tile.setGravity(android.view.Gravity.CENTER);
+                tile.setClickable(true);
+                tile.setFocusable(true);
+                tile.setContentDescription(names[i]);
+                colorRow.addView(tile, new LinearLayout.LayoutParams(
                     0, LinearLayout.LayoutParams.MATCH_PARENT, 1f));
 
                 View swatch = new View(this);
@@ -1549,20 +1563,30 @@ public class SetupActivity extends Activity {
                 circle.setColor(UiKit.color(this, colors[i]));
                 circle.setStroke(
                     UiKit.dp(this, selected == i ? 3 : 1),
-                    selected == i
-                        ? UiKit.color(this, R.color.gzh_primary)
-                        : UiKit.color(this, R.color.gzh_outline)
+                    UiKit.color(this, selected == i
+                        ? R.color.gzh_primary : R.color.gzh_outline)
                 );
                 swatch.setBackground(circle);
-                swatch.setContentDescription(names[i]);
-                swatch.setFocusable(true);
-                swatch.setClickable(true);
-                swatch.setSelected(selected == i);
-                cell.addView(swatch, new android.widget.FrameLayout.LayoutParams(
-                    UiKit.dp(this, 34), UiKit.dp(this, 34),
-                    android.view.Gravity.CENTER));
+                tile.addView(swatch, new LinearLayout.LayoutParams(
+                    UiKit.dp(this, 27), UiKit.dp(this, 27)));
 
-                swatch.setOnClickListener(v -> {
+                TextView label = new TextView(this);
+                label.setText(names[i]);
+                label.setTextSize(12f);
+                label.setSingleLine(true);
+                label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                label.setGravity(android.view.Gravity.CENTER);
+                label.setTextColor(UiKit.color(this, selected == i
+                    ? R.color.gzh_primary : R.color.gzh_on_surface_variant));
+                label.setTypeface(null, selected == i
+                    ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+                LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                labelLp.topMargin = UiKit.dp(this, 5);
+                tile.addView(label, labelLp);
+
+                tile.setSelected(selected == i);
+                tile.setOnClickListener(v -> {
                     ThemeHelper.setColor(this, colorIndex);
                     recreate();
                 });
