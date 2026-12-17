@@ -123,7 +123,7 @@ static_assert(ARRAY_SIZE(TheDrawableIconNames) == MAX_ICONS + 1, "Incorrect arra
 // construction, and its two log lines dominated device logs (hundreds of
 // repeats per menu screen), pushing actual diagnostics out of the log
 // viewer's truncation window. The font issue they traced is resolved.
-static GameFont *ResolveDrawableCaptionFont()
+static GameFont *ResolveDrawableCaptionFont(Real sizeScale = 1.0f)
 {
 	GameFont *font = nullptr;
 
@@ -131,7 +131,7 @@ static GameFont *ResolveDrawableCaptionFont()
 		return nullptr;
 
 	const Int basePointSize = TheInGameUI->getDrawableCaptionPointSize();
-	const Int pointSize = TheGlobalLanguageData ? TheGlobalLanguageData->adjustFontSize(basePointSize) : basePointSize;
+	const Int pointSize = (Int)((TheGlobalLanguageData ? TheGlobalLanguageData->adjustFontSize(basePointSize) : basePointSize) * sizeScale + 0.5f);
 	const Bool bold = TheInGameUI->isDrawableCaptionBold();
 
 	font = TheFontLibrary->getFont("Arial Unicode MS", pointSize, bold);
@@ -3880,7 +3880,7 @@ void Drawable::drawProductionProgress( const IRegion2D *healthBarRegion )
 	{
 		m_productionDisplayString = TheDisplayStringManager->newDisplayString();
 		if (m_productionDisplayString)
-			m_productionDisplayString->setFont(ResolveDrawableCaptionFont());
+			m_productionDisplayString->setFont(ResolveDrawableCaptionFont(1.8f));
 	}
 
 	if (m_productionDisplayString && m_lastProductionDisplayed != (Real)displayedPercent)
@@ -3909,25 +3909,33 @@ void Drawable::drawProductionProgress( const IRegion2D *healthBarRegion )
 		anchorY = screenPosition.y - 18;
 	}
 
-	const Int iconSize = 24;
+	// Use a larger, readable production marker on high-resolution Android displays.
+	const Int iconSize = 46;
 	const Int iconX = centerX - iconSize / 2;
-	const Int iconY = anchorY - 31;
+	const Int iconY = anchorY - 62;
 	if (productionImage)
 		TheDisplay->drawImage(productionImage, iconX, iconY, iconX + iconSize, iconY + iconSize);
 
+	Int textWidth = 0;
+	Int textHeight = 0;
 	if (m_productionDisplayString)
-		m_productionDisplayString->draw(centerX - m_productionDisplayString->getWidth() / 2,
-			iconY + iconSize, GameMakeColor(255, 255, 255, 255), GameMakeColor(0, 0, 0, 255));
+	{
+		m_productionDisplayString->getSize(&textWidth, &textHeight);
+		const Int textX = centerX - textWidth / 2;
+		const Int textY = iconY + iconSize + 1;
+		m_productionDisplayString->draw(textX, textY,
+			GameMakeColor(255, 255, 255, 255), GameMakeColor(0, 0, 0, 255));
+	}
 
-	const Int barWidth = 48;
-	const Int barHeight = 4;
+	const Int barWidth = 76;
+	const Int barHeight = 6;
 	const Int barX = centerX - barWidth / 2;
-	const Int barY = iconY + iconSize + 13;
-	TheDisplay->drawFillRect(barX, barY, barWidth, barHeight, GameMakeColor(18, 24, 32, 220));
+	const Int barY = iconY + iconSize + textHeight + 5;
+	TheDisplay->drawFillRect(barX, barY, barWidth, barHeight, GameMakeColor(18, 24, 32, 230));
 	TheDisplay->drawFillRect(barX, barY, (Int)(barWidth * progress / 100.0f), barHeight,
 		GameMakeColor(80, 205, 196, 255));
 	TheDisplay->drawOpenRect(barX, barY, barWidth, barHeight, 1.0f,
-		GameMakeColor(220, 235, 240, 230));
+		GameMakeColor(235, 245, 250, 255));
 }
 
 //-------------------------------------------------------------------------------------------------
