@@ -793,7 +793,7 @@
     <string name="settings_backup_restored">Copia restaurada correctamente.</string>
     <string name="settings_backup_failed">Error en la copia: %1$s</string>
     <string name="settings_backup_restore_confirm">La restauración sobrescribirá los datos de juego coincidentes. ¿Continuar?</string>
-    <string name="settings_backup_desc">Crea y restaura archivos ZIP con los datos del juego</string>
+    <string name="settings_backup_desc">Crear y restaurar copias ZIP de los datos del juego y la configuración del lanzador.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Te damos la bienvenida a EZ General</string>
