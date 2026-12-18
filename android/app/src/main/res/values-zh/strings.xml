@@ -779,4 +779,22 @@
     <string name="settings_backup_failed">备份操作失败：%1$s</string>
     <string name="settings_backup_restore_confirm">恢复将覆盖匹配的游戏数据。是否继续？</string>
     <string name="settings_backup_desc">创建和恢复包含游戏数据的 ZIP 文件</string>
+    <!-- EZ General first-run welcome flow -->
+    <string name="welcome_brand">EZ GENERAL</string>
+    <string name="welcome_title_1">欢迎使用 EZ General</string>
+    <string name="welcome_desc_1">专为 Android 打造的全新 Generals Zero Hour 体验。</string>
+    <string name="welcome_title_2">重返战场</string>
+    <string name="welcome_desc_2">在手机上畅玩 Command &amp; Conquer Generals: Zero Hour。</string>
+    <string name="welcome_title_3">按自己的方式游戏</string>
+    <string name="welcome_desc_3">自定义触控按键的位置、大小和透明度。</string>
+    <string name="welcome_title_4">打造专属风格</string>
+    <string name="welcome_desc_4">选择你喜欢的启动器颜色和主题。</string>
+    <string name="welcome_title_5">调整游戏体验</string>
+    <string name="welcome_desc_5">在一处调节音量、亮度和可用的游戏选项。</string>
+    <string name="welcome_title_6">一切尽在掌握</string>
+    <string name="welcome_desc_6">管理游戏文件夹，并在开始前检查文件状态。</string>
+    <string name="welcome_next">下一步</string>
+    <string name="welcome_skip">跳过</string>
+    <string name="welcome_start">开始使用</string>
+    <string name="welcome_illustration_description">启动器功能插图</string>
 </resources>
