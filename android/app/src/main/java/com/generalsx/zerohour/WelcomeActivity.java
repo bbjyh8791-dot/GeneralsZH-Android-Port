@@ -251,7 +251,9 @@ public final class WelcomeActivity extends Activity {
     private void finishWelcome() {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
             .putBoolean(PREF_COMPLETED, true).remove(PREF_PAGE).apply();
-        startActivity(new Intent(this, SetupActivity.class));
+        if (!getIntent().getBooleanExtra(EXTRA_REPLAY, false)) {
+            startActivity(new Intent(this, SetupActivity.class));
+        }
         finish();
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
