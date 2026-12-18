@@ -4930,7 +4930,7 @@ public class SetupActivity extends Activity {
                     String guidance = detail;
                     String lower = detail.toLowerCase(java.util.Locale.ROOT);
                     if (result instanceof SecurityException || lower.contains("permission") || lower.contains("denied")) {
-                        guidance = getString(R.string.setup_status_no_storage_access) + "\\n\\n" + detail;
+                        guidance = getString(R.string.setup_status_no_storage_access) + "\n\n" + detail;
                     } else if (lower.contains("space") || lower.contains("enospc")) {
                         guidance = getString(R.string.settings_backup_failed, getString(R.string.setup_status_no_storage_access));
                     } else if (lower.contains("compatible") || lower.contains("signature") || lower.contains("backup")) {
