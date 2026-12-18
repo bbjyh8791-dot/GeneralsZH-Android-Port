@@ -792,7 +792,7 @@
     <string name="settings_backup_restored">نسخه پشتیبان با موفقیت بازیابی شد.</string>
     <string name="settings_backup_failed">عملیات پشتیبان‌گیری ناموفق بود: %1$s</string>
     <string name="settings_backup_restore_confirm">بازیابی، داده‌های بازیِ همسان را بازنویسی می‌کند. ادامه می‌دهید؟</string>
-    <string name="settings_backup_desc">ایجاد و بازیابی فایل‌های ZIP شامل داده‌های بازی</string>
+    <string name="settings_backup_desc">ایجاد و بازیابی نسخه پشتیبان ZIP از داده‌های بازی و تنظیمات لانچر.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">به EZ General خوش آمدید</string>
