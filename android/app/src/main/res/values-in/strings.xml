@@ -761,4 +761,22 @@
     <string name="settings_backup_failed">Operasi cadangan gagal: %1$s</string>
     <string name="settings_backup_restore_confirm">Pemulihan akan menimpa data game yang cocok. Lanjutkan?</string>
     <string name="settings_backup_desc">Buat dan pulihkan file ZIP yang berisi data game Anda</string>
+    <!-- EZ General first-run welcome flow -->
+    <string name="welcome_brand">EZ GENERAL</string>
+    <string name="welcome_title_1">Selamat datang di EZ General</string>
+    <string name="welcome_desc_1">Pengalaman Generals Zero Hour baru yang dirancang untuk Android.</string>
+    <string name="welcome_title_2">Kembali ke medan perang</string>
+    <string name="welcome_desc_2">Nikmati Command &amp; Conquer Generals: Zero Hour di ponsel Anda.</string>
+    <string name="welcome_title_3">Bermain dengan cara Anda</string>
+    <string name="welcome_desc_3">Atur kontrol sentuh, posisi, ukuran, dan transparansinya.</string>
+    <string name="welcome_title_4">Sesuaikan dengan gaya Anda</string>
+    <string name="welcome_desc_4">Pilih warna dan tema launcher favorit Anda.</string>
+    <string name="welcome_title_5">Atur pengalaman bermain</string>
+    <string name="welcome_desc_5">Sesuaikan suara, kecerahan, dan opsi game yang tersedia.</string>
+    <string name="welcome_title_6">Semua tertata rapi</string>
+    <string name="welcome_desc_6">Kelola folder game dan periksa kesiapan file sebelum bermain.</string>
+    <string name="welcome_next">Berikutnya</string>
+    <string name="welcome_skip">Lewati</string>
+    <string name="welcome_start">Mulai</string>
+    <string name="welcome_illustration_description">Ilustrasi fitur launcher</string>
 </resources>
