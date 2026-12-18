@@ -2443,13 +2443,18 @@ public class SetupActivity extends Activity {
         writeShellMapDisabled(safe <= 1);
     }
 
-    // Engine-native resolution choices; logical and render dimensions stay in sync.
-    private static final int[] RENDER_HEIGHT_PRESETS = { 480, 540, 720, 1080, 1440 };
-    private int[] resolutionForHeight(int height) {
+    // Render scale is expressed as a percentage of the device's native
+    // landscape resolution. Keep engine/UI dimensions in sync and never
+    // offer a mode below the 720p (720 physical render-height) floor.
+    private static final int MIN_RENDER_HEIGHT = 720;
+    private static final int RENDER_SCALE_STEP = 5;
+
+    private int[] resolutionForPercent(int percent) {
         int[] nativeSize = screenSize();
-        if (height < 600 || height >= nativeSize[1]) return null; // Engine UI baseline.
-        int width = ((int) Math.round((double) nativeSize[0] * height / nativeSize[1])) & ~1;
-        if (width < 800 || width >= nativeSize[0]) return null;
+        if (percent >= 100) return nativeSize;
+        int width = ((nativeSize[0] * percent / 100) & ~1);
+        int height = ((nativeSize[1] * percent / 100) & ~1);
+        if (width < 800 || height < MIN_RENDER_HEIGHT) return null;
         return new int[] { width, height };
     }
     private int[] readGameResolution() {
@@ -2460,7 +2465,7 @@ public class SetupActivity extends Activity {
             String[] parts = value.trim().split("\\s+");
             if (parts.length >= 2) try {
                 int width = Integer.parseInt(parts[0]) & ~1, height = Integer.parseInt(parts[1]);
-                if (width >= 800 && height >= 600) return new int[] { width, height };
+                if (width >= 800 && height >= MIN_RENDER_HEIGHT) return new int[] { width, height };
             } catch (NumberFormatException ignored) { }
         }
         return screenSize();
@@ -2476,17 +2481,17 @@ public class SetupActivity extends Activity {
         int[] nativeSize = screenSize();
         java.util.ArrayList<int[]> modes = new java.util.ArrayList<>();
         java.util.ArrayList<CharSequence> labels = new java.util.ArrayList<>();
-        for (int height : RENDER_HEIGHT_PRESETS) {
-            int[] size = resolutionForHeight(height);
-            if (size == null) continue;
-            boolean duplicate = false;
-            for (int[] existing : modes)
-                if (existing[0] == size[0] && existing[1] == size[1]) duplicate = true;
-            if (!duplicate) { modes.add(size); labels.add(height + "p"); }
-        }
-        if (modes.isEmpty()) return;
         modes.add(nativeSize);
-        labels.add(getString(R.string.setup_resolution_original));
+        labels.add("100%");
+        // Generate every 5% step and expose only modes that remain at or
+        // above 720p. This naturally gives 70% as the floor on 1080p,
+        // while higher-resolution displays can offer smaller percentages.
+        for (int percent = 100 - RENDER_SCALE_STEP; percent >= RENDER_SCALE_STEP; percent -= RENDER_SCALE_STEP) {
+            int[] size = resolutionForPercent(percent);
+            if (size == null) continue;
+            modes.add(size);
+            labels.add(percent + "%");
+        }
         LinearLayout card = UiKit.card(root);
         UiKit.sectionHeader(card, R.drawable.ic_gzh_display, getString(R.string.setup_resolution_title), false);
         int[] current = readGameResolution();
