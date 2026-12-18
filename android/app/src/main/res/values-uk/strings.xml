@@ -778,7 +778,7 @@
     <string name="settings_backup_restored">Резервну копію відновлено.</string>
     <string name="settings_backup_failed">Помилка операції: %1$s</string>
     <string name="settings_backup_restore_confirm">Відновлення замінить відповідні ігрові дані. Продовжити?</string>
-    <string name="settings_backup_desc">Створення та відновлення ZIP-файлів з ігровими даними</string>
+    <string name="settings_backup_desc">Створення та відновлення ZIP-копій даних гри й налаштувань лаунчера.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Ласкаво просимо до EZ General</string>
