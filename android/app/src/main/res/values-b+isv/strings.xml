@@ -792,7 +792,7 @@
     <string name="settings_backup_restored">Backup restored successfully.</string>
     <string name="settings_backup_failed">Backup operation failed: %1$s</string>
     <string name="settings_backup_restore_confirm">Restoring will overwrite matching game data. Continue?</string>
-    <string name="settings_backup_desc">Create and restore ZIP files containing your game data</string>
+    <string name="settings_backup_desc">Stvoriti i obnoviti ZIP rezervne kopije igralnyh dat i nastavenij launcheru.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Dobrodošly v EZ General</string>
