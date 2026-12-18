@@ -811,4 +811,13 @@
     <string name="welcome_skip">تخطي</string>
     <string name="welcome_start">ابدأ الآن</string>
     <string name="welcome_illustration_description">رسم توضيحي لميزات اللانشر</string>
+    <string name="setup_folder_check_now">افحص المجلد الآن</string>
+    <string name="mods_profile_save">حفظ التشكيلة</string>
+    <string name="mods_profile_load">تحميل التشكيلة</string>
+    <string name="mods_profile_delete">حذف التشكيلة</string>
+    <string name="mods_profile_saved">تم حفظ التشكيلة</string>
+    <string name="mods_profile_loaded">تم تحميل التشكيلة</string>
+    <string name="mods_profile_invalid">أدخل اسماً لا يتجاوز 40 حرفاً.</string>
+    <string name="mods_profile_empty">لا توجد تشكيلات محفوظة.</string>
+    <string name="mods_profile_delete_confirm">هل تريد حذف هذه التشكيلة؟</string>
 </resources>
