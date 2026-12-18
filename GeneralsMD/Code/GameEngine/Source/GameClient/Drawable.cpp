@@ -3670,6 +3670,19 @@ void Drawable::drawConstructPercent( const IRegion2D *healthBarRegion )
 	// this data is in an attached object
 	Object *obj = getObject();
 
+	// GeneralsX @bugfix OpenAI 18/12/2026 Keep construction details private to the local player.
+	// This is a render-only filter: it does not change object visibility, shroud, or simulation state.
+	if (obj == nullptr || !obj->isLocallyControlled())
+	{
+		if (m_constructDisplayString)
+		{
+			TheDisplayStringManager->freeDisplayString(m_constructDisplayString);
+			m_constructDisplayString = nullptr;
+		}
+		m_lastConstructDisplayed = -1.0f;
+		return;
+	}
+
     // Preserve the original lightweight HUD when the launcher switch is off.
     const char *constructionHud = getenv("GENERALSX_SHOW_CONSTRUCTION_INDICATORS");
     if (constructionHud != nullptr && constructionHud[0] == '0') {
@@ -3844,7 +3857,21 @@ void Drawable::drawProductionProgress( const IRegion2D *healthBarRegion )
 	}
 
 	Object *obj = getObject();
-	ProductionUpdateInterface *productionUpdate = obj ? obj->getProductionUpdateInterface() : nullptr;
+
+	// GeneralsX @bugfix OpenAI 18/12/2026 Never expose an opponent's production queue or progress.
+	// Ownership is checked locally on the rendering client; no network or simulation data is changed.
+	if (obj == nullptr || !obj->isLocallyControlled())
+	{
+		if (m_productionDisplayString)
+		{
+			TheDisplayStringManager->freeDisplayString(m_productionDisplayString);
+			m_productionDisplayString = nullptr;
+		}
+		m_lastProductionDisplayed = -1.0f;
+		return;
+	}
+
+	ProductionUpdateInterface *productionUpdate = obj->getProductionUpdateInterface();
 	const ProductionEntry *entry = productionUpdate ? productionUpdate->firstProduction() : nullptr;
 	if (obj == nullptr || obj->isEffectivelyDead() || m_drawableFullyObscuredByShroud || entry == nullptr)
 	{
