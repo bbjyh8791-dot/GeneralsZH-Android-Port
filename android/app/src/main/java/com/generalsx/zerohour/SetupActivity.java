@@ -916,9 +916,9 @@ public class SetupActivity extends Activity {
         // About information remains available in Launcher Information.
         LinearLayout intro = UiKit.card(page);
         UiKit.sectionHeader(intro, R.drawable.ic_gzh_doc,
-            getString(R.string.setup_card_how_it_works), false);
+            getString(R.string.settings_replay_welcome), false);
         UiKit.button(intro, UiKit.BTN_TONAL, R.drawable.ic_gzh_refresh,
-            getString(R.string.setup_card_how_it_works), () -> {
+            getString(R.string.settings_replay_welcome), () -> {
                 Intent replay = new Intent(this, WelcomeActivity.class);
                 replay.putExtra(WelcomeActivity.EXTRA_REPLAY, true);
                 startActivity(replay);
