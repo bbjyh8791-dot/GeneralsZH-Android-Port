@@ -792,7 +792,7 @@
     <string name="settings_backup_restored">Sauvegarde restaurée avec succès.</string>
     <string name="settings_backup_failed">Échec de l’opération : %1$s</string>
     <string name="settings_backup_restore_confirm">La restauration remplacera les données de jeu correspondantes. Continuer ?</string>
-    <string name="settings_backup_desc">Créer et restaurer des archives ZIP contenant vos données de jeu</string>
+    <string name="settings_backup_desc">Créer et restaurer des sauvegardes ZIP des données du jeu et des paramètres du lanceur.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Bienvenue dans EZ General</string>
