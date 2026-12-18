@@ -32,6 +32,7 @@ public final class WelcomeActivity extends Activity {
     private int background;
     private int surface;
     private int accent;
+    private int onPrimary;
     private int primaryText;
     private int secondaryText;
 
@@ -54,11 +55,13 @@ public final class WelcomeActivity extends Activity {
         super.onCreate(state);
         ThemeHelper.applyBars(this);
 
-        background = getColor(R.color.gzh_background);
-        surface = getColor(R.color.gzh_surface);
-        accent = getColor(R.color.gzh_primary);
-        primaryText = getColor(R.color.gzh_on_surface);
-        secondaryText = getColor(R.color.gzh_on_surface_variant);
+        // GeneralsX @tweak launcher-welcome 19/12/2026 Resolve every welcome accent through the active launcher palette.
+        background = UiKit.color(this, R.color.gzh_background);
+        surface = UiKit.color(this, R.color.gzh_surface);
+        accent = UiKit.color(this, R.color.gzh_primary);
+        onPrimary = UiKit.color(this, R.color.gzh_on_primary);
+        primaryText = UiKit.color(this, R.color.gzh_on_surface);
+        secondaryText = UiKit.color(this, R.color.gzh_on_surface_variant);
 
         getWindow().setStatusBarColor(background);
         getWindow().setNavigationBarColor(background);
@@ -139,6 +142,11 @@ public final class WelcomeActivity extends Activity {
         descLp.topMargin = dp(14);
         content.addView(description, descLp);
 
+        // GeneralsX @tweak launcher-welcome 19/12/2026 Keep pagination and actions in a dedicated bottom-anchored control area.
+        LinearLayout controls = new LinearLayout(this);
+        controls.setOrientation(LinearLayout.VERTICAL);
+        controls.setPadding(horizontal, 0, horizontal, dp(18));
+
         dots = new LinearLayout(this);
         dots.setGravity(Gravity.CENTER);
         dots.setOrientation(LinearLayout.HORIZONTAL);
@@ -146,7 +154,7 @@ public final class WelcomeActivity extends Activity {
             ViewGroup.LayoutParams.MATCH_PARENT, dp(32));
         dotsLp.topMargin = 0;
         dotsLp.bottomMargin = dp(12);
-        content.addView(dots, dotsLp);
+        controls.addView(dots, dotsLp);
 
         LinearLayout actions = new LinearLayout(this);
         actions.setGravity(Gravity.CENTER);
@@ -157,7 +165,7 @@ public final class WelcomeActivity extends Activity {
         nextButton.setAllCaps(false);
         nextButton.setTextSize(16);
         nextButton.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        nextButton.setTextColor(getColor(R.color.gzh_on_primary));
+        nextButton.setTextColor(onPrimary);
         nextButton.setBackground(roundBackground(accent));
         nextButton.setElevation(dp(2));
         nextButton.setOnClickListener(v -> advance());
@@ -173,12 +181,16 @@ public final class WelcomeActivity extends Activity {
         skipLp.setMarginStart(dp(12));
         actions.addView(skipButton, skipLp);
 
-        content.addView(actions, new LinearLayout.LayoutParams(
+        controls.addView(actions, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(58)));
 
         FrameLayout.LayoutParams contentLp = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        contentLp.bottomMargin = dp(120);
         root.addView(content, contentLp);
+        root.addView(controls, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
         setContentView(root);
     }
 
@@ -325,7 +337,7 @@ public final class WelcomeActivity extends Activity {
         private void drawBrand(Canvas c, float x, float y) {
             fill(accent);
             c.drawCircle(x, y, 48, paint);
-            paint.setColor(getColor(R.color.gzh_on_primary));
+            paint.setColor(onPrimary);
             paint.setTypeface(Typeface.create("sans-serif-black", Typeface.BOLD));
             paint.setTextSize(37);
             paint.setTextAlign(Paint.Align.CENTER);
@@ -356,12 +368,12 @@ public final class WelcomeActivity extends Activity {
             fill(accent);
             rect.set(x - 55, y - 47, x + 55, y + 47);
             c.drawRoundRect(rect, 18, 18, paint);
-            fill(getColor(R.color.gzh_on_primary));
+            fill(onPrimary);
             c.drawCircle(x - 22, y - 14, 8, paint);
             c.drawCircle(x + 22, y - 14, 8, paint);
             c.drawCircle(x - 22, y + 18, 8, paint);
             c.drawCircle(x + 22, y + 18, 8, paint);
-            stroke(getColor(R.color.gzh_on_primary), 5);
+            stroke(onPrimary, 5);
             c.drawLine(x - 22, y - 14, x - 22, y + 18, paint);
             c.drawLine(x - 38, y + 2, x - 6, y + 2, paint);
         }
@@ -409,7 +421,7 @@ public final class WelcomeActivity extends Activity {
             folder.lineTo(x - 59, y - 22);
             folder.quadTo(x - 59, y - 30, x - 57, y - 30);
             c.drawPath(folder, paint);
-            stroke(getColor(R.color.gzh_on_primary), 6);
+            stroke(onPrimary, 6);
             Path check = new Path();
             check.moveTo(x - 20, y + 8);
             check.lineTo(x - 4, y + 24);
