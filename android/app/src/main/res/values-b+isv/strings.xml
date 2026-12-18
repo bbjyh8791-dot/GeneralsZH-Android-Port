@@ -811,4 +811,13 @@
     <string name="welcome_skip">Preskočiti</string>
     <string name="welcome_start">Početi</string>
     <string name="welcome_illustration_description">Ilustracija funkcij lansera</string>
+    <string name="setup_folder_check_now">Preveri papku nyně</string>
+    <string name="mods_profile_save">Uloži profil</string>
+    <string name="mods_profile_load">Načitaj profil</string>
+    <string name="mods_profile_delete">Smaži profil</string>
+    <string name="mods_profile_saved">Profil je uložen</string>
+    <string name="mods_profile_loaded">Profil je načitan</string>
+    <string name="mods_profile_invalid">Vpiši ime do 40 znakov.</string>
+    <string name="mods_profile_empty">Nema uloženih profilov.</string>
+    <string name="mods_profile_delete_confirm">Smažiti sej profil?</string>
 </resources>
