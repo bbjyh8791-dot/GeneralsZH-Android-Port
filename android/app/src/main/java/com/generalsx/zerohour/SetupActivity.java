@@ -4931,17 +4931,11 @@ public class SetupActivity extends Activity {
                     }
                 } else {
                     String detail = String.valueOf(result.getMessage());
-                    String guidance = detail;
-                    String lower = detail.toLowerCase(java.util.Locale.ROOT);
-                    if (result instanceof SecurityException || lower.contains("permission") || lower.contains("denied")) {
-                        guidance = getString(R.string.setup_status_no_storage_access) + "\n\n" + detail;
-                    } else if (lower.contains("space") || lower.contains("enospc")) {
-                        guidance = getString(R.string.settings_backup_failed, detail);
-                    } else if (lower.contains("compatible") || lower.contains("signature") || lower.contains("backup")) {
-                        guidance = getString(R.string.settings_backup_failed, detail);
-                    } else {
-                        guidance = getString(R.string.settings_backup_failed, detail);
-                    }
+                    String guidance = (result instanceof SecurityException
+                            || detail.toLowerCase(java.util.Locale.ROOT).contains("permission")
+                            || detail.toLowerCase(java.util.Locale.ROOT).contains("denied"))
+                        ? getString(R.string.setup_status_no_storage_access) + "\n\n" + detail
+                        : getString(R.string.settings_backup_failed, detail);
                     new android.app.AlertDialog.Builder(this)
                         .setTitle(restore ? R.string.settings_backup_restore : R.string.settings_backup_create)
                         .setMessage(guidance)
