@@ -315,6 +315,7 @@ final class ModManager {
         if (name.isEmpty() || name.length() > 40 || name.contains("\n") || name.contains("\r")) return false;
         String key = profilesKey(ctx);
         android.content.SharedPreferences prefs = ctx.getSharedPreferences(SetupActivity.PREFS_NAME, Context.MODE_PRIVATE);
+        saveOrder(ctx, listMods(ctx));
         try {
             org.json.JSONObject profiles = new org.json.JSONObject(prefs.getString(key, "{}"));
             profiles.put(name, prefs.getString(orderKey(ctx), ""));
