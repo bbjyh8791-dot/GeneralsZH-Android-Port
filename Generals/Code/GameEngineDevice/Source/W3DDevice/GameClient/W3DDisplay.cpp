@@ -598,10 +598,13 @@ static void buildFilteredResolutions()
 	// mismatch. The existing pillarbox mechanism still centers/letterboxes
 	// whichever of these doesn't exactly fill the native screen, exactly as
 	// it already does for the native entry today.
-	for (int pct : {85, 70, 55}) {
+	// Match the launcher's percentage-based choices in 5% increments.
+	// Keep the native mode above and expose only scaled modes whose actual
+	// render height remains at least 720 pixels.
+	for (int pct = 95; pct >= 5; pct -= 5) {
 		int w = (nativeW * pct / 100) & ~1;
 		int h = (nativeH * pct / 100) & ~1;
-		if (w > 0 && h > 0) s_filteredResolutions.push_back({ w, h, 32 });
+		if (w >= 800 && h >= 720) s_filteredResolutions.push_back({ w, h, 32 });
 	}
 	s_filteredDirty = false;
 	return;
