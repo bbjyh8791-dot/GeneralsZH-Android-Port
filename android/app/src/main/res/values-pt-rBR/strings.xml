@@ -778,7 +778,7 @@
     <string name="settings_backup_restored">Backup restaurado com sucesso.</string>
     <string name="settings_backup_failed">Falha na operação: %1$s</string>
     <string name="settings_backup_restore_confirm">A restauração substituirá os dados de jogo correspondentes. Continuar?</string>
-    <string name="settings_backup_desc">Crie e restaure arquivos ZIP com os dados do jogo</string>
+    <string name="settings_backup_desc">Crie e restaure backups ZIP dos dados do jogo e das configurações do launcher.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Boas-vindas ao EZ General</string>
@@ -797,4 +797,13 @@
     <string name="welcome_skip">Pular</string>
     <string name="welcome_start">Começar</string>
     <string name="welcome_illustration_description">Ilustração dos recursos do launcher</string>
+    <string name="setup_folder_check_now">Verificar pasta agora</string>
+    <string name="mods_profile_save">Salvar perfil</string>
+    <string name="mods_profile_load">Carregar perfil</string>
+    <string name="mods_profile_delete">Excluir perfil</string>
+    <string name="mods_profile_saved">Perfil salvo</string>
+    <string name="mods_profile_loaded">Perfil carregado</string>
+    <string name="mods_profile_invalid">Digite um nome com até 40 caracteres.</string>
+    <string name="mods_profile_empty">Nenhum perfil salvo.</string>
+    <string name="mods_profile_delete_confirm">Excluir este perfil?</string>
 </resources>

@@ -50,6 +50,8 @@ final class ModManager {
     static final String ACTIVE_LIST_FILE = "mods_active.txt";
     private static final String PREF_ORDER = "mods_order";
     private static final String PREF_ORDER_GENERALS = "mods_order_generals";
+    private static final String PREF_PROFILES = "mods_profiles";
+    private static final String PREF_PROFILES_GENERALS = "mods_profiles_generals";
     private static final String[] PICTURE_NAMES = { "cover", "preview", "logo", "icon" };
     private static final String[] PICTURE_EXTENSIONS = { ".png", ".jpg", ".jpeg", ".webp" };
 
@@ -285,6 +287,89 @@ final class ModManager {
         }
         ctx.getSharedPreferences(SetupActivity.PREFS_NAME, Context.MODE_PRIVATE).edit()
             .putString(orderKey(ctx), sb.toString()).apply();
+    }
+
+    // GeneralsX @feature Android port 18/12/2026 Named profiles keep a reusable
+    // snapshot of the selected game's mod order and enabled switches.
+    private static String profilesKey(Context ctx) {
+        return SetupActivity.isGeneralsSelected(ctx) ? PREF_PROFILES_GENERALS : PREF_PROFILES;
+    }
+
+    static List<String> profileNames(Context ctx) {
+        List<String> names = new ArrayList<>();
+        String raw = ctx.getSharedPreferences(SetupActivity.PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(profilesKey(ctx), "{}");
+        try {
+            org.json.JSONObject profiles = new org.json.JSONObject(raw);
+            java.util.Iterator<String> it = profiles.keys();
+            while (it.hasNext()) names.add(it.next());
+            names.sort(String.CASE_INSENSITIVE_ORDER);
+        } catch (org.json.JSONException e) {
+            android.util.Log.w("ModManager", "invalid saved mod profiles", e);
+        }
+        return names;
+    }
+
+    static boolean saveProfile(Context ctx, String requestedName) {
+        String name = requestedName == null ? "" : requestedName.trim();
+        if (name.isEmpty() || name.length() > 40 || name.contains("\n") || name.contains("\r")) return false;
+        String key = profilesKey(ctx);
+        android.content.SharedPreferences prefs = ctx.getSharedPreferences(SetupActivity.PREFS_NAME, Context.MODE_PRIVATE);
+        saveOrder(ctx, listMods(ctx));
+        try {
+            org.json.JSONObject profiles = new org.json.JSONObject(prefs.getString(key, "{}"));
+            profiles.put(name, prefs.getString(orderKey(ctx), ""));
+            prefs.edit().putString(key, profiles.toString()).apply();
+            return true;
+        } catch (org.json.JSONException e) {
+            android.util.Log.w("ModManager", "could not save mod profile", e);
+            return false;
+        }
+    }
+
+    static boolean applyProfile(Context ctx, String name) {
+        android.content.SharedPreferences prefs = ctx.getSharedPreferences(SetupActivity.PREFS_NAME, Context.MODE_PRIVATE);
+        try {
+            org.json.JSONObject profiles = new org.json.JSONObject(prefs.getString(profilesKey(ctx), "{}"));
+            if (!profiles.has(name)) return false;
+            String saved = profiles.getString(name);
+            List<Mod> current = listMods(ctx);
+            List<Mod> ordered = new ArrayList<>();
+            Map<String, Mod> remaining = new HashMap<>();
+            for (Mod mod : current) remaining.put(mod.dir.getName(), mod);
+            for (String line : saved.split("\\n")) {
+                if (line.length() <= 2 || !(line.startsWith("1|") || line.startsWith("0|"))) continue;
+                Mod mod = remaining.remove(line.substring(2));
+                if (mod != null) {
+                    mod.enabled = line.startsWith("1|");
+                    ordered.add(mod);
+                }
+            }
+            for (Mod mod : current) {
+                if (remaining.containsKey(mod.dir.getName())) {
+                    mod.enabled = false;
+                    ordered.add(mod);
+                }
+            }
+            saveOrder(ctx, ordered);
+            return true;
+        } catch (org.json.JSONException e) {
+            android.util.Log.w("ModManager", "could not apply mod profile", e);
+            return false;
+        }
+    }
+
+    static boolean deleteProfile(Context ctx, String name) {
+        android.content.SharedPreferences prefs = ctx.getSharedPreferences(SetupActivity.PREFS_NAME, Context.MODE_PRIVATE);
+        try {
+            org.json.JSONObject profiles = new org.json.JSONObject(prefs.getString(profilesKey(ctx), "{}"));
+            if (!profiles.has(name)) return false;
+            profiles.remove(name);
+            prefs.edit().putString(profilesKey(ctx), profiles.toString()).apply();
+            return true;
+        } catch (org.json.JSONException e) {
+            return false;
+        }
     }
 
     private static List<String> readOrder(Context ctx) {

@@ -799,7 +799,7 @@
     <string name="settings_backup_restored">Backup restored successfully.</string>
     <string name="settings_backup_failed">Backup operation failed: %1$s</string>
     <string name="settings_backup_restore_confirm">Restoring will overwrite matching maps, replays, saves, game settings and button layout. Continue?</string>
-    <string name="settings_backup_desc">Create and restore ZIP files containing your game data</string>
+    <string name="settings_backup_desc">Create and restore ZIP backups of game data and launcher settings.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Welcome to EZ General</string>
@@ -818,4 +818,13 @@
     <string name="welcome_skip">Skip</string>
     <string name="welcome_start">Get Started</string>
     <string name="welcome_illustration_description">Illustration of launcher features</string>
+    <string name="setup_folder_check_now">Check folder now</string>
+    <string name="mods_profile_save">Save profile</string>
+    <string name="mods_profile_load">Load profile</string>
+    <string name="mods_profile_delete">Delete profile</string>
+    <string name="mods_profile_saved">Profile saved</string>
+    <string name="mods_profile_loaded">Profile loaded</string>
+    <string name="mods_profile_invalid">Enter a name (up to 40 characters).</string>
+    <string name="mods_profile_empty">No saved profiles.</string>
+    <string name="mods_profile_delete_confirm">Delete this profile?</string>
 </resources>

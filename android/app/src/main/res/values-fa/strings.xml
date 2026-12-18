@@ -792,7 +792,7 @@
     <string name="settings_backup_restored">نسخه پشتیبان با موفقیت بازیابی شد.</string>
     <string name="settings_backup_failed">عملیات پشتیبان‌گیری ناموفق بود: %1$s</string>
     <string name="settings_backup_restore_confirm">بازیابی، داده‌های بازیِ همسان را بازنویسی می‌کند. ادامه می‌دهید؟</string>
-    <string name="settings_backup_desc">ایجاد و بازیابی فایل‌های ZIP شامل داده‌های بازی</string>
+    <string name="settings_backup_desc">ایجاد و بازیابی نسخه پشتیبان ZIP از داده‌های بازی و تنظیمات لانچر.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">به EZ General خوش آمدید</string>
@@ -811,4 +811,13 @@
     <string name="welcome_skip">رد کردن</string>
     <string name="welcome_start">شروع کنید</string>
     <string name="welcome_illustration_description">تصویر ویژگی‌های لانچر</string>
+    <string name="setup_folder_check_now">بررسی پوشه اکنون</string>
+    <string name="mods_profile_save">ذخیره نمایه</string>
+    <string name="mods_profile_load">بارگذاری نمایه</string>
+    <string name="mods_profile_delete">حذف نمایه</string>
+    <string name="mods_profile_saved">نمایه ذخیره شد</string>
+    <string name="mods_profile_loaded">نمایه بارگذاری شد</string>
+    <string name="mods_profile_invalid">نامی حداکثر ۴۰ نویسه وارد کنید.</string>
+    <string name="mods_profile_empty">هیچ نمایه ذخیره‌شده‌ای وجود ندارد.</string>
+    <string name="mods_profile_delete_confirm">این نمایه حذف شود؟</string>
 </resources>

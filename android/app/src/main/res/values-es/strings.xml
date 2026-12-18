@@ -793,7 +793,7 @@
     <string name="settings_backup_restored">Copia restaurada correctamente.</string>
     <string name="settings_backup_failed">Error en la copia: %1$s</string>
     <string name="settings_backup_restore_confirm">La restauración sobrescribirá los datos de juego coincidentes. ¿Continuar?</string>
-    <string name="settings_backup_desc">Crea y restaura archivos ZIP con los datos del juego</string>
+    <string name="settings_backup_desc">Crear y restaurar copias ZIP de los datos del juego y la configuración del lanzador.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Te damos la bienvenida a EZ General</string>
@@ -812,4 +812,13 @@
     <string name="welcome_skip">Omitir</string>
     <string name="welcome_start">Comenzar</string>
     <string name="welcome_illustration_description">Ilustración de las funciones del launcher</string>
+    <string name="setup_folder_check_now">Comprobar carpeta ahora</string>
+    <string name="mods_profile_save">Guardar perfil</string>
+    <string name="mods_profile_load">Cargar perfil</string>
+    <string name="mods_profile_delete">Eliminar perfil</string>
+    <string name="mods_profile_saved">Perfil guardado</string>
+    <string name="mods_profile_loaded">Perfil cargado</string>
+    <string name="mods_profile_invalid">Introduce un nombre de hasta 40 caracteres.</string>
+    <string name="mods_profile_empty">No hay perfiles guardados.</string>
+    <string name="mods_profile_delete_confirm">¿Eliminar este perfil?</string>
 </resources>

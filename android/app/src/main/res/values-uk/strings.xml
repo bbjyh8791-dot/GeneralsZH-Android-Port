@@ -778,7 +778,7 @@
     <string name="settings_backup_restored">Резервну копію відновлено.</string>
     <string name="settings_backup_failed">Помилка операції: %1$s</string>
     <string name="settings_backup_restore_confirm">Відновлення замінить відповідні ігрові дані. Продовжити?</string>
-    <string name="settings_backup_desc">Створення та відновлення ZIP-файлів з ігровими даними</string>
+    <string name="settings_backup_desc">Створення та відновлення ZIP-копій даних гри й налаштувань лаунчера.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Ласкаво просимо до EZ General</string>
@@ -797,4 +797,13 @@
     <string name="welcome_skip">Пропустити</string>
     <string name="welcome_start">Почати</string>
     <string name="welcome_illustration_description">Ілюстрація можливостей лаунчера</string>
+    <string name="setup_folder_check_now">Перевірити теку</string>
+    <string name="mods_profile_save">Зберегти профіль</string>
+    <string name="mods_profile_load">Завантажити профіль</string>
+    <string name="mods_profile_delete">Видалити профіль</string>
+    <string name="mods_profile_saved">Профіль збережено</string>
+    <string name="mods_profile_loaded">Профіль завантажено</string>
+    <string name="mods_profile_invalid">Введіть назву до 40 символів.</string>
+    <string name="mods_profile_empty">Немає збережених профілів.</string>
+    <string name="mods_profile_delete_confirm">Видалити цей профіль?</string>
 </resources>

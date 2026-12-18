@@ -792,7 +792,7 @@
     <string name="settings_backup_restored">백업이 복원되었습니다.</string>
     <string name="settings_backup_failed">백업 작업 실패: %1$s</string>
     <string name="settings_backup_restore_confirm">복원하면 일치하는 게임 데이터가 덮어써집니다. 계속할까요?</string>
-    <string name="settings_backup_desc">게임 데이터가 포함된 ZIP 파일을 만들고 복원합니다</string>
+    <string name="settings_backup_desc">게임 데이터와 런처 설정을 ZIP 파일로 백업하고 복원합니다.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">EZ General에 오신 것을 환영합니다</string>
@@ -811,4 +811,13 @@
     <string name="welcome_skip">건너뛰기</string>
     <string name="welcome_start">시작하기</string>
     <string name="welcome_illustration_description">런처 기능 일러스트</string>
+    <string name="setup_folder_check_now">폴더 지금 검사</string>
+    <string name="mods_profile_save">프로필 저장</string>
+    <string name="mods_profile_load">프로필 불러오기</string>
+    <string name="mods_profile_delete">프로필 삭제</string>
+    <string name="mods_profile_saved">프로필 저장됨</string>
+    <string name="mods_profile_loaded">프로필 불러옴</string>
+    <string name="mods_profile_invalid">최대 40자 이름을 입력하세요.</string>
+    <string name="mods_profile_empty">저장된 프로필이 없습니다.</string>
+    <string name="mods_profile_delete_confirm">이 프로필을 삭제할까요?</string>
 </resources>

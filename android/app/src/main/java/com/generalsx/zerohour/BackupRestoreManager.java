@@ -15,9 +15,16 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-/** Creates and restores a portable ZIP of player-owned game data only. */
+/** Creates and restores portable ZIP backups of player data and allowlisted launcher settings. */
 final class BackupRestoreManager {
-    private static final String MAGIC = "GENERALSZH_BACKUP_V1";
+    private static final String MAGIC = "GENERALSZH_BACKUP_V2";
+    private static final String LEGACY_MAGIC = "GENERALSZH_BACKUP_V1";
+    private static final String SETTINGS_ENTRY = "launcher/settings.json";
+    private static final String[] BACKED_UP_SETTINGS = {
+        "language_tag", "game_text_token", "launcher_theme_mode", "launcher_theme_color",
+        "game", "game_path", "game_path_generals", "base_generals_path", "sim_hz",
+        "skip_intro", "mods_order", "mods_order_generals", "mods_profiles", "mods_profiles_generals"
+    };
     private static final int MAX_ENTRIES = 100000;
     private static final long MAX_UNCOMPRESSED = 2L * 1024 * 1024 * 1024;
     private BackupRestoreManager() { }
@@ -30,6 +37,7 @@ final class BackupRestoreManager {
             addGameData(zip, "zero_hour", DataPackInstaller.userDataDir());
             File controls = new File(context.getFilesDir(), SetupActivity.CONTROL_SCHEME_FILE);
             if (controls.isFile()) addFile(zip, "launcher/control_scheme", controls);
+            addBytes(zip, SETTINGS_ENTRY, exportSettings(context));
             zip.finish();
         }
     }
@@ -64,6 +72,57 @@ final class BackupRestoreManager {
         zip.closeEntry();
     }
 
+    private static void addBytes(ZipOutputStream zip, String name, byte[] value) throws IOException {
+        zip.putNextEntry(new ZipEntry(name));
+        zip.write(value);
+        zip.closeEntry();
+    }
+
+    private static byte[] exportSettings(Context context) throws IOException {
+        android.content.SharedPreferences prefs = context.getSharedPreferences(
+            SetupActivity.PREFS_NAME, Context.MODE_PRIVATE);
+        org.json.JSONObject settings = new org.json.JSONObject();
+        try {
+            java.util.Map<String, ?> all = prefs.getAll();
+            for (String key : BACKED_UP_SETTINGS) {
+                Object value = all.get(key);
+                if (value instanceof String || value instanceof Boolean
+                        || value instanceof Integer || value instanceof Long || value instanceof Float) {
+                    settings.put(key, value);
+                }
+            }
+            return settings.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        } catch (org.json.JSONException e) {
+            throw new IOException("Cannot encode launcher settings", e);
+        }
+    }
+
+    private static void restoreSettings(Context context, File staged) throws IOException {
+        if (!staged.isFile()) return;
+        if (staged.length() > 1024 * 1024) throw new IOException("Launcher settings backup is too large");
+        try (InputStream in = new FileInputStream(staged);
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096]; int n;
+            while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
+            org.json.JSONObject settings = new org.json.JSONObject(
+                new String(out.toByteArray(), java.nio.charset.StandardCharsets.UTF_8));
+            android.content.SharedPreferences.Editor edit = context.getSharedPreferences(
+                SetupActivity.PREFS_NAME, Context.MODE_PRIVATE).edit();
+            for (String key : BACKED_UP_SETTINGS) {
+                if (!settings.has(key)) continue;
+                Object value = settings.get(key);
+                if (value instanceof String) edit.putString(key, (String) value);
+                else if (value instanceof Boolean) edit.putBoolean(key, (Boolean) value);
+                else if (value instanceof Integer) edit.putInt(key, (Integer) value);
+                else if (value instanceof Long) edit.putLong(key, (Long) value);
+                else if (value instanceof Double) edit.putFloat(key, ((Double) value).floatValue());
+            }
+            edit.apply();
+        } catch (org.json.JSONException e) {
+            throw new IOException("Launcher settings in this backup are invalid", e);
+        }
+    }
+
     private static void putBytes(ZipOutputStream zip, String name, String value) throws IOException {
         zip.putNextEntry(new ZipEntry(name));
         zip.write(value.getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -86,7 +145,8 @@ final class BackupRestoreManager {
                     if (!isAllowed(name)) throw new IOException("Unsupported backup entry: " + name);
                     if (name.equals("backup-info.txt")) {
                         byte[] bytes = readLimited(zip, 256);
-                        hasManifest = MAGIC.equals(new String(bytes, java.nio.charset.StandardCharsets.UTF_8).trim());
+                        String magic = new String(bytes, java.nio.charset.StandardCharsets.UTF_8).trim();
+                        hasManifest = MAGIC.equals(magic) || LEGACY_MAGIC.equals(magic);
                         if (!hasManifest) throw new IOException("This ZIP is not a compatible GeneralsZH backup");
                         continue;
                     }
@@ -112,6 +172,7 @@ final class BackupRestoreManager {
             applyGameData(staging, "zero_hour", DataPackInstaller.userDataDir());
             File control = new File(staging, "launcher/control_scheme");
             if (control.isFile()) copy(control, new File(context.getFilesDir(), SetupActivity.CONTROL_SCHEME_FILE));
+            restoreSettings(context, new File(staging, SETTINGS_ENTRY));
         } finally {
             deleteTree(staging);
         }
@@ -132,7 +193,8 @@ final class BackupRestoreManager {
         for (String part : name.split("/")) {
             if (part.isEmpty() || part.equals(".") || part.equals("..")) return false;
         }
-        if (name.equals("backup-info.txt") || name.equals("launcher/control_scheme")) return true;
+        if (name.equals("backup-info.txt") || name.equals("launcher/control_scheme")
+                || name.equals(SETTINGS_ENTRY)) return true;
         String[] roots = {"generals/", "zero_hour/"};
         for (String root : roots) {
             if (!name.startsWith(root)) continue;

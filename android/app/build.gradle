@@ -81,8 +81,8 @@ android {
         // already on your device.
         // The last successful CI test APK used versionCode 101010. Increment
         // it for the first tagged public release so it installs as an update.
-        versionCode (project.hasProperty('androidVersionCode') ? (project.androidVersionCode as Integer) : 101011)
-        versionName (project.hasProperty('androidVersionName') ? project.androidVersionName : '2.1.0')
+        versionCode (project.hasProperty('androidVersionCode') ? (project.androidVersionCode as Integer) : 101012)
+        versionName (project.hasProperty('androidVersionName') ? project.androidVersionName : '1.1')
         ndk {
             abiFilters 'arm64-v8a'
         }

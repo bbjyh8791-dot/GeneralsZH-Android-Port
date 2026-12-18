@@ -778,7 +778,7 @@
     <string name="settings_backup_restored">备份恢复成功。</string>
     <string name="settings_backup_failed">备份操作失败：%1$s</string>
     <string name="settings_backup_restore_confirm">恢复将覆盖匹配的游戏数据。是否继续？</string>
-    <string name="settings_backup_desc">创建和恢复包含游戏数据的 ZIP 文件</string>
+    <string name="settings_backup_desc">创建和恢复包含游戏数据及启动器设置的 ZIP 备份。</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">欢迎使用 EZ General</string>
@@ -797,4 +797,13 @@
     <string name="welcome_skip">跳过</string>
     <string name="welcome_start">开始使用</string>
     <string name="welcome_illustration_description">启动器功能插图</string>
+    <string name="setup_folder_check_now">立即检查文件夹</string>
+    <string name="mods_profile_save">保存配置</string>
+    <string name="mods_profile_load">加载配置</string>
+    <string name="mods_profile_delete">删除配置</string>
+    <string name="mods_profile_saved">配置已保存</string>
+    <string name="mods_profile_loaded">配置已加载</string>
+    <string name="mods_profile_invalid">请输入不超过 40 个字符的名称。</string>
+    <string name="mods_profile_empty">没有已保存的配置。</string>
+    <string name="mods_profile_delete_confirm">确定删除此配置吗？</string>
 </resources>

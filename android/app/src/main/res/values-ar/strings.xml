@@ -792,7 +792,7 @@
     <string name="settings_backup_restored">تمت استعادة النسخة الاحتياطية بنجاح.</string>
     <string name="settings_backup_failed">فشلت عملية النسخ الاحتياطي: %1$s</string>
     <string name="settings_backup_restore_confirm">ستؤدي الاستعادة إلى استبدال الملفات المطابقة من الخرائط والإعادات والحفظ وإعدادات اللعبة وتخطيط الأزرار. هل تريد المتابعة؟</string>
-    <string name="settings_backup_desc">إنشاء واستعادة ملفات ZIP التي تضم بيانات ألعابك</string>
+    <string name="settings_backup_desc">إنشاء واستعادة نسخ ZIP احتياطية لبيانات اللعبة وإعدادات اللانشر.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">أهلاً بك في EZ General</string>
@@ -811,4 +811,13 @@
     <string name="welcome_skip">تخطي</string>
     <string name="welcome_start">ابدأ الآن</string>
     <string name="welcome_illustration_description">رسم توضيحي لميزات اللانشر</string>
+    <string name="setup_folder_check_now">افحص المجلد الآن</string>
+    <string name="mods_profile_save">حفظ التشكيلة</string>
+    <string name="mods_profile_load">تحميل التشكيلة</string>
+    <string name="mods_profile_delete">حذف التشكيلة</string>
+    <string name="mods_profile_saved">تم حفظ التشكيلة</string>
+    <string name="mods_profile_loaded">تم تحميل التشكيلة</string>
+    <string name="mods_profile_invalid">أدخل اسماً لا يتجاوز 40 حرفاً.</string>
+    <string name="mods_profile_empty">لا توجد تشكيلات محفوظة.</string>
+    <string name="mods_profile_delete_confirm">هل تريد حذف هذه التشكيلة؟</string>
 </resources>

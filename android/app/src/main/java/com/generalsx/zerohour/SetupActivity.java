@@ -709,6 +709,8 @@ public class SetupActivity extends Activity {
         statusPanel.setCornerRadius(UiKit.dp(this, 14));
         statusText.setBackground(statusPanel);
         buildDataSourcesRow(overview, generals);
+        UiKit.button(overview, UiKit.BTN_TONAL, R.drawable.ic_gzh_check,
+            getString(R.string.setup_folder_check_now), this::showGameFolderCheck);
 
         LinearLayout actions = UiKit.card(page);
         UiKit.sectionHeader(actions, R.drawable.ic_gzh_wrench,
@@ -732,6 +734,32 @@ public class SetupActivity extends Activity {
             UiKit.button(actions, UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
                 getString(R.string.setup_button_clear_base_generals), this::onClearBaseGeneralsFolder);
         }
+    }
+
+    // GeneralsX @feature Android port 18/12/2026 Re-run the same integrity checks used
+    // before Play and show the result on demand, without forcing a folder re-selection.
+    private void showGameFolderCheck() {
+        refreshStatus();
+        String path = getSavedGamePath();
+        String report;
+        if (path == null || path.trim().isEmpty()) {
+            report = getString(R.string.setup_status_folder_not_set);
+        } else {
+            File dir = new File(path);
+            if (!isValidGameFolder(dir, getSelectedGame(this))) {
+                report = invalidFolderMessage(dir).trim();
+            } else {
+                java.util.List<String> issues = findGameFolderIntegrityIssues(dir);
+                report = issues.isEmpty()
+                    ? getString(R.string.setup_status_folder_valid)
+                    : getString(R.string.setup_status_folder_incomplete, joinLines(issues));
+            }
+        }
+        new android.app.AlertDialog.Builder(this)
+            .setTitle(R.string.setup_folder_check_now)
+            .setMessage(report)
+            .setPositiveButton(android.R.string.ok, null)
+            .show();
     }
 
     // Shows which shared game archives the selected title can use.
@@ -896,6 +924,15 @@ public class SetupActivity extends Activity {
     private void buildLauncherSupportSection(LinearLayout page) {
         // Keep contact and update-channel links, but never show the remote donation/support card.
         // About information remains available in Launcher Information.
+        LinearLayout intro = UiKit.card(page);
+        UiKit.sectionHeader(intro, R.drawable.ic_gzh_doc,
+            getString(R.string.setup_card_how_it_works), false);
+        UiKit.button(intro, UiKit.BTN_TONAL, R.drawable.ic_gzh_refresh,
+            getString(R.string.setup_card_how_it_works), () -> {
+                Intent replay = new Intent(this, WelcomeActivity.class);
+                replay.putExtra(WelcomeActivity.EXTRA_REPLAY, true);
+                startActivity(replay);
+            });
         buildContactSection(page);
     }
     // Contact and problem reporting.
@@ -4888,9 +4925,22 @@ public class SetupActivity extends Activity {
                 if (result == null) {
                     Toast.makeText(this, restore ? R.string.settings_backup_restored : R.string.settings_backup_created,
                         Toast.LENGTH_LONG).show();
+                    if (restore) {
+                        // Reapply restored language/theme and refresh the selected game and paths.
+                        recreate();
+                    }
                 } else {
-                    Toast.makeText(this, getString(R.string.settings_backup_failed, String.valueOf(result.getMessage())),
-                        Toast.LENGTH_LONG).show();
+                    String detail = String.valueOf(result.getMessage());
+                    String guidance = (result instanceof SecurityException
+                            || detail.toLowerCase(java.util.Locale.ROOT).contains("permission")
+                            || detail.toLowerCase(java.util.Locale.ROOT).contains("denied"))
+                        ? getString(R.string.setup_status_no_storage_access) + "\n\n" + detail
+                        : getString(R.string.settings_backup_failed, detail);
+                    new android.app.AlertDialog.Builder(this)
+                        .setTitle(restore ? R.string.settings_backup_restore : R.string.settings_backup_create)
+                        .setMessage(guidance)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
                 }
             });
         }, restore ? "gzh-backup-restore" : "gzh-backup-create").start();

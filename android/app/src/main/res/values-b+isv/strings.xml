@@ -792,7 +792,7 @@
     <string name="settings_backup_restored">Backup restored successfully.</string>
     <string name="settings_backup_failed">Backup operation failed: %1$s</string>
     <string name="settings_backup_restore_confirm">Restoring will overwrite matching game data. Continue?</string>
-    <string name="settings_backup_desc">Create and restore ZIP files containing your game data</string>
+    <string name="settings_backup_desc">Stvoriti i obnoviti ZIP rezervne kopije igralnyh dat i nastavenij launcheru.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Dobrodošly v EZ General</string>
@@ -811,4 +811,13 @@
     <string name="welcome_skip">Preskočiti</string>
     <string name="welcome_start">Početi</string>
     <string name="welcome_illustration_description">Ilustracija funkcij lansera</string>
+    <string name="setup_folder_check_now">Preveri papku nyně</string>
+    <string name="mods_profile_save">Uloži profil</string>
+    <string name="mods_profile_load">Načitaj profil</string>
+    <string name="mods_profile_delete">Smaži profil</string>
+    <string name="mods_profile_saved">Profil je uložen</string>
+    <string name="mods_profile_loaded">Profil je načitan</string>
+    <string name="mods_profile_invalid">Vpiši ime do 40 znakov.</string>
+    <string name="mods_profile_empty">Nema uloženih profilov.</string>
+    <string name="mods_profile_delete_confirm">Smažiti sej profil?</string>
 </resources>

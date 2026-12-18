@@ -23,6 +23,9 @@ import android.widget.TextView;
 public final class WelcomeActivity extends Activity {
     private static final String PREFS = "generalszh_setup";
     private static final String PREF_COMPLETED = "welcome_completed";
+    private static final String PREF_PAGE = "welcome_page";
+    private static final String STATE_PAGE = "welcome_page_state";
+    static final String EXTRA_REPLAY = "replay_welcome";
     private static final int PAGE_COUNT = 6;
 
     private int page;
@@ -61,9 +64,24 @@ public final class WelcomeActivity extends Activity {
         getWindow().setNavigationBarColor(background);
         getWindow().getDecorView().setSystemUiVisibility(0);
 
+        if (getIntent().getBooleanExtra(EXTRA_REPLAY, false)) {
+            page = 0;
+        } else if (state != null) {
+            page = Math.max(0, Math.min(PAGE_COUNT - 1, state.getInt(STATE_PAGE, 0)));
+        } else {
+            page = Math.max(0, Math.min(PAGE_COUNT - 1,
+                getSharedPreferences(PREFS, MODE_PRIVATE).getInt(PREF_PAGE, 0)));
+        }
         buildLayout();
         renderPage(false);
         InsetUtil.applySafeInsets(root);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putInt(STATE_PAGE, page);
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(PREF_PAGE, page).apply();
+        super.onSaveInstanceState(outState);
     }
 
     @Override
@@ -177,6 +195,7 @@ public final class WelcomeActivity extends Activity {
             return;
         }
         page++;
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(PREF_PAGE, page).apply();
         renderPage(true);
     }
 
@@ -231,8 +250,10 @@ public final class WelcomeActivity extends Activity {
 
     private void finishWelcome() {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-            .putBoolean(PREF_COMPLETED, true).apply();
-        startActivity(new Intent(this, SetupActivity.class));
+            .putBoolean(PREF_COMPLETED, true).remove(PREF_PAGE).apply();
+        if (!getIntent().getBooleanExtra(EXTRA_REPLAY, false)) {
+            startActivity(new Intent(this, SetupActivity.class));
+        }
         finish();
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }

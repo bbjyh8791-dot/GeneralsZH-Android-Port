@@ -793,7 +793,7 @@
     <string name="settings_backup_restored">Sicherung erfolgreich wiederhergestellt.</string>
     <string name="settings_backup_failed">Sicherung fehlgeschlagen: %1$s</string>
     <string name="settings_backup_restore_confirm">Beim Wiederherstellen werden passende Spieldaten überschrieben. Fortfahren?</string>
-    <string name="settings_backup_desc">ZIP-Dateien mit deinen Spieldaten erstellen und wiederherstellen</string>
+    <string name="settings_backup_desc">ZIP-Sicherungen mit Spieldaten und Launcher-Einstellungen erstellen und wiederherstellen.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Willkommen bei EZ General</string>
@@ -810,6 +810,15 @@
     <string name="welcome_desc_6">Verwalte den Spielordner und prüfe die Dateien vor dem Start.</string>
     <string name="welcome_next">Weiter</string>
     <string name="welcome_skip">Überspringen</string>
-    <string name="welcome_start">Los geht\\'s</string>
+    <string name="welcome_start">Los geht\'s</string>
     <string name="welcome_illustration_description">Illustration der Launcher-Funktionen</string>
+    <string name="setup_folder_check_now">Ordner jetzt prüfen</string>
+    <string name="mods_profile_save">Profil speichern</string>
+    <string name="mods_profile_load">Profil laden</string>
+    <string name="mods_profile_delete">Profil löschen</string>
+    <string name="mods_profile_saved">Profil gespeichert</string>
+    <string name="mods_profile_loaded">Profil geladen</string>
+    <string name="mods_profile_invalid">Gib einen Namen mit höchstens 40 Zeichen ein.</string>
+    <string name="mods_profile_empty">Keine gespeicherten Profile.</string>
+    <string name="mods_profile_delete_confirm">Dieses Profil löschen?</string>
 </resources>
