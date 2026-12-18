@@ -15,7 +15,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-/** Creates and restores a portable ZIP of player-owned game data only. */
+/** Creates and restores portable ZIP backups of player data and allowlisted launcher settings. */
 final class BackupRestoreManager {
     private static final String MAGIC = "GENERALSZH_BACKUP_V2";
     private static final String LEGACY_MAGIC = "GENERALSZH_BACKUP_V1";
