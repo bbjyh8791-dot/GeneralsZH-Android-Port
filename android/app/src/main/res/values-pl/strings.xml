@@ -792,7 +792,7 @@
     <string name="settings_backup_restored">Kopia została przywrócona.</string>
     <string name="settings_backup_failed">Niepowodzenie operacji: %1$s</string>
     <string name="settings_backup_restore_confirm">Przywracanie zastąpi pasujące dane gry. Kontynuować?</string>
-    <string name="settings_backup_desc">Twórz i przywracaj pliki ZIP z danymi gry</string>
+    <string name="settings_backup_desc">Twórz i przywracaj kopie ZIP danych gry oraz ustawień launchera.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Witamy w EZ General</string>
