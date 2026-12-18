@@ -811,4 +811,13 @@
     <string name="welcome_skip">Pomiń</string>
     <string name="welcome_start">Rozpocznij</string>
     <string name="welcome_illustration_description">Ilustracja funkcji launchera</string>
+    <string name="setup_folder_check_now">Sprawdź folder</string>
+    <string name="mods_profile_save">Zapisz profil</string>
+    <string name="mods_profile_load">Wczytaj profil</string>
+    <string name="mods_profile_delete">Usuń profil</string>
+    <string name="mods_profile_saved">Profil zapisany</string>
+    <string name="mods_profile_loaded">Profil wczytany</string>
+    <string name="mods_profile_invalid">Wpisz nazwę do 40 znaków.</string>
+    <string name="mods_profile_empty">Brak zapisanych profili.</string>
+    <string name="mods_profile_delete_confirm">Usunąć ten profil?</string>
 </resources>
