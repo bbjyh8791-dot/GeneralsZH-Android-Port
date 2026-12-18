@@ -117,7 +117,7 @@ public final class WelcomeActivity extends Activity {
         content.addView(illustration, artLp);
 
         title = new TextView(this);
-        title.setTextColor(primaryText);
+        title.setTextColor(accent);
         title.setTextSize(25);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
