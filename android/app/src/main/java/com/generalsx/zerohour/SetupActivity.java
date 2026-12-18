@@ -185,6 +185,7 @@ public class SetupActivity extends Activity {
     private static final String ZERO_HOUR_ONLY_FILE = "INIZH.big";
 
     private TextView statusText;
+    private TextView gameFolderPathView;
     private TextView homeFileStatusView;
 
     @Override
@@ -697,20 +698,34 @@ public class SetupActivity extends Activity {
             getString(R.string.setup_card_game_folder), false);
         UiKit.supporting(overview, getString(R.string.setup_folder_details_hint));
 
+        // Keep the full path in its own selectable, monospaced panel so long
+        // Android storage paths remain readable and are not mixed with diagnostics.
+        gameFolderPathView = UiKit.body(overview, null);
+        gameFolderPathView.setTextIsSelectable(true);
+        gameFolderPathView.setTextSize(12);
+        gameFolderPathView.setTypeface(Typeface.MONOSPACE);
+        gameFolderPathView.setLineSpacing(UiKit.dp(this, 2), 1.12f);
+        gameFolderPathView.setPadding(UiKit.dp(this, 14), UiKit.dp(this, 12),
+            UiKit.dp(this, 14), UiKit.dp(this, 12));
+        gameFolderPathView.setTextColor(UiKit.color(this, R.color.gzh_on_surface));
+        android.graphics.drawable.GradientDrawable pathPanel =
+            new android.graphics.drawable.GradientDrawable();
+        pathPanel.setColor(UiKit.color(this, R.color.gzh_surface_container_high));
+        pathPanel.setCornerRadius(UiKit.dp(this, 14));
+        gameFolderPathView.setBackground(pathPanel);
+
         statusText = UiKit.body(overview, null);
         statusText.setTextIsSelectable(true);
         statusText.setTextSize(13);
         statusText.setLineSpacing(UiKit.dp(this, 2), 1.08f);
-        statusText.setPadding(UiKit.dp(this, 12), UiKit.dp(this, 10),
-            UiKit.dp(this, 12), UiKit.dp(this, 10));
+        statusText.setPadding(UiKit.dp(this, 14), UiKit.dp(this, 12),
+            UiKit.dp(this, 14), UiKit.dp(this, 12));
         android.graphics.drawable.GradientDrawable statusPanel =
             new android.graphics.drawable.GradientDrawable();
-        statusPanel.setColor(UiKit.color(this, R.color.gzh_surface_container_high));
+        statusPanel.setColor(UiKit.color(this, R.color.gzh_surface_container_low));
         statusPanel.setCornerRadius(UiKit.dp(this, 14));
         statusText.setBackground(statusPanel);
         buildDataSourcesRow(overview, generals);
-        UiKit.button(overview, UiKit.BTN_TONAL, R.drawable.ic_gzh_check,
-            getString(R.string.setup_folder_check_now), this::showGameFolderCheck);
 
         LinearLayout actions = UiKit.card(page);
         UiKit.sectionHeader(actions, R.drawable.ic_gzh_wrench,
@@ -3514,17 +3529,21 @@ public class SetupActivity extends Activity {
         if (statusText == null) {
             return;  // the current page has no status line (see showTab())
         }
+
         String path = getSavedGamePath();
+        if (gameFolderPathView != null) {
+            gameFolderPathView.setText(path == null
+                ? getString(R.string.setup_status_folder_not_set)
+                : getString(R.string.setup_status_folder_line, path));
+        }
+
         SpannableStringBuilder sb = new SpannableStringBuilder();
         if (path == null) {
             sb.append(getString(R.string.setup_status_folder_not_set));
         } else {
             File dir = new File(path);
-            boolean valid = isValidGameFolder(dir, getSelectedGame(this));
-            sb.append(getString(R.string.setup_status_folder_line, path));
-            int statusStart = sb.length();
             int statusColorRes;
-            if (!valid) {
+            if (!isValidGameFolder(dir, getSelectedGame(this))) {
                 sb.append(invalidFolderMessage(dir));
                 statusColorRes = R.color.gzh_status_error;
             } else {
@@ -3537,20 +3556,16 @@ public class SetupActivity extends Activity {
                     statusColorRes = R.color.gzh_status_error;
                 }
             }
-            int statusEnd = sb.length();
             sb.setSpan(new ForegroundColorSpan(UiKit.color(this, statusColorRes)),
-                statusStart, statusEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            sb.setSpan(new StyleSpan(Typeface.BOLD), statusStart, statusEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            sb.setSpan(new UnderlineSpan(), statusStart, statusEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.setSpan(new StyleSpan(Typeface.BOLD), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
 
             // Only worth a line when it is actually set: an absent optional
             // setting does not need to occupy space on the screen.
             final String basePath = getBaseGeneralsPath();
-            if (basePath != null && !isGeneralsSelected(this)) {
+            if ( basePath != null && !isGeneralsSelected(this)) {
                 sb.append(getString(R.string.setup_status_base_generals_line, basePath));
             }
-            // GeneralsX @bugfix Android port 25/10/2026 Said here, where Play is, and not only when a
-            // download fails: without it the game cannot save either (see hasStorageAccess).
             if (!hasStorageAccess(this)) {
                 sb.append("\n\n");
                 int warnStart = sb.length();
@@ -3559,11 +3574,7 @@ public class SetupActivity extends Activity {
                     warnStart, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
-        // GeneralsX @feature Android port launcher-ui-2026 08/09/2026 The
-        // "your logs live in private storage" paragraph used to be glued to
-        // the end of this verdict, burying it. It now labels the View Logs
-        // row on the Tools page (buildLogsSection()), where it is actually
-        // about to be acted on.
+
         int end = sb.length();
         while (end > 0 && Character.isWhitespace(sb.charAt(end - 1))) {
             end--;
