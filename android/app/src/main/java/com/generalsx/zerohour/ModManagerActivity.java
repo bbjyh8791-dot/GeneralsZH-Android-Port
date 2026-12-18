@@ -240,13 +240,15 @@ public class ModManagerActivity extends Activity {
         LinearLayout intro = UiKit.card(list);
         UiKit.sectionHeader(intro, R.drawable.ic_gzh_sliders, getString(R.string.mods_order_title), false);
         UiKit.supporting(intro, getString(R.string.mods_order_help));
-        LinearLayout profileActions = new LinearLayout(this);
-        profileActions.setOrientation(LinearLayout.HORIZONTAL);
-        UiKit.button(profileActions, UiKit.BTN_TONAL, R.drawable.ic_gzh_download,
-            getString(R.string.mods_profile_save), this::promptSaveProfile);
-        UiKit.button(profileActions, UiKit.BTN_OUTLINE, R.drawable.ic_gzh_refresh,
-            getString(R.string.mods_profile_load), this::showProfiles);
-        intro.addView(profileActions);
+        LinearLayout profileActions = UiKit.buttonRow(intro);
+        com.google.android.material.button.MaterialButton saveProfileButton =
+            UiKit.button(profileActions, UiKit.BTN_TONAL, R.drawable.ic_gzh_download,
+                getString(R.string.mods_profile_save), this::promptSaveProfile);
+        com.google.android.material.button.MaterialButton loadProfileButton =
+            UiKit.button(profileActions, UiKit.BTN_OUTLINE, R.drawable.ic_gzh_refresh,
+                getString(R.string.mods_profile_load), this::showProfiles);
+        UiKit.share(saveProfileButton, true);
+        UiKit.share(loadProfileButton, false);
 
         boolean anyEnabled = false, anyIni = false;
         for (ModManager.Mod mod : mods) {
