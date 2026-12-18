@@ -2,6 +2,7 @@ package com.generalsx.zerohour;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.Context;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -19,10 +20,17 @@ public final class LauncherSplashActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean handedOff;
 
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(LocaleHelper.wrap(base));
+    }
+
     private final Runnable openLauncher = () -> {
         if (isFinishing() || isDestroyed() || handedOff) return;
         handedOff = true;
-        startActivity(new Intent(this, SetupActivity.class));
+        boolean welcomeCompleted = getSharedPreferences("generalszh_setup", MODE_PRIVATE)
+            .getBoolean("welcome_completed", false);
+        startActivity(new Intent(this, welcomeCompleted ? SetupActivity.class : WelcomeActivity.class));
         finish();
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     };
