@@ -593,6 +593,7 @@ public class SetupActivity extends Activity {
     /** Forgets every page-scoped view so a stale one is never written to. */
     private void clearPageReferences() {
         statusText = null;
+        gameFolderPathView = null;
         homeFileStatusView = null;
         onlineStatusView = null;
         updatesStatusView = null;
@@ -749,32 +750,6 @@ public class SetupActivity extends Activity {
             UiKit.button(actions, UiKit.BTN_DANGER, R.drawable.ic_gzh_broom,
                 getString(R.string.setup_button_clear_base_generals), this::onClearBaseGeneralsFolder);
         }
-    }
-
-    // GeneralsX @feature Android port 18/12/2026 Re-run the same integrity checks used
-    // before Play and show the result on demand, without forcing a folder re-selection.
-    private void showGameFolderCheck() {
-        refreshStatus();
-        String path = getSavedGamePath();
-        String report;
-        if (path == null || path.trim().isEmpty()) {
-            report = getString(R.string.setup_status_folder_not_set);
-        } else {
-            File dir = new File(path);
-            if (!isValidGameFolder(dir, getSelectedGame(this))) {
-                report = invalidFolderMessage(dir).trim();
-            } else {
-                java.util.List<String> issues = findGameFolderIntegrityIssues(dir);
-                report = issues.isEmpty()
-                    ? getString(R.string.setup_status_folder_valid)
-                    : getString(R.string.setup_status_folder_incomplete, joinLines(issues));
-            }
-        }
-        new android.app.AlertDialog.Builder(this)
-            .setTitle(R.string.setup_folder_check_now)
-            .setMessage(report)
-            .setPositiveButton(android.R.string.ok, null)
-            .show();
     }
 
     // Shows which shared game archives the selected title can use.
