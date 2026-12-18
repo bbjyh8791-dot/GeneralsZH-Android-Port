@@ -240,6 +240,13 @@ public class ModManagerActivity extends Activity {
         LinearLayout intro = UiKit.card(list);
         UiKit.sectionHeader(intro, R.drawable.ic_gzh_sliders, getString(R.string.mods_order_title), false);
         UiKit.supporting(intro, getString(R.string.mods_order_help));
+        LinearLayout profileActions = new LinearLayout(this);
+        profileActions.setOrientation(LinearLayout.HORIZONTAL);
+        UiKit.button(profileActions, UiKit.BTN_TONAL, R.drawable.ic_gzh_download,
+            getString(R.string.mods_profile_save), this::promptSaveProfile);
+        UiKit.button(profileActions, UiKit.BTN_OUTLINE, R.drawable.ic_gzh_refresh,
+            getString(R.string.mods_profile_load), this::showProfiles);
+        intro.addView(profileActions);
 
         boolean anyEnabled = false, anyIni = false;
         for (ModManager.Mod mod : mods) {
@@ -304,6 +311,60 @@ public class ModManagerActivity extends Activity {
             });
             intro.addView(search);
         }
+    }
+
+    // GeneralsX @feature Android port 18/12/2026 Profiles snapshot mod order and
+    // switches so players can swap between named combinations without toggling each mod.
+    private void promptSaveProfile() {
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint(R.string.mods_profile_save);
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.mods_profile_save)
+            .setView(input)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                if (ModManager.saveProfile(this, input.getText().toString())) {
+                    Toast.makeText(this, R.string.mods_profile_saved, Toast.LENGTH_SHORT).show();
+                    render();
+                } else {
+                    Toast.makeText(this, R.string.mods_profile_invalid, Toast.LENGTH_LONG).show();
+                }
+            }).show();
+    }
+
+    private void showProfiles() {
+        List<String> names = ModManager.profileNames(this);
+        if (names.isEmpty()) {
+            Toast.makeText(this, R.string.mods_profile_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+            .setTitle(R.string.mods_profile_load)
+            .setItems(names.toArray(new CharSequence[0]), (dialog, which) -> {
+                String selected = names.get(which);
+                new AlertDialog.Builder(this)
+                    .setTitle(selected)
+                    .setItems(new CharSequence[] {
+                        getString(R.string.mods_profile_load),
+                        getString(R.string.mods_profile_delete)
+                    }, (d, action) -> {
+                        if (action == 0) {
+                            if (ModManager.applyProfile(this, selected)) {
+                                refresh();
+                                Toast.makeText(this, R.string.mods_profile_loaded, Toast.LENGTH_SHORT).show();
+                            }
+                        } else {
+                            new AlertDialog.Builder(this)
+                                .setMessage(R.string.mods_profile_delete_confirm)
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .setPositiveButton(R.string.mods_profile_delete, (confirm, w) -> {
+                                    ModManager.deleteProfile(this, selected);
+                                    render();
+                                }).show();
+                        }
+                    }).show();
+            }).show();
     }
 
     private void renderMod(int index) {
