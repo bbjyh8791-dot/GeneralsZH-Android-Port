@@ -760,7 +760,7 @@
     <string name="settings_backup_restored">Cadangan berhasil dipulihkan.</string>
     <string name="settings_backup_failed">Operasi cadangan gagal: %1$s</string>
     <string name="settings_backup_restore_confirm">Pemulihan akan menimpa data game yang cocok. Lanjutkan?</string>
-    <string name="settings_backup_desc">Buat dan pulihkan file ZIP yang berisi data game Anda</string>
+    <string name="settings_backup_desc">Buat dan pulihkan cadangan ZIP untuk data game dan pengaturan peluncur.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Selamat datang di EZ General</string>
