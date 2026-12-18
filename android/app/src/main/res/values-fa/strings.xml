@@ -793,4 +793,22 @@
     <string name="settings_backup_failed">عملیات پشتیبان‌گیری ناموفق بود: %1$s</string>
     <string name="settings_backup_restore_confirm">بازیابی، داده‌های بازیِ همسان را بازنویسی می‌کند. ادامه می‌دهید؟</string>
     <string name="settings_backup_desc">ایجاد و بازیابی فایل‌های ZIP شامل داده‌های بازی</string>
+    <!-- EZ General first-run welcome flow -->
+    <string name="welcome_brand">EZ GENERAL</string>
+    <string name="welcome_title_1">به EZ General خوش آمدید</string>
+    <string name="welcome_desc_1">تجربه‌ای تازه از Generals Zero Hour، طراحی‌شده برای گوشی اندرویدی شما.</string>
+    <string name="welcome_title_2">به میدان نبرد بازگردید</string>
+    <string name="welcome_desc_2">از Command &amp; Conquer Generals: Zero Hour روی گوشی خود لذت ببرید.</string>
+    <string name="welcome_title_3">به سبک خودتان بازی کنید</string>
+    <string name="welcome_desc_3">کنترل‌های لمسی، موقعیت، اندازه و شفافیت آن‌ها را تنظیم کنید.</string>
+    <string name="welcome_title_4">آن را مطابق سلیقه خود کنید</string>
+    <string name="welcome_desc_4">رنگ‌ها و پوسته دلخواه لانچر را انتخاب کنید.</string>
+    <string name="welcome_title_5">بازی را تنظیم کنید</string>
+    <string name="welcome_desc_5">صدا، روشنایی و گزینه‌های موجود بازی را تنظیم کنید.</string>
+    <string name="welcome_title_6">همه‌چیز مرتب و آماده</string>
+    <string name="welcome_desc_6">پوشه بازی را مدیریت کنید و پیش از شروع، آماده‌بودن فایل‌ها را بررسی کنید.</string>
+    <string name="welcome_next">بعدی</string>
+    <string name="welcome_skip">رد کردن</string>
+    <string name="welcome_start">شروع کنید</string>
+    <string name="welcome_illustration_description">تصویر ویژگی‌های لانچر</string>
 </resources>
