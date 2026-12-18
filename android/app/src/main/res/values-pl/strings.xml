@@ -793,4 +793,22 @@
     <string name="settings_backup_failed">Niepowodzenie operacji: %1$s</string>
     <string name="settings_backup_restore_confirm">Przywracanie zastąpi pasujące dane gry. Kontynuować?</string>
     <string name="settings_backup_desc">Twórz i przywracaj pliki ZIP z danymi gry</string>
+    <!-- EZ General first-run welcome flow -->
+    <string name="welcome_brand">EZ GENERAL</string>
+    <string name="welcome_title_1">Witamy w EZ General</string>
+    <string name="welcome_desc_1">Nowe doświadczenie Generals Zero Hour zaprojektowane na Androida.</string>
+    <string name="welcome_title_2">Wróć na pole bitwy</string>
+    <string name="welcome_desc_2">Graj w Command &amp; Conquer Generals: Zero Hour na swoim telefonie.</string>
+    <string name="welcome_title_3">Graj po swojemu</string>
+    <string name="welcome_desc_3">Dostosuj sterowanie dotykowe, jego położenie, rozmiar i przezroczystość.</string>
+    <string name="welcome_title_4">Dopasuj wygląd do siebie</string>
+    <string name="welcome_desc_4">Wybierz ulubione kolory i motyw launchera.</string>
+    <string name="welcome_title_5">Dostosuj rozgrywkę</string>
+    <string name="welcome_desc_5">Ustaw dźwięk, jasność i dostępne opcje gry.</string>
+    <string name="welcome_title_6">Wszystko pod kontrolą</string>
+    <string name="welcome_desc_6">Zarządzaj folderem gry i sprawdzaj pliki przed uruchomieniem.</string>
+    <string name="welcome_next">Dalej</string>
+    <string name="welcome_skip">Pomiń</string>
+    <string name="welcome_start">Rozpocznij</string>
+    <string name="welcome_illustration_description">Ilustracja funkcji launchera</string>
 </resources>
