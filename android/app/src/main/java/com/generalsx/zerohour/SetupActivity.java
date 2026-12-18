@@ -1337,6 +1337,45 @@ public class SetupActivity extends Activity {
         enabled.setOnCheckedChangeListener((button, checked) ->
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit()
                 .putBoolean(PREF_SHOW_CONSTRUCTION_INDICATORS, checked).apply());
+
+        // Important multiplayer warning: this overlay can interfere with online matches.
+        String warning = "⚠  Important: Turn this feature off before playing online to avoid problems or the game closing unexpectedly.";
+        if ("ar".equals(language)) {
+            warning = "⚠  ملاحظة هامة: يُرجى إيقاف هذه الميزة قبل اللعب عبر الإنترنت لتجنّب حدوث مشاكل أو إغلاق اللعبة بشكل مفاجئ.";
+        } else if ("de".equals(language)) {
+            warning = "⚠  Wichtig: Deaktiviere diese Funktion vor Online-Spielen, um Probleme oder unerwartete Spielabbrüche zu vermeiden.";
+        } else if ("fr".equals(language)) {
+            warning = "⚠  Important : désactivez cette fonction avant de jouer en ligne afin d’éviter les problèmes ou la fermeture inattendue du jeu.";
+        } else if ("es".equals(language)) {
+            warning = "⚠  Importante: desactiva esta función antes de jugar en línea para evitar problemas o cierres inesperados del juego.";
+        } else if ("pl".equals(language)) {
+            warning = "⚠  Ważne: wyłącz tę funkcję przed grą online, aby uniknąć problemów lub nieoczekiwanego zamknięcia gry.";
+        } else if ("ru".equals(language)) {
+            warning = "⚠  Важно: отключите эту функцию перед сетевой игрой, чтобы избежать проблем или неожиданного закрытия игры.";
+        } else if ("fa".equals(language)) {
+            warning = "⚠  مهم: پیش از بازی آنلاین این قابلیت را خاموش کنید تا از بروز مشکل یا بسته‌شدن ناگهانی بازی جلوگیری شود.";
+        } else if ("ko".equals(language)) {
+            warning = "⚠  중요: 온라인 플레이 전에 이 기능을 꺼서 문제나 게임의 갑작스러운 종료를 방지하세요.";
+        } else if ("zh".equals(language)) {
+            warning = "⚠  重要提示：在线游戏前请关闭此功能，以避免出现问题或游戏意外退出。";
+        }
+
+        TextView warningView = new TextView(this);
+        warningView.setText(warning);
+        warningView.setTextColor(android.graphics.Color.rgb(255, 213, 79));
+        warningView.setTextSize(13);
+        warningView.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        warningView.setPadding(dp(12), dp(10), dp(12), dp(10));
+        warningView.setLineSpacing(dp(2), 1f);
+        GradientDrawable warningBackground = new GradientDrawable();
+        warningBackground.setColor(UiKit.color(this, R.color.gzh_surface_container_low));
+        warningBackground.setCornerRadius(dp(10));
+        warningBackground.setStroke(dp(1), UiKit.color(this, R.color.gzh_outline));
+        warningView.setBackground(warningBackground);
+        LinearLayout.LayoutParams warningParams = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        warningParams.setMargins(dp(12), dp(4), dp(12), dp(12));
+        card.addView(warningView, warningParams);
     }
 
     private static int controlSchemeIndex(boolean[] state) {
