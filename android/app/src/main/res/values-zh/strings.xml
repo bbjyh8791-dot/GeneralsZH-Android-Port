@@ -797,4 +797,13 @@
     <string name="welcome_skip">跳过</string>
     <string name="welcome_start">开始使用</string>
     <string name="welcome_illustration_description">启动器功能插图</string>
+    <string name="setup_folder_check_now">立即检查文件夹</string>
+    <string name="mods_profile_save">保存配置</string>
+    <string name="mods_profile_load">加载配置</string>
+    <string name="mods_profile_delete">删除配置</string>
+    <string name="mods_profile_saved">配置已保存</string>
+    <string name="mods_profile_loaded">配置已加载</string>
+    <string name="mods_profile_invalid">请输入不超过 40 个字符的名称。</string>
+    <string name="mods_profile_empty">没有已保存的配置。</string>
+    <string name="mods_profile_delete_confirm">确定删除此配置吗？</string>
 </resources>
