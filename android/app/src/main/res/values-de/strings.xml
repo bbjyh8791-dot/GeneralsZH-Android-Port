@@ -793,7 +793,7 @@
     <string name="settings_backup_restored">Sicherung erfolgreich wiederhergestellt.</string>
     <string name="settings_backup_failed">Sicherung fehlgeschlagen: %1$s</string>
     <string name="settings_backup_restore_confirm">Beim Wiederherstellen werden passende Spieldaten überschrieben. Fortfahren?</string>
-    <string name="settings_backup_desc">ZIP-Dateien mit deinen Spieldaten erstellen und wiederherstellen</string>
+    <string name="settings_backup_desc">ZIP-Sicherungen mit Spieldaten und Launcher-Einstellungen erstellen und wiederherstellen.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Willkommen bei EZ General</string>
