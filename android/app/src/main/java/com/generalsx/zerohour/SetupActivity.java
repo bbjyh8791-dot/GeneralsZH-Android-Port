@@ -4926,8 +4926,23 @@ public class SetupActivity extends Activity {
                     Toast.makeText(this, restore ? R.string.settings_backup_restored : R.string.settings_backup_created,
                         Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(this, getString(R.string.settings_backup_failed, String.valueOf(result.getMessage())),
-                        Toast.LENGTH_LONG).show();
+                    String detail = String.valueOf(result.getMessage());
+                    String guidance = detail;
+                    String lower = detail.toLowerCase(java.util.Locale.ROOT);
+                    if (result instanceof SecurityException || lower.contains("permission") || lower.contains("denied")) {
+                        guidance = getString(R.string.setup_status_no_storage_access) + "\\n\\n" + detail;
+                    } else if (lower.contains("space") || lower.contains("enospc")) {
+                        guidance = getString(R.string.settings_backup_failed, getString(R.string.setup_status_no_storage_access));
+                    } else if (lower.contains("compatible") || lower.contains("signature") || lower.contains("backup")) {
+                        guidance = getString(R.string.settings_backup_failed, detail);
+                    } else {
+                        guidance = getString(R.string.settings_backup_failed, detail);
+                    }
+                    new android.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.settings_backup_restore)
+                        .setMessage(guidance)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
                 }
             });
         }, restore ? "gzh-backup-restore" : "gzh-backup-create").start();
