@@ -800,4 +800,22 @@
     <string name="settings_backup_failed">Backup operation failed: %1$s</string>
     <string name="settings_backup_restore_confirm">Restoring will overwrite matching maps, replays, saves, game settings and button layout. Continue?</string>
     <string name="settings_backup_desc">Create and restore ZIP files containing your game data</string>
+    <!-- EZ General first-run welcome flow -->
+    <string name="welcome_brand">EZ GENERAL</string>
+    <string name="welcome_title_1">Welcome to EZ General</string>
+    <string name="welcome_desc_1">Your new Generals Zero Hour experience, designed for Android.</string>
+    <string name="welcome_title_2">Return to the battlefield</string>
+    <string name="welcome_desc_2">Enjoy Command &amp; Conquer Generals: Zero Hour on your phone.</string>
+    <string name="welcome_title_3">Play your way</string>
+    <string name="welcome_desc_3">Customize touch controls, their position, size and transparency.</string>
+    <string name="welcome_title_4">Make it yours</string>
+    <string name="welcome_desc_4">Choose your favorite launcher colors and theme.</string>
+    <string name="welcome_title_5">Fine-tune your game</string>
+    <string name="welcome_desc_5">Adjust sound, brightness and available game options in one place.</string>
+    <string name="welcome_title_6">Your game, organized</string>
+    <string name="welcome_desc_6">Manage the game folder and check file readiness before playing.</string>
+    <string name="welcome_next">Next</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_start">Get Started</string>
+    <string name="welcome_illustration_description">Illustration of launcher features</string>
 </resources>
