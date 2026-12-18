@@ -790,6 +790,7 @@
     <string name="settings_diagnostics_desc">View logs, crash details and diagnostics</string>
     <string name="settings_launcher_info_title">Launcher Information</string>
     <string name="settings_launcher_info_desc">Version, credits, license and how it works</string>
+    <string name="settings_replay_welcome">Welcome Message</string>
     <string name="settings_support_title">Support &amp; Help</string>
     <string name="settings_support_desc">Contact, community support and troubleshooting</string>
     <string name="settings_backup_title">Backup &amp; Restore</string>
