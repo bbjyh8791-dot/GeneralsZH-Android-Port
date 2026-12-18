@@ -4925,6 +4925,10 @@ public class SetupActivity extends Activity {
                 if (result == null) {
                     Toast.makeText(this, restore ? R.string.settings_backup_restored : R.string.settings_backup_created,
                         Toast.LENGTH_LONG).show();
+                    if (restore) {
+                        // Reapply restored language/theme and refresh the selected game and paths.
+                        recreate();
+                    }
                 } else {
                     String detail = String.valueOf(result.getMessage());
                     String guidance = detail;
