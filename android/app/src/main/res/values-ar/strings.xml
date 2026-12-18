@@ -793,4 +793,22 @@
     <string name="settings_backup_failed">فشلت عملية النسخ الاحتياطي: %1$s</string>
     <string name="settings_backup_restore_confirm">ستؤدي الاستعادة إلى استبدال الملفات المطابقة من الخرائط والإعادات والحفظ وإعدادات اللعبة وتخطيط الأزرار. هل تريد المتابعة؟</string>
     <string name="settings_backup_desc">إنشاء واستعادة ملفات ZIP التي تضم بيانات ألعابك</string>
+    <!-- EZ General first-run welcome flow -->
+    <string name="welcome_brand">EZ GENERAL</string>
+    <string name="welcome_title_1">أهلاً بك في EZ General</string>
+    <string name="welcome_desc_1">تجربتك الجديدة للعبة Generals Zero Hour، مصممة خصيصاً لهاتفك.</string>
+    <string name="welcome_title_2">عُد إلى ساحة المعركة</string>
+    <string name="welcome_desc_2">استمتع بلعبة Command &amp; Conquer Generals: Zero Hour على هاتفك.</string>
+    <string name="welcome_title_3">العب بطريقتك</string>
+    <string name="welcome_desc_3">خصص أزرار اللمس ومواقعها وأحجامها وشفافيتها كما تحب.</string>
+    <string name="welcome_title_4">اجعلها على ذوقك</string>
+    <string name="welcome_desc_4">اختر ألوان اللانشر وسِمته لتناسب أسلوبك.</string>
+    <string name="welcome_title_5">اضبط تجربة اللعب</string>
+    <string name="welcome_desc_5">تحكم بالصوت والسطوع وإعدادات اللعبة المتاحة من مكان واحد.</string>
+    <string name="welcome_title_6">لعبتك، بكل تفاصيلها</string>
+    <string name="welcome_desc_6">أدر مجلد اللعبة وتحقق من جاهزية الملفات قبل الانطلاق.</string>
+    <string name="welcome_next">التالي</string>
+    <string name="welcome_skip">تخطي</string>
+    <string name="welcome_start">ابدأ الآن</string>
+    <string name="welcome_illustration_description">رسم توضيحي لميزات اللانشر</string>
 </resources>
