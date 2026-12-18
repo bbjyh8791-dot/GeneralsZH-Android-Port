@@ -783,6 +783,7 @@
     <string name="settings_diagnostics_desc">عرض السجلات ومعلومات الأعطال والتشخيص</string>
     <string name="settings_launcher_info_title">معلومات اللانشر</string>
     <string name="settings_launcher_info_desc">إصدار اللانشر والمطورون والترخيص وطريقة العمل</string>
+    <string name="settings_replay_welcome">رسالة الترحيب</string>
     <string name="settings_support_title">الدعم والمساعدة</string>
     <string name="settings_support_desc">التواصل ودعم المجتمع وحل المشكلات</string>
     <string name="settings_backup_title">النسخ الاحتياطي والاسترداد</string>
