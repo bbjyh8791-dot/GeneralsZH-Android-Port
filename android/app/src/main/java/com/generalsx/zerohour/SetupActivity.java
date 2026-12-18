@@ -4932,14 +4932,14 @@ public class SetupActivity extends Activity {
                     if (result instanceof SecurityException || lower.contains("permission") || lower.contains("denied")) {
                         guidance = getString(R.string.setup_status_no_storage_access) + "\n\n" + detail;
                     } else if (lower.contains("space") || lower.contains("enospc")) {
-                        guidance = getString(R.string.settings_backup_failed, getString(R.string.setup_status_no_storage_access));
+                        guidance = getString(R.string.settings_backup_failed, detail);
                     } else if (lower.contains("compatible") || lower.contains("signature") || lower.contains("backup")) {
                         guidance = getString(R.string.settings_backup_failed, detail);
                     } else {
                         guidance = getString(R.string.settings_backup_failed, detail);
                     }
                     new android.app.AlertDialog.Builder(this)
-                        .setTitle(R.string.settings_backup_restore)
+                        .setTitle(restore ? R.string.settings_backup_restore : R.string.settings_backup_create)
                         .setMessage(guidance)
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
