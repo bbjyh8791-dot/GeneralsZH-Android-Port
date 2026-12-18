@@ -3,7 +3,6 @@ package com.generalsx.zerohour;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -304,7 +303,6 @@ public final class WelcomeActivity extends Activity {
             paint.setTextAlign(Paint.Align.CENTER);
             c.drawText("EZ", x, y + 13, paint);
             paint.setTextSize(9);
-            paint.setLetterSpacing(0.18f);
             c.drawText("GENERAL", x, y + 29, paint);
         }
 
