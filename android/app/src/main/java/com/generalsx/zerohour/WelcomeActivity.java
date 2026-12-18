@@ -66,6 +66,13 @@ public final class WelcomeActivity extends Activity {
         InsetUtil.applySafeInsets(root);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Keep the welcome flow on the launcher's normal device orientation.
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+    }
+
     private void buildLayout() {
         root = new FrameLayout(this);
         root.setBackgroundColor(background);
