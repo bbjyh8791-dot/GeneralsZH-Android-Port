@@ -781,7 +781,7 @@
     <string name="settings_backup_restored">Резервная копия восстановлена.</string>
     <string name="settings_backup_failed">Ошибка операции: %1$s</string>
     <string name="settings_backup_restore_confirm">Восстановление заменит совпадающие игровые данные. Продолжить?</string>
-    <string name="settings_backup_desc">Создание и восстановление ZIP-файлов с игровыми данными</string>
+    <string name="settings_backup_desc">Создание и восстановление ZIP-копий данных игры и настроек лаунчера.</string>
     <!-- EZ General first-run welcome flow -->
     <string name="welcome_brand">EZ GENERAL</string>
     <string name="welcome_title_1">Добро пожаловать в EZ General</string>
