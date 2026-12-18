@@ -793,4 +793,22 @@
     <string name="settings_backup_failed">Backup operation failed: %1$s</string>
     <string name="settings_backup_restore_confirm">Restoring will overwrite matching game data. Continue?</string>
     <string name="settings_backup_desc">Create and restore ZIP files containing your game data</string>
+    <!-- EZ General first-run welcome flow -->
+    <string name="welcome_brand">EZ GENERAL</string>
+    <string name="welcome_title_1">Dobrodošly v EZ General</string>
+    <string name="welcome_desc_1">Nova izkušnja Generals Zero Hour, prigotovjena za Android.</string>
+    <string name="welcome_title_2">Vratite se na bojišče</string>
+    <string name="welcome_desc_2">Igrajte Command &amp; Conquer Generals: Zero Hour na svojem telefonu.</string>
+    <string name="welcome_title_3">Igrajte po svojem načinu</string>
+    <string name="welcome_desc_3">Prilagodite dotikovo upravljanje, poziciju, veličinu i prozračnost.</string>
+    <string name="welcome_title_4">Učinite je svojom</string>
+    <string name="welcome_desc_4">Izberite svoje ljubime boje i temu lansera.</string>
+    <string name="welcome_title_5">Podešajte igru</string>
+    <string name="welcome_desc_5">Podešajte zvuk, svetlost i dostupne opcije igre.</string>
+    <string name="welcome_title_6">Vse pod kontrolom</string>
+    <string name="welcome_desc_6">Upravjajte mapo igre i proverite fajly pred startom.</string>
+    <string name="welcome_next">Dalje</string>
+    <string name="welcome_skip">Preskočiti</string>
+    <string name="welcome_start">Početi</string>
+    <string name="welcome_illustration_description">Ilustracija funkcij lansera</string>
 </resources>
