@@ -91,6 +91,10 @@ public final class LauncherSplashActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        // A task restored from Recents may return after the game Activity was in
+        // landscape. Explicitly restore the launcher's device-default orientation
+        // before showing the splash or handing off to another launcher screen.
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         handler.postDelayed(openLauncher, 420);
     }
 
