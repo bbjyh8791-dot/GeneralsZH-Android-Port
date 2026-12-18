@@ -215,8 +215,8 @@ public final class WelcomeActivity extends Activity {
             TextView dot = new TextView(this);
             dot.setText("●");
             dot.setTextSize(11);
-            dot.setTextColor(i == page ? accent : surface);
-            dot.setAlpha(i == page ? 1f : 0.65f);
+            dot.setTextColor(i == page ? accent : secondaryText);
+            dot.setAlpha(i == page ? 1f : 0.42f);
             dot.setGravity(Gravity.CENTER);
             dots.addView(dot, new LinearLayout.LayoutParams(dp(24), dp(28)));
         }
