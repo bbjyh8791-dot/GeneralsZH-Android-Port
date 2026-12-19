@@ -907,6 +907,10 @@ static const int64_t kTurnCredentialWaitMs = 5000;
 
 void NetworkMesh::AwaitTurnCredentials()
 {
+	// A failed previous join can leave outbound signalling requests queued.
+	// Each invocation starts a new join attempt, so never replay those old
+	// requests when this attempt receives its TURN credentials.
+	m_vecDeferredSignalling.clear();
 	m_bAwaitingTurnCredentials = true;
 	m_timeAwaitingTurnSince = std::chrono::steady_clock::now();
 	NetworkLog(ELogVerbosity::LOG_RELEASE, "[NGMP] Mesh holding signalling until the join response brings TURN credentials");
