@@ -732,8 +732,8 @@ NetworkMesh::NetworkMesh()
 	m_strTurnTokenString = std::format("{},{}", m_strTurnToken.c_str(), m_strTurnToken.c_str());
 
 	SteamNetworkingUtils()->SetGlobalConfigValueString(k_ESteamNetworkingConfig_P2P_TURN_ServerList, turnList);
-	SteamNetworkingUtils()->SetGlobalConfigValueString(k_ESteamNetworkingConfig_P2P_TURN_UserList, m_strTurnUsernameString.c_str());
-	SteamNetworkingUtils()->SetGlobalConfigValueString(k_ESteamNetworkingConfig_P2P_TURN_PassList, m_strTurnTokenString.c_str());
+	pUtils->SetGlobalConfigValueString(k_ESteamNetworkingConfig_P2P_TURN_UserList, m_strTurnUsernameString.c_str());
+	pUtils->SetGlobalConfigValueString(k_ESteamNetworkingConfig_P2P_TURN_PassList, m_strTurnTokenString.c_str());
 	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor TURN server list set (turnUser empty=%d turnToken empty=%d)\n",
 		(int)m_strTurnUsername.empty(), (int)m_strTurnToken.empty());
 	fflush(stderr);
@@ -918,6 +918,23 @@ void NetworkMesh::AwaitTurnCredentials()
 
 void NetworkMesh::ApplyTurnCredentials(const std::string& strUsername, const std::string& strToken)
 {
+	if (!m_bGNSInitialized)
+	{
+		NetworkLog(ELogVerbosity::LOG_RELEASE,
+			"[NGMP] Ignoring TURN credentials because GameNetworkingSockets did not initialize");
+		m_vecDeferredSignalling.clear();
+		m_bAwaitingTurnCredentials = false;
+		return;
+	}
+
+	ISteamNetworkingUtils* pUtils = SteamNetworkingUtils();
+	if (pUtils == nullptr)
+	{
+		NetworkLog(ELogVerbosity::LOG_RELEASE,
+			"[NGMP] Cannot apply TURN credentials because SteamNetworkingUtils is unavailable");
+		return;
+	}
+
 	m_strTurnUsername = strUsername;
 	m_strTurnToken = strToken;
 	m_strTurnUsernameString = std::format("{},{}", m_strTurnUsername.c_str(), m_strTurnUsername.c_str());
@@ -930,9 +947,9 @@ void NetworkMesh::ApplyTurnCredentials(const std::string& strUsername, const std
 	SteamNetworkingUtils()->SetGlobalConfigValueString(k_ESteamNetworkingConfig_P2P_TURN_PassList, m_strTurnTokenString.c_str());
 	if (m_hListenSock != k_HSteamListenSocket_Invalid)
 	{
-		SteamNetworkingUtils()->SetConfigValue(k_ESteamNetworkingConfig_P2P_TURN_UserList, k_ESteamNetworkingConfig_ListenSocket,
+		pUtils->SetConfigValue(k_ESteamNetworkingConfig_P2P_TURN_UserList, k_ESteamNetworkingConfig_ListenSocket,
 			(intptr_t)m_hListenSock, k_ESteamNetworkingConfig_String, m_strTurnUsernameString.c_str());
-		SteamNetworkingUtils()->SetConfigValue(k_ESteamNetworkingConfig_P2P_TURN_PassList, k_ESteamNetworkingConfig_ListenSocket,
+		pUtils->SetConfigValue(k_ESteamNetworkingConfig_P2P_TURN_PassList, k_ESteamNetworkingConfig_ListenSocket,
 			(intptr_t)m_hListenSock, k_ESteamNetworkingConfig_String, m_strTurnTokenString.c_str());
 	}
 	NetworkLog(ELogVerbosity::LOG_RELEASE, "[NGMP] Mesh TURN credentials applied (username empty=%d, token empty=%d), %zu deferred signalling request(s)",
