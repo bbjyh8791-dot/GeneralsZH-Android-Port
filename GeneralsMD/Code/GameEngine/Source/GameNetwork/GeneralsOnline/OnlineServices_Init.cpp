@@ -426,6 +426,15 @@ void NGMP_OnlineServicesManager::Shutdown()
 	// First, wait for all screenshot threads to complete
 	// This prevents race conditions where threads might still be using resources
 	WaitForScreenshotThreads();
+
+#if defined(GENERALS_ONLINE_ENABLE_P2P_TRANSPORT)
+	// Stop the lobby mesh while WebSocket and HTTP services are still alive:
+	// its signalling client and connection teardown can still touch them.
+	if (m_pLobbyInterface != nullptr)
+	{
+		m_pLobbyInterface->ShutdownNetworkMesh();
+	}
+#endif
 	
 	// Shutdown and completely destroy WebSocket BEFORE cleaning up HTTPManager
 	// This is critical because WebSocket has curl handles that must be freed
