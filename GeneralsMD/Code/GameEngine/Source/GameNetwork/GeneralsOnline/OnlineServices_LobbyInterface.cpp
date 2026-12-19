@@ -556,9 +556,14 @@ void NGMP_OnlineServices_LobbyInterface::SendAnnouncementMessageToCurrentLobby(U
 
 NGMP_OnlineServices_LobbyInterface::~NGMP_OnlineServices_LobbyInterface()
 {
+	ShutdownNetworkMesh();
+}
+
+void NGMP_OnlineServices_LobbyInterface::ShutdownNetworkMesh()
+{
 #if defined(GENERALS_ONLINE_ENABLE_P2P_TRANSPORT)
-	// The manager owns this interface and deletes it during shutdown. Ensure
-	// its raw-owned mesh is stopped before the interface itself disappears.
+	// Stop callbacks and release sockets before the WebSocket/HTTP services
+	// they may notify are shut down.
 	if (m_pLobbyMesh != nullptr)
 	{
 		m_pLobbyMesh->Disconnect();
