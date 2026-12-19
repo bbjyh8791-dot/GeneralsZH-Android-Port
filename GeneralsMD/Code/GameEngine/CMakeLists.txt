@@ -1191,8 +1191,8 @@ set(GAMEENGINE_SRC
     Source/Precompiled/PreRTS.cpp
 )
 
-# GeneralsX @bugfix Android port 16/09/2026 GameNetworkingSockets (Valve) is only
-# ever vcpkg-wired and linked under if(ANDROID) below; these two files are the
+# GeneralsX @bugfix Android port 16/09/2026 GameNetworkingSockets (Valve) is resolved and linked whenever
+# GENERALS_ONLINE_ENABLE_P2P_TRANSPORT is enabled; these two files are the
 # whole implementation of the P2P match transport built on it and have no internal
 # guard of their own (unlike their callers -- see OnlineServices_RoomsInterface.cpp
 # etc., where every use of the complete NetworkMesh type is already gated on this
