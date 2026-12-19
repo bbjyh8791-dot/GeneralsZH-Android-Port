@@ -1172,7 +1172,7 @@ void NetworkMesh::DisconnectUser(int64_t remoteUserID)
 
 void NetworkMesh::Disconnect()
 {
-	std::lock_guard<std::mutex> callbackLock(g_networkMeshCallbackMutex);
+	std::lock_guard<std::recursive_mutex> callbackLock(g_networkMeshCallbackMutex);
 
 	// RunCallbacks() and teardown are dispatched by the lobby's main-thread
 	// tick. Keep the callback disabled for the entire teardown; the lobby
