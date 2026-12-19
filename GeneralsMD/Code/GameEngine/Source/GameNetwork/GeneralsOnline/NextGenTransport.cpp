@@ -312,6 +312,17 @@ Bool NextGenTransport::doSend(void)
     Bool retval = TRUE;
     int numSent = 0;
 
+    // Packets queued for a previous lobby must not survive teardown and be
+    // delivered to a later match. If a required service disappears, discard
+    // the whole pending batch rather than retaining stale game traffic.
+    const auto dropQueuedPackets = [this]()
+    {
+        for (int i = 0; i < MAX_MESSAGES; ++i)
+        {
+            m_outBuffer[i].length = 0;
+        }
+    };
+
     for (int i = 0; i < MAX_MESSAGES; ++i)
     {
         if (m_outBuffer[i].length == 0)
@@ -322,6 +333,7 @@ Bool NextGenTransport::doSend(void)
         {
             NetworkLog(ELogVerbosity::LOG_RELEASE,
                 "Game Packet Send: No OnlineServicesManager");
+            dropQueuedPackets();
             return FALSE;
         }
 
@@ -331,6 +343,7 @@ Bool NextGenTransport::doSend(void)
         {
             NetworkLog(ELogVerbosity::LOG_RELEASE,
                 "Game Packet Send: No LobbyInterface");
+            dropQueuedPackets();
             return FALSE;
         }
 
@@ -338,6 +351,7 @@ Bool NextGenTransport::doSend(void)
         {
             NetworkLog(ELogVerbosity::LOG_RELEASE,
                 "Game Packet Send: TheNGMPGame is null");
+            dropQueuedPackets();
             return FALSE;
         }
 
@@ -348,6 +362,7 @@ Bool NextGenTransport::doSend(void)
         {
             NetworkLog(ELogVerbosity::LOG_RELEASE,
                 "Game Packet Send: No network mesh");
+            dropQueuedPackets();
             return FALSE;
         }
 
