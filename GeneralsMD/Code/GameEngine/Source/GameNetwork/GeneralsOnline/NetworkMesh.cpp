@@ -761,9 +761,17 @@ NetworkMesh::NetworkMesh()
 	m_hListenSock = k_HSteamListenSocket_Invalid;
 
 	// create signalling service
+	ISteamNetworkingSockets* pSockets = SteamNetworkingSockets();
+	if (pSockets == nullptr)
+	{
+		NetworkLog(ELogVerbosity::LOG_RELEASE,
+			"SteamNetworkingSockets() unavailable after GameNetworkingSockets_Init");
+		return;
+	}
+
 	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor creating CSignalingClient\n");
 	fflush(stderr);
-	m_pSignaling = new CSignalingClient(SteamNetworkingSockets());
+	m_pSignaling = new CSignalingClient(pSockets);
 	if (m_pSignaling == nullptr)
 	{
 		NetworkLog(ELogVerbosity::LOG_RELEASE, "CreateTrivialSignalingClient failed.  %s", errMsg);
@@ -773,7 +781,7 @@ NetworkMesh::NetworkMesh()
 	fflush(stderr);
 
 	g_bNetworkMeshDestroying.store(false);
-	SteamNetworkingUtils()->SetGlobalCallback_SteamNetConnectionStatusChanged(OnSteamNetConnectionStatusChanged);
+	pUtils->SetGlobalCallback_SteamNetConnectionStatusChanged(OnSteamNetConnectionStatusChanged);
 	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor SetGlobalCallback_SteamNetConnectionStatusChanged done\n");
 	fflush(stderr);
 
@@ -808,13 +816,15 @@ NetworkMesh::NetworkMesh()
 	fflush(stderr);
 	SteamNetworkingConfigValue_t opt;
 	opt.SetInt32(k_ESteamNetworkingConfig_SymmetricConnect, 1); // << Note we set symmetric mode on the listen socket
-	m_hListenSock = SteamNetworkingSockets()->CreateListenSocketP2P(localPort, 1, &opt);
+	m_hListenSock = pSockets->CreateListenSocketP2P(localPort, 1, &opt);
 	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor CreateListenSocketP2P -> %d\n", (int)m_hListenSock);
 	fflush(stderr);
 
 	if (m_hListenSock == k_HSteamListenSocket_Invalid)
 	{
 		NetworkLog(ELogVerbosity::LOG_RELEASE, "CreateListenSocketP2P failed. Sock was invalid");
+		Disconnect();
+		return;
 	}
 	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor exit\n");
 	fflush(stderr);
