@@ -109,15 +109,7 @@ class NetworkMesh
 public:
 	NetworkMesh();
 
-	~NetworkMesh()
-	{
-		if (m_pSignaling != nullptr)
-		{
-			delete m_pSignaling;
-			m_pSignaling = nullptr;
-		}
-	}
-
+	~NetworkMesh();
 	void Flush();
 
 	void RegisterConnectivity(int64_t userID);
@@ -211,6 +203,7 @@ private:
 	ISignalingClient* m_pSignaling = nullptr;
 
 	HSteamListenSocket m_hListenSock = k_HSteamListenSocket_Invalid;
+	bool m_bGNSInitialized = false;
 
 	std::string m_strTurnUsername;
 	std::string m_strTurnToken;
