@@ -609,33 +609,9 @@ public:
 
 NetworkMesh::NetworkMesh()
 {
-	// GeneralsX @bugfix Android port 12/07/2026 - Diagnostic checkpoints for a
-	// real-device crash (fault_addr=0x80000000000009) that happens somewhere
-	// in this first-ever exercise of the P2P transport on Android, right
-	// after CreateLobby succeeds -- narrows down which GNS call is at fault.
-	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor enter\n");
-	fflush(stderr);
-
-	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor calling SteamNetworkingUtils()\n");
-	fflush(stderr);
-	ISteamNetworkingUtils* pUtils = SteamNetworkingUtils();
-	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor SteamNetworkingUtils() -> %p\n", (void*)pUtils);
-	fflush(stderr);
-	if (pUtils == nullptr)
-	{
-		NetworkLog(ELogVerbosity::LOG_RELEASE, "SteamNetworkingUtils() returned null");
-		return;
-	}
-	pUtils->SetGlobalConfigValueInt32(k_ESteamNetworkingConfig_LogLevel_P2PRendezvous, k_ESteamNetworkingSocketsDebugOutputType_Error);
-	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor SetGlobalConfigValueInt32 (LogLevel_P2PRendezvous) done\n");
-	fflush(stderr);
-
-	// try a shutdown
-	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor calling GameNetworkingSockets_Kill()\n");
-	fflush(stderr);
-	GameNetworkingSockets_Kill();
-	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor GameNetworkingSockets_Kill() done\n");
-	fflush(stderr);
+	// Do not call SteamNetworkingUtils() before GameNetworkingSockets_Init().
+	// Also do not Kill() a process-wide GNS instance from an individual mesh:
+	// that can invalidate another live user of the library.
 
 	NGMP_OnlineServicesManager* pOnlineServicesMgr = NGMP_OnlineServicesManager::GetInstance();
 	if (pOnlineServicesMgr == nullptr)
@@ -689,6 +665,16 @@ NetworkMesh::NetworkMesh()
 	}
 	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor GameNetworkingSockets_Init OK\n");
 	fflush(stderr);
+
+	m_bGNSInitialized = true;
+	ISteamNetworkingUtils* pUtils = SteamNetworkingUtils();
+	if (pUtils == nullptr)
+	{
+		NetworkLog(ELogVerbosity::LOG_RELEASE, "SteamNetworkingUtils() unavailable after GameNetworkingSockets_Init");
+		return;
+	}
+	pUtils->SetGlobalConfigValueInt32(k_ESteamNetworkingConfig_LogLevel_P2PRendezvous,
+		k_ESteamNetworkingSocketsDebugOutputType_Error);
 
 	// TODO_STEAM: Dont hardcode, get everything from service
 	// GeneralsX @bugfix Android port 27/09/2026 Upstream d22ef3439 (GeneralsOnline, 24/09/2026):
@@ -1129,45 +1115,69 @@ void NetworkMesh::DisconnectUser(int64_t remoteUserID)
 
 void NetworkMesh::Disconnect()
 {
-	// Set flag to prevent callbacks from executing during teardown
+	// RunCallbacks() and teardown are dispatched by the lobby's main-thread
+	// tick. Keep the callback disabled for the entire teardown; the lobby
+	// defers LeaveCurrentLobby until RunCallbacks() has returned.
 	g_bNetworkMeshDestroying.store(true);
 
-	// Unregister the global callback to prevent new callbacks from being queued
-	if (SteamNetworkingUtils())
+	if (m_bGNSInitialized)
 	{
-		SteamNetworkingUtils()->SetGlobalCallback_SteamNetConnectionStatusChanged(nullptr);
-	}
+		ISteamNetworkingUtils* pUtils = SteamNetworkingUtils();
+		ISteamNetworkingSockets* pSockets = SteamNetworkingSockets();
 
-	// close every connection
-	for (auto& connectionData : m_mapConnections)
-	{
-		//NetworkLog(ELogVerbosity::LOG_RELEASE, "[DC] FullMesh");
-		if (SteamNetworkingSockets())
+		if (pUtils != nullptr)
 		{
-			SteamNetworkingSockets()->CloseConnection(connectionData.second.m_hSteamConnection, 0, "Client Disconnecting Gracefully", false);
+			pUtils->SetGlobalCallback_SteamNetConnectionStatusChanged(nullptr);
 		}
-		if (TheNetwork != nullptr)
+
+		for (auto& connectionData : m_mapConnections)
 		{
-			TheNetwork->GetConnectionManager()->disconnectPlayer(connectionData.first);
+			const HSteamNetConnection handle = connectionData.second.m_hSteamConnection;
+			if (pSockets != nullptr && handle != k_HSteamNetConnection_Invalid)
+			{
+				pSockets->CloseConnection(handle, 0, "Client Disconnecting Gracefully", false);
+			}
+			if (TheNetwork != nullptr)
+			{
+				TheNetwork->GetConnectionManager()->disconnectPlayer(connectionData.first);
+			}
+		}
+
+		if (pSockets != nullptr && m_hListenSock != k_HSteamListenSocket_Invalid)
+		{
+			pSockets->CloseListenSocket(m_hListenSock);
 		}
 	}
 
-	if (SteamNetworkingSockets())
-	{
-		SteamNetworkingSockets()->CloseListenSocket(m_hListenSock);
-	}
-
-	// invalidate socket
-	m_hListenSock = k_HSteamNetConnection_Invalid;
-
-	// clear map
+	m_hListenSock = k_HSteamListenSocket_Invalid;
 	m_mapConnections.clear();
- 
-	// tear down steam sockets
-	GameNetworkingSockets_Kill();
+	m_vecDeferredSignalling.clear();
+	m_bAwaitingTurnCredentials = false;
 
-	// Reset flag after teardown is complete
+	// The custom signalling object must stop retaining queued messages before
+	// the networking-sockets instance is shut down.
+	if (m_pSignaling != nullptr)
+	{
+		m_pSignaling->Release();
+	}
+
+	if (m_bGNSInitialized)
+	{
+		m_bGNSInitialized = false;
+		GameNetworkingSockets_Kill();
+	}
+
 	g_bNetworkMeshDestroying.store(false);
+}
+
+NetworkMesh::~NetworkMesh()
+{
+	Disconnect();
+	if (m_pSignaling != nullptr)
+	{
+		delete m_pSignaling;
+		m_pSignaling = nullptr;
+	}
 }
 
 void NetworkMesh::Tick()
