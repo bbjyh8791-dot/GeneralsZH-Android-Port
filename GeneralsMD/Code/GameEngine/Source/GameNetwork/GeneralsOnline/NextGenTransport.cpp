@@ -344,6 +344,7 @@ Bool NextGenTransport::doSend(void)
         NGMPGameSlot* pSlot =
             static_cast<NGMPGameSlot*>(TheNGMPGame->getSlot(m_outBuffer[i].addr));
 
+        bool sendSucceeded = false;
         if (pSlot != nullptr)
         {
             const uint32_t totalLen =
@@ -367,7 +368,14 @@ Bool NextGenTransport::doSend(void)
                     totalLen,
                     pSlot->m_userID);
 
-            retval = (sendResult >= 0);
+            // Steam EResult uses k_EResultOK (1) for success; error values
+            // are also non-negative. Checking >= 0 silently treats rejected
+            // sends as successful and drops their queued packets.
+            sendSucceeded = sendResult == static_cast<int>(k_EResultOK);
+            if (!sendSucceeded)
+            {
+                retval = FALSE;
+            }
         }
         else
         {
@@ -376,7 +384,7 @@ Bool NextGenTransport::doSend(void)
             retval = FALSE;
         }
 
-        if (retval)
+        if (sendSucceeded)
         {
             ++numSent;
             m_outgoingPackets[m_statisticsSlot]++;
