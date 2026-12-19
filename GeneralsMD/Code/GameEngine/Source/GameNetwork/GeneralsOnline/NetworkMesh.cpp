@@ -424,9 +424,11 @@ class CSignalingClient : public ISignalingClient
 	};
 	ISteamNetworkingSockets* const m_pSteamNetworkingSockets;
 	std::deque<QueuedSend> m_queueSend;
+	std::mutex m_queueMutex;
 
 	void CloseSocket()
 	{
+		std::lock_guard<std::mutex> queueLock(m_queueMutex);
 		m_queueSend.clear();
 	}
 
@@ -460,6 +462,8 @@ public:
 			{
 				return;
 			}
+
+			std::lock_guard<std::mutex> queueLock(m_queueMutex);
 
 			// If we're getting backed up, delete the oldest entries.  Remember,
 			// we are only required to do best-effort delivery.  And old signals are the
@@ -519,6 +523,7 @@ public:
 
 			// Drain the socket
 			// Flush send queue
+			std::lock_guard<std::mutex> queueLock(m_queueMutex);
 			while (!m_queueSend.empty())
 			{
 				QueuedSend sendData = m_queueSend.front();
