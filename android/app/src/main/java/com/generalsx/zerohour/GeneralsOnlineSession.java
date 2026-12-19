@@ -326,50 +326,63 @@ final class GeneralsOnlineSession {
      * mixed-case letters.
      */
     static String fetchLoginCode(Context ctx) {
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(API_BASE + "LoginCode");
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setRequestMethod("GET");
-            conn.setConnectTimeout(10000);
-            conn.setReadTimeout(10000);
+        // LoginCode must use the same primary/alternate endpoint fallback as
+        // CheckLogin and LoginWithToken. Previously this first request tried
+        // only the primary host, so users whose network could reach the
+        // alternate API never even got as far as the browser sign-in page.
+        StringBuilder errors = new StringBuilder();
+        String[] bases = { API_BASE, API_BASE_ALT };
+        for (String base : bases) {
+            HttpURLConnection conn = null;
+            try {
+                URL url = new URL(base + "LoginCode");
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
 
-            int status = conn.getResponseCode();
-            java.io.InputStream in = (status >= 200 && status < 300)
-                ? conn.getInputStream() : conn.getErrorStream();
-            String raw = in != null ? readAll(in) : "";
-            NetworkTrace.write(ctx, "GET " + hostOf(API_BASE) + "/LoginCode -> HTTP " + status
-                + "  " + NetworkTrace.snippet(raw, 200));
+                int status = conn.getResponseCode();
+                java.io.InputStream in = (status >= 200 && status < 300)
+                    ? conn.getInputStream() : conn.getErrorStream();
+                String raw = in != null ? readAll(in) : "";
+                NetworkTrace.write(ctx, "GET " + hostOf(base) + "/LoginCode -> HTTP " + status
+                    + "  " + NetworkTrace.snippet(raw, 200));
 
-            if (status < 200 || status >= 300 || raw.isEmpty()) {
-                lastNetworkErrorDetail = hostOf(API_BASE) + ": HTTP " + status
-                    + " requesting a login code";
-                return null;
-            }
-
-            JSONObject json = new JSONObject(raw);
-            if (!json.optBoolean("success", false)) {
-                lastNetworkErrorDetail = "the server declined to issue a login code";
-                return null;
-            }
-            String code = json.optString("login_code", "");
-            if (code.isEmpty()) {
-                lastNetworkErrorDetail = "the server issued an empty login code";
-                return null;
-            }
-            lastNetworkErrorDetail = "";
-            return code;
-        } catch (Exception e) {
-            NetworkTrace.write(ctx, "GET LoginCode failed: " + e.getClass().getSimpleName()
-                + (e.getMessage() != null ? ": " + e.getMessage() : ""));
-            lastNetworkErrorDetail = hostOf(API_BASE) + ": " + e.getClass().getSimpleName()
-                + (e.getMessage() != null ? ": " + e.getMessage() : "");
-            return null;
-        } finally {
-            if (conn != null) {
-                conn.disconnect();
+                if (status >= 200 && status < 300 && !raw.isEmpty()) {
+                    JSONObject json = new JSONObject(raw);
+                    if (json.optBoolean("success", false)) {
+                        String code = json.optString("login_code", "");
+                        if (!code.isEmpty()) {
+                            lastNetworkErrorDetail = "";
+                            return code;
+                        }
+                        errors.append(hostOf(base)).append(": server issued an empty login code; ");
+                    } else {
+                        // A valid API response saying no is not a transport
+                        // failure; trying another host cannot repair it.
+                        lastNetworkErrorDetail = "the server declined to issue a login code";
+                        return null;
+                    }
+                } else {
+                    errors.append(hostOf(base)).append(": HTTP ").append(status);
+                    if (raw.isEmpty()) errors.append(" with no body");
+                    errors.append("; ");
+                }
+            } catch (Exception e) {
+                NetworkTrace.write(ctx, "GET " + hostOf(base) + "/LoginCode failed: "
+                    + e.getClass().getSimpleName()
+                    + (e.getMessage() != null ? ": " + e.getMessage() : ""));
+                errors.append(hostOf(base)).append(": ").append(e.getClass().getSimpleName());
+                if (e.getMessage() != null) errors.append(": ").append(e.getMessage());
+                errors.append("; ");
+            } finally {
+                if (conn != null) conn.disconnect();
             }
         }
+
+        lastNetworkErrorDetail = errors.toString().trim();
+        NetworkTrace.write(ctx, "LoginCode failed on both API endpoints: " + lastNetworkErrorDetail);
+        return null;
     }
 
     // Runs on a background thread. Mirrors the reference client's
