@@ -1272,12 +1272,19 @@ endif()
 # steamwebrtc/webrtc-lite binary is needed -- upstream's Windows build predates
 # that and still vendors webrtc-lite.lib. Our static triplet exports the _s
 # target (which also injects STEAMNETWORKINGSOCKETS_STATIC_LINK for consumers).
-if(ANDROID)
+if(GENERALS_ONLINE_ENABLE_P2P_TRANSPORT)
+    # The transport sources are compiled whenever this option is enabled,
+    # so their GameNetworkingSockets dependency must be resolved under the
+    # same condition (not only on Android). REQUIRED makes a misconfigured
+    # non-Android opt-in fail during configure instead of at compile/link time.
     find_package(GameNetworkingSockets CONFIG REQUIRED)
     if(TARGET GameNetworkingSockets::GameNetworkingSockets_s)
         target_link_libraries(z_gameengine PUBLIC GameNetworkingSockets::GameNetworkingSockets_s)
-    else()
+    elseif(TARGET GameNetworkingSockets::GameNetworkingSockets)
         target_link_libraries(z_gameengine PUBLIC GameNetworkingSockets::GameNetworkingSockets)
+    else()
+        message(FATAL_ERROR
+            "GENERALS_ONLINE_ENABLE_P2P_TRANSPORT is ON, but GameNetworkingSockets exports no supported target")
     endif()
 endif()
 
