@@ -914,6 +914,13 @@ static const int64_t kTurnCredentialWaitMs = 5000;
 
 void NetworkMesh::AwaitTurnCredentials()
 {
+	if (!m_bGNSInitialized)
+	{
+		m_bAwaitingTurnCredentials = false;
+		m_vecDeferredSignalling.clear();
+		return;
+	}
+
 	// A failed previous join can leave outbound signalling requests queued.
 	// Each invocation starts a new join attempt, so never replay those old
 	// requests when this attempt receives its TURN credentials.
@@ -979,6 +986,13 @@ void NetworkMesh::ReleaseDeferredSignalling()
 
 void NetworkMesh::StartConnectionSignalling(int64_t remoteUserID, uint16_t preferredPort)
 {
+	if (!m_bGNSInitialized)
+	{
+		NetworkLog(ELogVerbosity::LOG_RELEASE,
+			"NetworkMesh::StartConnectionSignalling ignored because GameNetworkingSockets is not initialized");
+		return;
+	}
+
 	if (m_bAwaitingTurnCredentials)
 	{
 		auto itDeferred = std::find_if(m_vecDeferredSignalling.begin(), m_vecDeferredSignalling.end(),
@@ -1214,6 +1228,13 @@ NetworkMesh::~NetworkMesh()
 
 void NetworkMesh::Tick()
 {
+	if (!m_bGNSInitialized)
+	{
+		m_vecDeferredSignalling.clear();
+		m_bAwaitingTurnCredentials = false;
+		return;
+	}
+
 	static bool s_bFirstTick = true;
 	if (s_bFirstTick)
 	{
