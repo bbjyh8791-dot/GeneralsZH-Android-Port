@@ -11,7 +11,7 @@
 // NGMP_include.h/OnlineServices_Init.h), but this raw #include still pulled in
 // the real definition -- and with it <steam/isteamnetworkingutils.h> -- on every
 // platform, including the ones where GameNetworkingSockets is never linked
-// (see the CMakeLists.txt if(ANDROID) guard on that library). Gate the include
+// (see the matching GENERALS_ONLINE_ENABLE_P2P_TRANSPORT dependency guard in CMakeLists.txt). Gate the include
 // itself the same way.
 #if defined(GENERALS_ONLINE_ENABLE_P2P_TRANSPORT)
 #include "GameNetwork/GeneralsOnline/NetworkMesh.h"
