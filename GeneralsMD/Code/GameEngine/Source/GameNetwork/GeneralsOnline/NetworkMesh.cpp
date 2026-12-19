@@ -31,14 +31,14 @@ extern bool g_bForceRelay;
 
 // Static flag to track if NetworkMesh is being destroyed to prevent callback re-entry
 static std::atomic<bool> g_bNetworkMeshDestroying = false;
-static std::mutex g_networkMeshCallbackMutex;
+static std::recursive_mutex g_networkMeshCallbackMutex;
 
 // Called when a connection undergoes a state transition
 void OnSteamNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallback_t* pInfo)
 {
 	// Serialize callbacks against teardown. Disconnect unregisters the callback
 	// and waits for any callback already in progress before releasing the mesh.
-	std::lock_guard<std::mutex> callbackLock(g_networkMeshCallbackMutex);
+	std::lock_guard<std::recursive_mutex> callbackLock(g_networkMeshCallbackMutex);
 
 	// Early exit if NetworkMesh is being destroyed to prevent use-after-free
 	if (g_bNetworkMeshDestroying.load())
@@ -1243,6 +1243,12 @@ NetworkMesh::~NetworkMesh()
 
 void NetworkMesh::Tick()
 {
+	// Serialize signalling polling, RunCallbacks and connection-map updates
+	// against Disconnect/destruction. GNS invokes its status callback on the
+	// RunCallbacks caller thread, so the recursive lock permits that callback
+	// to enter while preventing another thread from tearing the mesh down.
+	std::lock_guard<std::recursive_mutex> callbackLock(g_networkMeshCallbackMutex);
+
 	if (!m_bGNSInitialized)
 	{
 		m_vecDeferredSignalling.clear();
