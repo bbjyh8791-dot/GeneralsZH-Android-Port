@@ -554,6 +554,20 @@ void NGMP_OnlineServices_LobbyInterface::SendAnnouncementMessageToCurrentLobby(U
 	}
 }
 
+NGMP_OnlineServices_LobbyInterface::~NGMP_OnlineServices_LobbyInterface()
+{
+#if defined(GENERALS_ONLINE_ENABLE_P2P_TRANSPORT)
+	// The manager owns this interface and deletes it during shutdown. Ensure
+	// its raw-owned mesh is stopped before the interface itself disappears.
+	if (m_pLobbyMesh != nullptr)
+	{
+		m_pLobbyMesh->Disconnect();
+		delete m_pLobbyMesh;
+		m_pLobbyMesh = nullptr;
+	}
+#endif
+}
+
 NGMP_OnlineServices_LobbyInterface::NGMP_OnlineServices_LobbyInterface()
 {
 
