@@ -341,6 +341,16 @@ Bool NextGenTransport::doSend(void)
             return FALSE;
         }
 
+        // The lobby can be torn down between transport updates. Never
+        // dereference the manager's raw mesh pointer without checking it.
+        NetworkMesh* pMesh = NGMP_OnlineServicesManager::GetNetworkMesh();
+        if (pMesh == nullptr)
+        {
+            NetworkLog(ELogVerbosity::LOG_RELEASE,
+                "Game Packet Send: No network mesh");
+            return FALSE;
+        }
+
         NGMPGameSlot* pSlot =
             static_cast<NGMPGameSlot*>(TheNGMPGame->getSlot(m_outBuffer[i].addr));
 
@@ -363,7 +373,7 @@ Bool NextGenTransport::doSend(void)
             }
 
             int sendResult =
-                NGMP_OnlineServicesManager::GetNetworkMesh()->SendGamePacket(
+                pMesh->SendGamePacket(
                     static_cast<void*>(&m_outBuffer[i]),
                     totalLen,
                     pSlot->m_userID);
