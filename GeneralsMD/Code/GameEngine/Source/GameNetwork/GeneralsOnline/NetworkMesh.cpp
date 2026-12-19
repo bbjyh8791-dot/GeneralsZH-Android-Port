@@ -18,6 +18,7 @@
 #include <steam/steamnetworkingcustomsignaling.h>
 #include <cmath>
 #include <algorithm>
+#include <mutex>
 
 // GeneralsX @bugfix Android port 12/07/2026 - g_bForceRelay/m_exeCRCOriginal
 // are already defined (as real definitions) in OnlineServices_Init.cpp,
@@ -30,10 +31,15 @@ extern bool g_bForceRelay;
 
 // Static flag to track if NetworkMesh is being destroyed to prevent callback re-entry
 static std::atomic<bool> g_bNetworkMeshDestroying = false;
+static std::mutex g_networkMeshCallbackMutex;
 
 // Called when a connection undergoes a state transition
 void OnSteamNetConnectionStatusChanged(SteamNetConnectionStatusChangedCallback_t* pInfo)
 {
+	// Serialize callbacks against teardown. Disconnect unregisters the callback
+	// and waits for any callback already in progress before releasing the mesh.
+	std::lock_guard<std::mutex> callbackLock(g_networkMeshCallbackMutex);
+
 	// Early exit if NetworkMesh is being destroyed to prevent use-after-free
 	if (g_bNetworkMeshDestroying.load())
 	{
@@ -766,6 +772,7 @@ NetworkMesh::NetworkMesh()
 	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor CSignalingClient created -> %p\n", (void*)m_pSignaling);
 	fflush(stderr);
 
+	g_bNetworkMeshDestroying.store(false);
 	SteamNetworkingUtils()->SetGlobalCallback_SteamNetConnectionStatusChanged(OnSteamNetConnectionStatusChanged);
 	fprintf(stderr, "DEBUG-P2P: NetworkMesh ctor SetGlobalCallback_SteamNetConnectionStatusChanged done\n");
 	fflush(stderr);
@@ -1136,6 +1143,8 @@ void NetworkMesh::DisconnectUser(int64_t remoteUserID)
 
 void NetworkMesh::Disconnect()
 {
+	std::lock_guard<std::mutex> callbackLock(g_networkMeshCallbackMutex);
+
 	// RunCallbacks() and teardown are dispatched by the lobby's main-thread
 	// tick. Keep the callback disabled for the entire teardown; the lobby
 	// defers LeaveCurrentLobby until RunCallbacks() has returned.
@@ -1188,7 +1197,9 @@ void NetworkMesh::Disconnect()
 		GameNetworkingSockets_Kill();
 	}
 
-	g_bNetworkMeshDestroying.store(false);
+	// Keep callbacks disabled until a subsequent mesh has completed Init and
+	// installed its own global callback. This also rejects any callback that
+	// was queued before the old callback was unregistered.
 }
 
 NetworkMesh::~NetworkMesh()
