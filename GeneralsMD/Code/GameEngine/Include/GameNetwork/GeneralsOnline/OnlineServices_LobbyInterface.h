@@ -432,6 +432,7 @@ public:
 	void JoinLobby(LobbyEntry lobby, std::string strPassword);
 
 	void LeaveCurrentLobby();
+	void ShutdownNetworkMesh();
 
 	void ResetHostMigrationFlags()
 	{
