@@ -33,13 +33,9 @@ extern "C"
 
 NGMP_OnlineServicesManager* NGMP_OnlineServicesManager::m_pOnlineServicesManager = nullptr;
 
-// GeneralsX @bugfix Android port 11/07/2026 upstream defines these two
-// plain globals in NetworkMesh.cpp, part of the P2P match-transport layer
-// (NetworkMesh/NetworkBitstream/NetworkPacket/NextGenTransport) that's
-// deliberately not ported here (see the comment in
-// GeneralsMD/Code/GameEngine/CMakeLists.txt) -- WOLLobbyMenu.cpp's relay
-// force-toggle still references them via extern, so they need a definition
-// somewhere even without the rest of that subsystem.
+// These globals are shared by the P2P match-transport layer and the lobby UI.
+// Keep their single definitions here; NetworkMesh.cpp references g_bForceRelay
+// as an extern and must not define a second copy.
 bool g_bForceRelay = false;
 UnsignedInt m_exeCRCOriginal = 0;
 
