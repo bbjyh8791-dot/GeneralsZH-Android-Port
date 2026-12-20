@@ -187,7 +187,7 @@ The tracked Android override tree still has no project-owned online WND definiti
 - [x] Extracted literal NameKey namespaces and WND screen transitions.
 - [x] Confirmed profile-login and quick-login are separate native flows.
 - [x] Confirmed lobby and game setup use different WND filenames and namespaces.
-- [ ] Locate and audit the original `GameSpyLoginProfile.wnd`, `GameSpyLoginQuick.wnd`, `GameSpyGameOptionsMenu.wnd`, and `WOLCustomLobby.wnd` assets in the repository's source data.
+- [x] Locate an external community-maintained Zero Hour original-data snapshot containing six of the required online WNDs; audit its file headers, root names, and key inventory. `GameSpyGameOptionsMenu.wnd` remains unavailable in that snapshot.
 - [ ] Validate an original WND override with the engine parser/build.
 - [ ] Build and device-test welcome, login, lobby, host/join, and network behavior.
 
@@ -220,3 +220,37 @@ The two Android WND examples confirm the parser's general file structure (`FILE_
 5. Build and device-test the complete path: online welcome, both login modes, lobby list, host/join, game setup, map selection, and return navigation.
 
 No additional native networking or authentication behavior was modified during this source-layout feasibility check.
+
+
+## External original-layout source located (2026-12-20)
+
+A community-maintained Zero Hour game-patch repository was located:
+- Repository: `TheSuperHackers/GeneralsGamePatch`
+- Pinned source revision: `6c7f40d6af6a4babb77a33a4502ec7656446c13e`
+- Source directory: `Patch104pZH/GameFilesOriginalZH/Window/Menus/`
+
+The following original-data WND files were successfully retrieved from that pinned revision and inspected (these are references only; they have **not** been copied into this project):
+| Layout | Retrieved bytes | Source blob |
+|---|---:|---|
+| `WOLWelcomeMenu.wnd` | 124,624 | `e8d7667c05793e547a3ce3185eae11617052cc46` |
+| `WOLCustomLobby.wnd` | 136,863 | `c31be2d26ca23835a944ce575970bdbdc87b333f` |
+| `GameSpyLoginProfile.wnd` | 170,700 | `b8e52b35e93bff76e26f404efd6551a4798bda23` |
+| `GameSpyLoginQuick.wnd` | 54,920 | `a5c48daa85be4b158fccd4f5a0eaf6a0a27c20a6` |
+| `WOLQuickMatchMenu.wnd` | 322,197 | `669f65783d24f5ca5d01394421ee310b02fe7f2b` |
+| `WOLMapSelectMenu.wnd` | 67,187 | `63daece67788c22461d175603d34f7b666cfead1` |
+
+This is a major improvement over the previous state: we now have real original-ZH layout definitions to use as structural references rather than guessing WND syntax. However, the source snapshot is the community's 1.04 patch original-data set, so it must still be checked against this port's exact C++ callback contracts before any file is shipped. In particular:
+- The six retrieved files have their expected filename prefixes and original root windows.
+- The lobby WND exposes the core controls expected by `WOLLobbyMenu.cpp`, including `ButtonHost`, `ButtonJoin`, `ListboxPlayers`, `ListboxChat`, and `ComboBoxGroupRooms`.
+- The login profile and quick-login layouts are separate files, consistent with the two native login flows.
+- The welcome, quick-match, and map-select files are now available for full NameKey/event/callback comparison.
+- A matching `GameSpyGameOptionsMenu.wnd` was **not** found in this source snapshot. It remains a blocker for a complete host/join-to-game-setup UI replacement.
+
+### Next safe implementation steps
+
+1. Compare every native `Find/WinMgr` NameKey and registered callback against the six retrieved WNDs, not merely their root names.
+2. Locate the missing game-setup WND from another original-ZH data source or the user's local game data.
+3. Build a project-owned visual redesign while preserving required native NameKeys and event IDs. Do not copy Flux's incompatible login layout over these files.
+4. Only then add the verified, appropriately sourced WNDs to Android assets and run a real APK/device test.
+
+No WND files or multiplayer behavior have been changed by this audit update.
