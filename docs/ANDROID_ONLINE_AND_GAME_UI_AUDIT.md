@@ -447,3 +447,30 @@ Implementation decision:
 - Do not copy the Flux setup WND as-is.
 - Build an original, lightweight setup layout only after mapping the existing project templates and image assets, and keep every required fixed/dynamic NameKey and map-selector overlay contract intact.
 - No C++ networking, matchmaking, slot, or ready-state behavior was modified. No setup WND asset was added in this step.
+
+
+
+## Native WND building-block inventory for the game setup screen
+
+A follow-up inventory was performed against the Android overrides currently tracked on `main`, rather than assuming that Flux's private GO* templates exist in the engine.
+
+### What the current Android WNDs actually demonstrate
+
+- `ExtrasMenu.wnd` demonstrates the standard `USER`, `STATICTEXT`, `HORZSLIDER`, `PUSHBUTTON`, and `ENTRYFIELD` window types. Its visual resources are limited to `NoImage`, `MainMenuRuler`, `hilightedbox`, `dehilightedbox`, and `linebox`.
+- `GroupPanel.wnd` demonstrates a deliberately simple `USER` + `PUSHBUTTON` layout and uses `NoImage` for its visible button states. It is evidence that flat color fills and borders can provide a lightweight visual treatment without importing a large art set.
+- `GameSpyLoginProfile.wnd` is the strongest in-repository example of the standard online-menu controls needed by a setup screen. It demonstrates `USER`, `STATICTEXT`, `PUSHBUTTON`, `CHECKBOX`, `ENTRYFIELD`, `COMBOBOX`, and `SCROLLLISTBOX`, and standard header templates `MainButton`, `LabelRegular`, `MinorTitle`, `TextEntry`, `ComboBoxEntry`, and `Title`.
+- The login WND's image references include standard button, text-entry, list-selection, and vertical-scrollbar state identifiers. These are proven in an existing project asset, unlike the Flux-only GO* identifiers.
+
+This is a practical baseline for a lightweight setup layout: reuse the standard control families and templates already demonstrated by our own login WND; prefer `NoImage` with explicit fill/border colors for panel surfaces; do not introduce new template names or assume custom image identifiers are packaged.
+
+### Important limits of this inventory
+
+The three inspected WNDs prove that these syntax/control families are already used by the project, but they do not prove every engine-side template definition or every texture is available in every game-data installation. The Android override directory itself contains only the two root-level WNDs plus the four current menu overrides; there is no checked-in `GlobalData.wnd` in that directory. Therefore, a new setup WND must not depend on newly invented global templates. Any image identifier beyond the explicitly demonstrated standard set still needs a resource-provenance check before use.
+
+### Corrected player-start-position lookup interpretation
+
+The exact `WOLGameSetupMenu.cpp` initialization code resolves each `ButtonMapStartPosition%d` by calling `winGetWindowFromId(parentWOLGameSetup, id)`, where `parentWOLGameSetup` is the root `GameSpyGameOptionsMenu.wnd:GameSpyGameOptionsMenuParent`. The source does not perform a lookup rooted at `MapWindow`. The buttons are visually associated with map positions and must be placed over the map preview, but the WND hierarchy must be validated against the engine's actual lookup semantics rather than asserting they must be direct children of `MapWindow`. All eight controls remain mandatory because the C++ code asserts each pointer.
+
+### Implementation boundary
+
+The next setup-layout pass can now use a constrained, evidence-based palette of standard controls and existing online-menu templates. It must still preserve every fixed and dynamic NameKey, keep all eight player rows, retain the separate `WOLMapSelectMenu.wnd` overlay, and avoid changing matchmaking/network callbacks. No speculative setup WND was added in this inventory step, and no build/device test has been claimed.
