@@ -341,3 +341,23 @@ Consequences for the installed profile layout:
 - `GameSpyLoginQuick.wnd` is intentionally not part of this Android integration while the macro remains undefined.
 
 This is a source/configuration review, not a runtime confirmation. If the build later enables `ALLOW_NON_PROFILED_LOGIN`, the quick layout must be completed and validated before enabling that macro.
+
+
+## Game setup screen reference recovered from the supplied Flux APK
+
+The supplied APK contains `assets/gamedata/Window/Menus/GameSpyGameOptionsMenu.wnd` (1,079,356 bytes, 109 WINDOW blocks). This closes the earlier gap where the original GameSpy game-setup WND could not be located online.
+
+Audit against the current project sources:
+- `WOLGameSetupMenu.cpp` uses the root, Back, Start, chat entry/list, map display, map picker, map preview window, communicator button, and game title.
+- It also constructs eight-slot controls dynamically: Player, PlayerTemplate, Team, Color, Accept, GenericPing, and MapStartPosition (indices 0–7). All of those named controls are present in the APK reference layout.
+- The APK layout retains `WOLGameSetupMenuInit/Update/Shutdown`, root callbacks `WOLGameSetupMenuSystem/Input`, and the map-preview draw callback `W3DDrawMapPreview`.
+- Its 109 WINDOW blocks are balanced by 109 END blocks.
+- `WOLMapSelectMenu.cpp` is a separate layout namespace. The APK's `WOLMapSelectMenu.wnd` contains its map list, OK/Back, preview, system/user filters, and eight map-start-position markers.
+
+Decision:
+- Do not install the 1.08 MB Flux layout verbatim. It is being used as a control-contract and visual reference only; the project will receive an original, leaner Android layout after the helper-window and callback dependencies are fully checked.
+- The layout references several art/template assets. Their availability in this Android runtime must be checked before using any extracted layout.
+- No C++ networking or game-setup logic has been changed by this audit.
+
+Validation boundary:
+- This is a static comparison against the user-supplied APK and current C++ source. It is not a game-engine parse or an in-game test.
