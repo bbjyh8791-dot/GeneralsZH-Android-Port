@@ -315,6 +315,22 @@ struct VersionCheckResponse
 
 GenOnlineSettings NGMP_OnlineServicesManager::Settings;
 
+// Session-scoped endpoint override; empty means use the normal persisted setting.
+static std::string g_GeneralsOnlineSessionAPIBase;
+
+void NGMP_OnlineServicesManager::SetSessionAPIBase(const std::string& apiBase)
+{
+	if (apiBase == "https://api.playgenerals.online/env/prod/contract/1/"
+		|| apiBase == "https://api-ru.playgenerals.online/env/prod/contract/1/")
+	{
+		g_GeneralsOnlineSessionAPIBase = apiBase;
+	}
+	else
+	{
+		g_GeneralsOnlineSessionAPIBase.clear();
+	}
+}
+
 NGMP_OnlineServicesManager::NGMP_OnlineServicesManager()
 {
 	NetworkLog(ELogVerbosity::LOG_RELEASE, "[NGMP] Init");
@@ -334,6 +350,10 @@ std::string NGMP_OnlineServicesManager::GetAPIEndpoint(const char* szEndpoint)
 	}
 	else // PROD
 	{
+		if (!g_GeneralsOnlineSessionAPIBase.empty())
+		{
+			return std::format("{}{}", g_GeneralsOnlineSessionAPIBase, szEndpoint);
+		}
 		if (NGMP_OnlineServicesManager::Settings.Network_UseAlternativeEndpoint())
 		{
 			return std::format("https://api-ru.playgenerals.online/env/prod/contract/1/{}", szEndpoint);
