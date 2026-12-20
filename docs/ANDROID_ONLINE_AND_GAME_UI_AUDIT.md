@@ -374,3 +374,15 @@ Compatibility:
 - Static checks passed: FILE_VERSION, all required keys, palette marker, and balanced WINDOW/END blocks (17 each).
 
 No C++ map-selection behavior was changed. The new layout is source-integrated only; rendering, map-list population, map preview, and start-position placement still need an in-game Android test.
+
+
+## Quick Match WND compatibility gate
+
+Compared the original-ZH community `WOLQuickMatchMenu.wnd` and the supplied Flux APK layout against current `WOLQuickMatchMenu.cpp`.
+
+- 20 of the 26 statically referenced NameKeys are present in the original-ZH WND.
+- The six absent keys are `ButtonSelectAllMaps`, `ButtonSelectNoMaps`, `TextEntryMaxDisconnects`, `TextEntryMaxPointPercent`, `TextEntryMinPointPercent`, and `TextEntryWaitTime`.
+- The three point/disconnect text-entry controls are commented out in the current C++ source. `TextEntryWaitTime` is looked up but its read/write use is commented out.
+- `ButtonSelectAllMaps` and `ButtonSelectNoMaps` are actively handled in the input callback, so omitting them would silently remove those controls from the UI.
+
+Decision: do not install the Quick Match WND yet. It needs two real button definitions with correct parentage, geometry, draw states, and text before it can be considered compatible. No guessed controls have been added.
