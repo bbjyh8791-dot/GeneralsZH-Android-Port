@@ -62,7 +62,7 @@ The correct next step is to implement original, minimal WND overrides using the 
 
 ### 5. Native WND control contract and Android override deployment
 
-The Android runtime copies the APK subtree `assets/gamedata/` into its writable game working directory. In `GeneralsZHActivity.copyAssetTree()`, the `Window/` subtree is explicitly configured to overwrite existing files on every launch. New menu overrides therefore belong under `android/app/src/main/assets/gamedata/Window/Menus/`.
+The Android runtime copies files under `assets/gamedata/` into the app-specific external-files directory, then selected runtime files are synchronized to their engine-owned destinations. `Window/` overrides are synchronized to the selected game folder. Online menu assets use a separate `GeneralsOnlineGameData/Menus/` staging path and must not be treated as ordinary `Window/` overrides.
 
 The native online welcome menu resolves these named controls from `WOLWelcomeMenu.wnd`:
 
@@ -76,6 +76,21 @@ The native login source expects a different control contract, including `ButtonU
 The packaged welcome definition also omits several optional labels that the current native source attempts to resolve. Many pointers are guarded, but each dereference and event route still needs a call-site audit before reducing or replacing the control tree.
 
 **Implementation decision:** start with the online welcome screen only. Preserve every active native control name and its parent/child relationship, retain optional legacy fields as harmless hidden controls when required, and change geometry/visual styling independently. Do not combine a login-flow rewrite with the first visual override.
+
+### 6. Existing online-menu work on the development line: compatibility review
+
+A review of the existing development line found two WND candidates:
+
+- `GeneralsOnlineGameData/Menus/WOLWelcomeMenu.wnd`
+- `GeneralsOnlineGameData/Menus/WOLCustomLobby.wnd`
+
+The accompanying Android-side work stages these files under the APK's `gamedata/GeneralsOnlineGameData/Menus/` tree and copies an explicit allowlist into `DataPackInstaller.userDataDir()/GeneralsOnlineGameData/Menus/` using a temporary file and atomic replacement. That deployment code is not present on `main`.
+
+The current native Android entry point still pushes `Menus/WOLWelcomeMenu.wnd`, while the staged files are stored under the separate `GeneralsOnlineGameData/Menus/` namespace. The source review did not establish a matching native path-resolution bridge on `main`. Do not transplant the WND files or their Java sync helper until this path contract is made explicit and verified; otherwise the game can continue failing to load the intended layout.
+
+The candidate welcome WND also does not define `ButtonQuickMatch` or `ButtonLadder`, although the current `WOLWelcomeMenu.cpp` looks up both controls and routes their IDs. The pointers are guarded in some paths, but the missing controls mean those actions cannot be exposed by that layout. The custom-lobby WND has a substantially closer match to the native `WOLLobbyMenu.cpp` control contract, but its runtime loading path still needs resolution.
+
+**Decision:** retain these files as implementation references, not as ready-to-ship assets. First reconcile the pushed layout filename with the user-data staging location; then complete the welcome-screen control set and re-audit all lobby controls and callbacks before selectively applying anything to `main`.
 
 ## Next implementation sequence
 
