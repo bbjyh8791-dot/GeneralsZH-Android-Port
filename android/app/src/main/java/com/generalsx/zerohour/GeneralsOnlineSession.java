@@ -136,6 +136,7 @@ final class GeneralsOnlineSession {
         long userId = -1;
         String displayName = "";
         String wsUri = "";
+        String apiBase = "";
 
         // GeneralsX @bugfix Android port 13/09/2026 The HTTP status that
         // carried this answer. The API uses the status and the "result"
@@ -183,7 +184,15 @@ final class GeneralsOnlineSession {
     // transport failure now only when there is no parseable body at all.
     static AuthResult postJson(Context ctx, String endpoint, JSONObject body, String bearerToken) {
         StringBuilder errors = new StringBuilder();
-        AuthResult result = postJsonOnce(ctx, API_BASE, endpoint, body, bearerToken, errors);
+        String preferredBase = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString("api_base", "");
+        String firstBase = API_BASE;
+        String secondBase = API_BASE_ALT;
+        if (API_BASE_ALT.equals(preferredBase)) {
+            firstBase = API_BASE_ALT;
+            secondBase = API_BASE;
+        }
+        AuthResult result = postJsonOnce(ctx, firstBase, endpoint, body, bearerToken, errors);
         if (result != null) {
             lastNetworkErrorDetail = "";
             return result;
@@ -193,7 +202,7 @@ final class GeneralsOnlineSession {
         // same answer.
         Log.w(TAG, "primary API endpoint (" + API_BASE + ") unreachable; retrying via alternate endpoint");
         NetworkTrace.write(ctx, "primary endpoint failed, trying " + API_BASE_ALT);
-        result = postJsonOnce(ctx, API_BASE_ALT, endpoint, body, bearerToken, errors);
+        result = postJsonOnce(ctx, secondBase, endpoint, body, bearerToken, errors);
         lastNetworkErrorDetail = errors.toString().trim();
         if (result != null) {
             lastNetworkErrorDetail = "";
@@ -268,6 +277,7 @@ final class GeneralsOnlineSession {
             result.displayName = json.optString("display_name", "");
             result.wsUri = json.optString("ws_uri", "");
             result.banReason = json.optString("ban_reason", "");
+            result.apiBase = base;
             return result;
         } catch (Exception e) {
             NetworkTrace.write(ctx, "  <- " + e.getClass().getSimpleName()
@@ -416,6 +426,7 @@ final class GeneralsOnlineSession {
             .putLong(PREF_USER_ID, result.userId)
             .putString(PREF_DISPLAY_NAME, result.displayName)
             .putString(PREF_WS_URI, result.wsUri)
+            .putString("api_base", result.apiBase)
             .apply();
 
         // Plain marker file for native code -- one "key=value" per line, no
@@ -426,6 +437,7 @@ final class GeneralsOnlineSession {
             w.write("user_id=" + result.userId + "\n");
             w.write("display_name=" + result.displayName + "\n");
             w.write("ws_uri=" + result.wsUri + "\n");
+            w.write("api_base=" + result.apiBase + "\n");
             // GeneralsX @bugfix Android port 13/09/2026 The engine makes its
             // own auth calls (session refresh, and the login flow if it ever
             // runs without the launcher), and the API now wants the same
