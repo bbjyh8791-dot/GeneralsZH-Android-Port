@@ -386,3 +386,23 @@ Compared the original-ZH community `WOLQuickMatchMenu.wnd` and the supplied Flux
 - `ButtonSelectAllMaps` and `ButtonSelectNoMaps` are actively handled in the input callback, so omitting them would silently remove those controls from the UI.
 
 Decision: do not install the Quick Match WND yet. It needs two real button definitions with correct parentage, geometry, draw states, and text before it can be considered compatible. No guessed controls have been added.
+
+
+## Expanded Quick Match and game-setup contract review
+
+### Quick Match
+The supplied Flux APK's `WOLQuickMatchMenu.wnd` also does not define `ButtonSelectAllMaps` or `ButtonSelectNoMaps`. These are not a Flux-vs-original naming difference: both current C++ handlers explicitly respond to these controls and toggle every map's selected state. They remain a real UI gap in both reference layouts.
+
+The wait-time entry is only looked up; all reads/writes are commented out and the actual request sets `widenTime = 0`. The max/min point and max-disconnect text entries are also fully commented out; active max-disconnect selection is handled by `ComboBoxMaxDisconnects`. Therefore the only missing functional controls that must be designed for the current implementation are the two map-selection buttons.
+
+No speculative controls were inserted. A future Android-specific Quick Match layout must place both buttons as children of the correct parent, preserve the current map-list interaction, and use valid localized text keys / existing button templates.
+
+### Game setup
+The current `WOLGameSetupMenu.cpp` uses the separate namespace `GameSpyGameOptionsMenu.wnd:`. Its statically named controls include:
+- Root and actions: `GameSpyGameOptionsMenuParent`, `ButtonBack`, `ButtonStart`, `ButtonCommunicator`, `ButtonEmote`, `ButtonSelectMap`.
+- Chat and map: `TextEntryChat`, `TextEntryMapDisplay`, `ListboxChatWindowGameSpyGameSetup`, `MapWindow`, `StaticTextGameName`.
+- Eight player slots are generated dynamically using `ComboBoxPlayer%d`, `StaticTextPlayer%d`, `ComboBoxColor%d`, `ComboBoxPlayerTemplate%d`, `ComboBoxTeam%d`, `ButtonAccept%d`, `GenericPing%d`, and `ButtonStartPosition%d` / `ButtonMapStartPosition%d`.
+
+The supplied Flux layout has 109 named windows and includes these player-slot families, but it also includes extra controls and a large amount of presentation detail. It remains a reference, not an asset to copy into the Android project. The Android layout should be authored as a compact, touch-friendly native WND only after all dynamically generated names, helper windows, templates, and callback dependencies are accounted for.
+
+No game setup C++ or networking behavior was changed in this pass.
