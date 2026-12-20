@@ -96,7 +96,7 @@ namespace
 		char* userIdEnd = nullptr;
 		long long parsedUserId = std::strtoll(outSession.userId.c_str(), &userIdEnd, 10);
 		bool bValidUserId = !outSession.userId.empty() && userIdEnd != outSession.userId.c_str()
-			&& userIdEnd != nullptr && *userIdEnd == '\\0' && parsedUserId > 0;
+			&& userIdEnd != nullptr && *userIdEnd == '\0' && parsedUserId > 0;
 		bool bValidWsUri = outSession.wsUri.rfind("wss://", 0) == 0;
 		bool bValid = !outSession.sessionToken.empty() && bValidWsUri && bValidUserId;
 		fprintf(stderr, "DEBUG-ONLINE: ReadAndroidSession parsed '%s' -- hasToken=%d validUserId=%d validWsUri=%d valid=%d\n",
@@ -280,7 +280,7 @@ bool TryStartGeneralsOnline()
 		fflush(stderr);
 		ClearGSMessageBoxes();
 		GSMessageBoxOk(UnicodeString(L"Generals Online"),
-			UnicodeString(L"Please sign in to Generals Online in the launcher, then reopen the game."));
+			UnicodeString(L"Please sign in to Generals Online in the launcher, then reopen the game."), []() {});
 		return true;
 	}
 	fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- session found, userId=%s displayName=%s\n",
@@ -315,7 +315,7 @@ bool TryStartGeneralsOnline()
 		fflush(stderr);
 		ClearGSMessageBoxes();
 		GSMessageBoxOk(UnicodeString(L"Generals Online"),
-			UnicodeString(L"Online services could not be initialized. Please return to the main menu and try again."));
+			UnicodeString(L"Online services could not be initialized. Please return to the main menu and try again."), []() {});
 		return true;
 	}
 
