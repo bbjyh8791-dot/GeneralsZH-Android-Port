@@ -31,6 +31,7 @@ namespace
 		std::string userId;
 		std::string displayName;
 		std::string wsUri;
+		std::string apiBase;
 		std::string machineGuid;
 		std::string macAddr;
 		std::string volSerial;
@@ -84,6 +85,7 @@ namespace
 			else if (strcmp(key, "user_id") == 0) outSession.userId = value;
 			else if (strcmp(key, "display_name") == 0) outSession.displayName = value;
 			else if (strcmp(key, "ws_uri") == 0) outSession.wsUri = value;
+			else if (strcmp(key, "api_base") == 0) outSession.apiBase = value;
 			else if (strcmp(key, "machine_guid") == 0) outSession.machineGuid = value;
 			else if (strcmp(key, "mac_addr") == 0) outSession.macAddr = value;
 			else if (strcmp(key, "vol_serial") == 0) outSession.volSerial = value;
@@ -282,6 +284,14 @@ bool TryStartGeneralsOnline()
 	{
 		NGMP_OnlineServicesManager::CreateInstance();
 		NGMP_OnlineServicesManager::GetInstance()->Init();
+	}
+
+	// Bind REST calls (including token renewal) to the same API host that issued
+	// this session. Accept only the two known production contract roots.
+	if (session.apiBase == "https://api.playgenerals.online/env/prod/contract/1/"
+		|| session.apiBase == "https://api-ru.playgenerals.online/env/prod/contract/1/")
+	{
+		NGMP_OnlineServicesManager::SetSessionAPIBase(session.apiBase);
 	}
 
 	// GeneralsX @bugfix Android port 10/07/2026 the launcher already exchanged
