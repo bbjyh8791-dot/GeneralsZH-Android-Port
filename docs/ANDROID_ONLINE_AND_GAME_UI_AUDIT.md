@@ -190,3 +190,33 @@ The tracked Android override tree still has no project-owned online WND definiti
 - [ ] Locate and audit the original `GameSpyLoginProfile.wnd`, `GameSpyLoginQuick.wnd`, `GameSpyGameOptionsMenu.wnd`, and `WOLCustomLobby.wnd` assets in the repository's source data.
 - [ ] Validate an original WND override with the engine parser/build.
 - [ ] Build and device-test welcome, login, lobby, host/join, and network behavior.
+
+
+## Source WND availability and syntax feasibility check
+
+The complete tracked repository tree was queried on `main` for all files ending in `.wnd`. Only three WND files are currently tracked:
+- `GeneralsZH/Data/Window/Menus/ExtrasMenu.wnd`
+- `android/app/src/main/assets/gamedata/Window/ExtrasMenu.wnd`
+- `android/app/src/main/assets/gamedata/Window/GroupPanel.wnd`
+
+None of the original online layouts referenced by the native callbacks are present in the repository: `WOLWelcomeMenu.wnd`, `WOLCustomLobby.wnd`, `GameSpyLoginProfile.wnd`, `GameSpyLoginQuick.wnd`, `GameSpyGameOptionsMenu.wnd`, `WOLQuickMatchMenu.wnd`, or `WOLMapSelectMenu.wnd`.
+
+The two Android WND examples confirm the parser's general file structure (`FILE_VERSION = 2`, optional layout block, root `WINDOWTYPE = USER`, `SCREENRECT`, fully qualified `NAME`, callbacks, font/text colors, and nine-state draw data). They do **not** provide the complete online widget templates, callback registration names, listbox/combobox data structures, or all layout-specific initialization expectations. Creating a full lobby/login replacement by guessing those blocks would risk invalid WND parsing or silently nonfunctional controls.
+
+### Safe implementation boundary
+
+- The Android Window deployment route is verified, so project-owned WND overrides will be picked up.
+- The exact native contracts for Welcome, profile login, quick login, lobby, game setup, and map selection are now documented above.
+- The repository does not contain the original matching online WNDs from which we can safely preserve all control definitions and callback bindings.
+- The supplied Flux APK contains layouts for a different build/source contract. Its login layout is demonstrably incompatible, and its Welcome layout omits controls expected by our current source unless native guards are added. Its Lobby and game-setup files have not yet been certified against every callback/helper path.
+- Therefore no speculative login/lobby WND has been added. This is deliberate: a malformed or mismatched WND can break entry to multiplayer even if the screen looks correct.
+
+### Remaining work before a safe all-screen UI delivery
+
+1. Obtain the exact original online WND set matching this repository's native source revision (from the matching game data/source release or a known-good build of this exact port).
+2. Compare each control definition, event ID, callback, and child hierarchy against the source contracts already recorded.
+3. Build original visual styling on top of those verified definitions, preserving all behavior controls.
+4. Add all required WNDs under `android/app/src/main/assets/gamedata/Window/Menus/` and verify packaging in the generated APK.
+5. Build and device-test the complete path: online welcome, both login modes, lobby list, host/join, game setup, map selection, and return navigation.
+
+No additional native networking or authentication behavior was modified during this source-layout feasibility check.
