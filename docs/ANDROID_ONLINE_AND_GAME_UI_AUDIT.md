@@ -135,3 +135,17 @@ This is more than cosmetic: the current `WOLWelcomeMenuInit()` calls `updateOver
 - Flux's `WOLCustomLobby.wnd` contains 50 NAME entries. Its core callback controls include the required names above, but this is not yet a full compatibility certification: setup/host/join flows and helper routines in `WOLGameSetupMenu.cpp` must be checked before changing the layout.
 - The repository's Android packaged Window overrides currently contain only `ExtrasMenu.wnd` and `GroupPanel.wnd`; there is no tracked `Window/Menus/` override for the online screens. The online community data installer is not the deployment mechanism for these WND assets: it extracts only `GeneralsOnlineGameData/` and `Maps/` into the user-data directory. Therefore adding a WOL WND under the Android asset tree alone must not be assumed to override the engine's active menu layout. The asset-copy/lookup route must be verified before shipping any online menu WND.
 - The native online lobby implementation remains engine-owned. Keep the existing callback contracts and lobby protocol untouched while designing any replacement layout.
+
+
+## Verified Android loose-WND deployment path
+
+The asset deployment path is now confirmed from the Android activity and native filesystem code:
+
+1. `GeneralsZHActivity.onCreate()` invokes `extractBundledRuntime()` during game startup.
+2. `extractBundledRuntime()` calls `copyAssetTree("gamedata", getExternalFilesDir(null))`. The recursive copier mirrors APK assets below `android/app/src/main/assets/gamedata/` into the app's external-files game working directory, removing the leading `gamedata/` prefix. Thus `gamedata/Window/Menus/Foo.wnd` is extracted as `<external-files-dir>/Window/Menus/Foo.wnd`.
+3. `Window/` is the explicit `ALWAYS_OVERWRITE_PREFIX`: shipped loose WND overrides are overwritten on every extraction/startup, while most other runtime assets are copied only when absent. This is intentional so updated UI layouts reach existing installs.
+4. The native `StdBIGFileSystem` resolves the primary asset directory and propagates it to `TheLocalFileSystem->setAssetRootPath(primaryAssetsDirectory)`. `StdLocalFileSystem` then resolves loose relative filenames from that asset root, including case-insensitive paths. The WND files therefore participate in the ordinary local-file lookup path; they are not extracted by `DataPackInstaller`.
+
+**Implementation consequence:** adding a project-owned WND at `android/app/src/main/assets/gamedata/Window/Menus/<layout>.wnd` is the correct Android packaging route. The previous uncertainty about whether Java extracts the Window subtree is resolved. Before adding files, retain the exact relative directory and filename expected by the native menu push/callback code. Do not modify the community data-pack installer for UI deployment.
+
+Relevant source locations checked: `GeneralsZHActivity.java` (`onCreate`, `extractBundledRuntime`, `copyAssetTree`), `StdBIGFileSystem.cpp` (primary asset root setup), and `StdLocalFileSystem.cpp` (loose-file resolution). No WND UI file has been added yet; this is a verified deployment-path finding, not a device test.
