@@ -933,16 +933,19 @@ void NGMP_OnlineServicesManager::OnLogin(ELoginResult loginResult, const char* s
                 // Get friends list and blocked list
                 // we need to wait until the websocket is connected so we have a session
                 NGMP_OnlineServices_SocialInterface* pSocialInterface = NGMP_OnlineServicesManager::GetInterface<NGMP_OnlineServices_SocialInterface>();
-                if (pSocialInterface == nullptr)
+                if (pSocialInterface != nullptr)
                 {
-                    return;
+                    pSocialInterface->GetFriendsList(false, nullptr);
+                    pSocialInterface->GetBlockList(nullptr);
                 }
 
-                pSocialInterface->GetFriendsList(false, nullptr);
-                pSocialInterface->GetBlockList(nullptr);
-
-                // and invoke callback
-                fnWebsocketConnectedCallback();
+                // The WebSocket connection itself succeeded. A missing social
+                // interface must not strand the player on the Connecting dialog;
+                // the welcome screen can still open with social features unavailable.
+                if (fnWebsocketConnectedCallback)
+                {
+                    fnWebsocketConnectedCallback();
+                }
             });
 	}
 }
