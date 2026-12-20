@@ -406,3 +406,22 @@ The current `WOLGameSetupMenu.cpp` uses the separate namespace `GameSpyGameOptio
 The supplied Flux layout has 109 named windows and includes these player-slot families, but it also includes extra controls and a large amount of presentation detail. It remains a reference, not an asset to copy into the Android project. The Android layout should be authored as a compact, touch-friendly native WND only after all dynamically generated names, helper windows, templates, and callback dependencies are accounted for.
 
 No game setup C++ or networking behavior was changed in this pass.
+
+
+## Quick Match control placement and localization follow-up
+
+A deeper source-layout inspection was performed against the pinned original-ZH WOLQuickMatchMenu.wnd at GeneralsGamePatch revision 6c7f40d6af6a4babb77a33a4502ec7656446c13e, and against the current Android WOLQuickMatchMenu.cpp.
+
+Verified details:
+- The original menu root is WOLQuickMatchMenuParent; it owns the existing screen controls and the SubParent content container.
+- The map list is a SCROLLLISTBOX named ListBoxMapSelect, positioned at original 800x600 coordinates (500,124)-(740,298).
+- The original bottom action buttons use PUSHBUTTON, ButtonSmall, and existing button draw-data families (Buttons-Left/Middle/Right, disabled and highlighted variants). They are placed as children under the same menu content hierarchy, not nested inside the map list.
+- The native callback compares the selected control's window ID against ButtonSelectAllMaps / ButtonSelectNoMaps, then updates every map row's image, item data, and text color. No additional C++ callback or network changes are required.
+- The original source layout has no definitions for either missing control, and the supplied Flux layout also lacks them.
+
+Implementation gate still open:
+- The two buttons need non-overlapping geometry that fits beside/below the existing map list without obscuring current controls.
+- Their visible text must use verified existing localization keys (or properly added localized keys across supported game languages). A guessed GUI key would render as missing text and is not acceptable.
+- The repository does not currently contain a committed WOLQuickMatchMenu.wnd in its Android asset tree, so this is not a one-line patch to an existing Android layout. The full original layout must be reviewed for art/template dependencies and redistribution constraints before it is adopted as a base.
+
+No WND asset or C++ behavior was changed in this follow-up. This records verified layout facts and keeps the UI implementation blocked until localization and asset provenance are resolved.
