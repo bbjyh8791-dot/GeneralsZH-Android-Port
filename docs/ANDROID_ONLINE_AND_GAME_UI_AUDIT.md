@@ -294,3 +294,19 @@ Validation boundary:
 - This is a source-level integration only. The WND has not yet been parsed by a running game engine, packaged into an APK, or tested on a device.
 - Host/join, refresh, player selection, chat, buddy/emote, and return navigation still require in-game testing.
 - The layout retains original 800x600 coordinates and existing game art references. A further visual refinement pass can follow after the first Android build confirms rendering and interaction.
+
+
+## Android online welcome layout integration
+
+On 2026-12-20, an original-ZH-based welcome layout was added at:
+`android/app/src/main/assets/gamedata/Window/Menus/WOLWelcomeMenu.wnd`
+
+- Preserves the native layout lifecycle hooks: `WOLWelcomeMenuInit`, `WOLWelcomeMenuUpdate`, and `WOLWelcomeMenuShutdown`.
+- Keeps the required root and primary navigation controls: Back, Options, Quick Match, Custom Match, Buddies, My Info, InfoListbox, and StaticTextTitle.
+- Uses the same restrained dark/cyan palette treatment as the Android custom lobby.
+- The 19 additional server/statistics/ladder controls absent from the community original-ZH layout are not required for the core navigation path. Inspection confirmed the ladder/highscore population routine is currently commented out; server-name assignment is null-guarded. The optional online-player count is null-guarded.
+- Static structural checks passed: FILE_VERSION, lifecycle hooks, root name, required controls, palette markers, and balanced WINDOW/END block counts (33 each).
+
+Validation boundary:
+- This layout has not yet been rendered by the game engine or tested in an Android build.
+- The optional ButtonLadder callback path and actual Welcome-to-Lobby navigation still need runtime verification.
