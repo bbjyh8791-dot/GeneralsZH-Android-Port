@@ -274,3 +274,23 @@ Important interpretation:
 - The 1.04 original-data set is therefore a verified reference source, not a certified drop-in asset set for this Android port.
 
 The next implementation target should be the lobby screen because its direct control contract currently has a complete match. Login should remain untouched until the profile/quick flow-specific missing keys are reconciled. The game-setup layout remains unavailable and must be found separately.
+
+
+## First Android multiplayer WND integration: custom lobby
+
+On 2026-12-20, the original-ZH `WOLCustomLobby.wnd` was added to the Android asset tree at:
+`android/app/src/main/assets/gamedata/Window/Menus/WOLCustomLobby.wnd`
+
+Implementation details:
+- Used the community original-ZH layout as the structural base, pinned to the audited repository revision.
+- Preserved the original `FILE_VERSION = 2`, `WOLLobbyMenuInit/Update/Shutdown` layout hooks, `WOLLobbyMenuSystem` and `WOLLobbyMenuInput` root callbacks, all original child definitions, and image/template references.
+- Compared against current `WOLLobbyMenu.cpp`: all 14 unique direct native NameKeys are present, including root, gadget parent, host/join/back/refresh, player/chat listboxes, group-room combo, chat entry, buddy/emote, and game-list controls.
+- Applied a restrained dark/cyan palette pass to existing draw/text colors only. No C++ networking, lobby event, or callback logic was modified.
+- The Android asset extraction path already copies `gamedata/Window/` to the runtime Window directory and force-overwrites that prefix, so this path is in the deployment tree.
+
+Static checks passed for the file header, all three layout lifecycle hooks, root name, root system/input callbacks, dark panel color, cyan accent, and all 14 required native keys.
+
+Validation boundary:
+- This is a source-level integration only. The WND has not yet been parsed by a running game engine, packaged into an APK, or tested on a device.
+- Host/join, refresh, player selection, chat, buddy/emote, and return navigation still require in-game testing.
+- The layout retains original 800x600 coordinates and existing game art references. A further visual refinement pass can follow after the first Android build confirms rendering and interaction.
