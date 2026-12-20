@@ -474,3 +474,24 @@ The exact `WOLGameSetupMenu.cpp` initialization code resolves each `ButtonMapSta
 ### Implementation boundary
 
 The next setup-layout pass can now use a constrained, evidence-based palette of standard controls and existing online-menu templates. It must still preserve every fixed and dynamic NameKey, keep all eight player rows, retain the separate `WOLMapSelectMenu.wnd` overlay, and avoid changing matchmaking/network callbacks. No speculative setup WND was added in this inventory step, and no build/device test has been claimed.
+
+
+
+## Game setup localization and runtime-population contract
+
+Rechecked the current `WOLGameSetupMenu.cpp` directly before drafting the Android-native setup layout.
+
+Verified runtime behavior:
+- The player-slot dropdown is populated by C++, not by static WND text. For non-local slots it inserts the existing localized labels `GUI:Open`, `GUI:Closed`, `GUI:EasyAI`, `GUI:MediumAI`, and `GUI:HardAI`.
+- Color, faction/player-template, and team combo boxes are populated through the existing `PopulateColorComboBox`, `PopulatePlayerTemplateComboBox`, and `PopulateTeamComboBox` routines. The WND must provide correctly typed combo-box controls; hard-coded option labels or guessed localization keys are unnecessary.
+- The player-name static text is assigned a tooltip callback and is hidden for the host. It still must exist for all eight slots because the code resolves it unconditionally.
+- `ButtonAccept%d` and `GenericPing%d` are each resolved and asserted for all eight slots. The accept buttons for slots other than slot zero are initially hidden; their existence remains mandatory.
+- `ButtonMapStartPosition%d` is resolved and asserted for every slot. The older `ButtonStartPosition%d` lookup is commented out and is not part of the active contract.
+- The setup title is optional: the source checks the static title pointer before assigning the game name. The map preview and fixed controls remain part of the mandatory setup contract established in the prior section.
+
+Layout consequence:
+- The eight rows should expose player/slot, faction, team, color, connection/ping, and ready/accept affordances without inventing their option contents.
+- Keep the map-position buttons as root-descendant controls discoverable from `GameSpyGameOptionsMenuParent`; position them visually over the map preview while preserving the separately loaded `WOLMapSelectMenu.wnd` overlay.
+- Do not change matchmaking, slot assignment, ready-state, or network code to compensate for layout omissions.
+
+This is a source-contract audit only. No setup WND has been added and no Android build or device test is claimed.
