@@ -13,7 +13,6 @@
 // yet, or on any non-Android build.
 bool TryStartGeneralsOnline();
 
-
 // GeneralsX @bugfix Android port 13/09/2026 The GeneralsOnline auth API
 // replaced its three placeholder "reserved_N" fields with machine_guid /
 // mac_addr / vol_serial. On Windows those come from the registry MachineGuid,

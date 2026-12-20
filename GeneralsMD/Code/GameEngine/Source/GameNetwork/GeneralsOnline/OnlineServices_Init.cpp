@@ -315,22 +315,6 @@ struct VersionCheckResponse
 
 GenOnlineSettings NGMP_OnlineServicesManager::Settings;
 
-// Session-scoped endpoint override; empty means use the normal persisted setting.
-static std::string g_GeneralsOnlineSessionAPIBase;
-
-void NGMP_OnlineServicesManager::SetSessionAPIBase(const std::string& apiBase)
-{
-	if (apiBase == "https://api.playgenerals.online/env/prod/contract/1/"
-		|| apiBase == "https://api-ru.playgenerals.online/env/prod/contract/1/")
-	{
-		g_GeneralsOnlineSessionAPIBase = apiBase;
-	}
-	else
-	{
-		g_GeneralsOnlineSessionAPIBase.clear();
-	}
-}
-
 NGMP_OnlineServicesManager::NGMP_OnlineServicesManager()
 {
 	NetworkLog(ELogVerbosity::LOG_RELEASE, "[NGMP] Init");
@@ -350,10 +334,6 @@ std::string NGMP_OnlineServicesManager::GetAPIEndpoint(const char* szEndpoint)
 	}
 	else // PROD
 	{
-		if (!g_GeneralsOnlineSessionAPIBase.empty())
-		{
-			return std::format("{}{}", g_GeneralsOnlineSessionAPIBase, szEndpoint);
-		}
 		if (NGMP_OnlineServicesManager::Settings.Network_UseAlternativeEndpoint())
 		{
 			return std::format("https://api-ru.playgenerals.online/env/prod/contract/1/{}", szEndpoint);
@@ -920,43 +900,29 @@ void NGMP_OnlineServicesManager::OnLogin(ELoginResult loginResult, const char* s
 		m_pWebSocket = std::make_shared<WebSocket>();
 
 		// TODO_NGMP: This should come from the service, if the service was russia-aware
-		// Prefer the WebSocket address returned with the authenticated session.
-		// Only use a configured endpoint as a fallback when the service omitted it.
-		std::string strWebsocketAddr = (szWSAddr != nullptr && szWSAddr[0] != '\0')
-			? std::string(szWSAddr)
-			: (NGMP_OnlineServicesManager::Settings.Network_UseAlternativeEndpoint()
-				? "wss://api-ru.playgenerals.online/ws"
-				: "wss://api.playgenerals.online/ws");
+		std::string strWebsocketAddr = NGMP_OnlineServicesManager::Settings.Network_UseAlternativeEndpoint() ? "wss://api-ru.playgenerals.online/ws" : std::string(szWSAddr);
 
         m_pWebSocket->Connect(strWebsocketAddr.c_str(), false, [=]()
             {
                 // Get friends list and blocked list
                 // we need to wait until the websocket is connected so we have a session
                 NGMP_OnlineServices_SocialInterface* pSocialInterface = NGMP_OnlineServicesManager::GetInterface<NGMP_OnlineServices_SocialInterface>();
-                if (pSocialInterface != nullptr)
+                if (pSocialInterface == nullptr)
                 {
-                    pSocialInterface->GetFriendsList(false, nullptr);
-                    pSocialInterface->GetBlockList(nullptr);
+                    return;
                 }
 
-                // The WebSocket connection itself succeeded. A missing social
-                // interface must not strand the player on the Connecting dialog;
-                // the welcome screen can still open with social features unavailable.
-                if (fnWebsocketConnectedCallback)
-                {
-                    fnWebsocketConnectedCallback();
-                }
+                pSocialInterface->GetFriendsList(false, nullptr);
+                pSocialInterface->GetBlockList(nullptr);
+
+                // and invoke callback
+                fnWebsocketConnectedCallback();
             });
 	}
 }
 
 void NGMP_OnlineServicesManager::Init()
 {
-	// Load persisted network preferences before any online interface or HTTP request is created.
-	// Init is entered after the Android game session has been handed to the engine,
-	// so TheGlobalData user-data path is available here.
-	Settings.Initialize();
-
 	g_MainThreadID = std::this_thread::get_id();
 
 	// initialize child classes, these need the platform handle

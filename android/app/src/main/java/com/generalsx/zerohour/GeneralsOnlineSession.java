@@ -136,7 +136,6 @@ final class GeneralsOnlineSession {
         long userId = -1;
         String displayName = "";
         String wsUri = "";
-        String apiBase = "";
 
         // GeneralsX @bugfix Android port 13/09/2026 The HTTP status that
         // carried this answer. The API uses the status and the "result"
@@ -184,15 +183,7 @@ final class GeneralsOnlineSession {
     // transport failure now only when there is no parseable body at all.
     static AuthResult postJson(Context ctx, String endpoint, JSONObject body, String bearerToken) {
         StringBuilder errors = new StringBuilder();
-        String preferredBase = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString("api_base", "");
-        String firstBase = API_BASE;
-        String secondBase = API_BASE_ALT;
-        if (API_BASE_ALT.equals(preferredBase)) {
-            firstBase = API_BASE_ALT;
-            secondBase = API_BASE;
-        }
-        AuthResult result = postJsonOnce(ctx, firstBase, endpoint, body, bearerToken, errors);
+        AuthResult result = postJsonOnce(ctx, API_BASE, endpoint, body, bearerToken, errors);
         if (result != null) {
             lastNetworkErrorDetail = "";
             return result;
@@ -202,7 +193,7 @@ final class GeneralsOnlineSession {
         // same answer.
         Log.w(TAG, "primary API endpoint (" + API_BASE + ") unreachable; retrying via alternate endpoint");
         NetworkTrace.write(ctx, "primary endpoint failed, trying " + API_BASE_ALT);
-        result = postJsonOnce(ctx, secondBase, endpoint, body, bearerToken, errors);
+        result = postJsonOnce(ctx, API_BASE_ALT, endpoint, body, bearerToken, errors);
         lastNetworkErrorDetail = errors.toString().trim();
         if (result != null) {
             lastNetworkErrorDetail = "";
@@ -277,7 +268,6 @@ final class GeneralsOnlineSession {
             result.displayName = json.optString("display_name", "");
             result.wsUri = json.optString("ws_uri", "");
             result.banReason = json.optString("ban_reason", "");
-            result.apiBase = base;
             return result;
         } catch (Exception e) {
             NetworkTrace.write(ctx, "  <- " + e.getClass().getSimpleName()
@@ -336,63 +326,50 @@ final class GeneralsOnlineSession {
      * mixed-case letters.
      */
     static String fetchLoginCode(Context ctx) {
-        // LoginCode must use the same primary/alternate endpoint fallback as
-        // CheckLogin and LoginWithToken. Previously this first request tried
-        // only the primary host, so users whose network could reach the
-        // alternate API never even got as far as the browser sign-in page.
-        StringBuilder errors = new StringBuilder();
-        String[] bases = { API_BASE, API_BASE_ALT };
-        for (String base : bases) {
-            HttpURLConnection conn = null;
-            try {
-                URL url = new URL(base + "LoginCode");
-                conn = (HttpURLConnection) url.openConnection();
-                conn.setRequestMethod("GET");
-                conn.setConnectTimeout(10000);
-                conn.setReadTimeout(10000);
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(API_BASE + "LoginCode");
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(10000);
 
-                int status = conn.getResponseCode();
-                java.io.InputStream in = (status >= 200 && status < 300)
-                    ? conn.getInputStream() : conn.getErrorStream();
-                String raw = in != null ? readAll(in) : "";
-                NetworkTrace.write(ctx, "GET " + hostOf(base) + "/LoginCode -> HTTP " + status
-                    + "  " + NetworkTrace.snippet(raw, 200));
+            int status = conn.getResponseCode();
+            java.io.InputStream in = (status >= 200 && status < 300)
+                ? conn.getInputStream() : conn.getErrorStream();
+            String raw = in != null ? readAll(in) : "";
+            NetworkTrace.write(ctx, "GET " + hostOf(API_BASE) + "/LoginCode -> HTTP " + status
+                + "  " + NetworkTrace.snippet(raw, 200));
 
-                if (status >= 200 && status < 300 && !raw.isEmpty()) {
-                    JSONObject json = new JSONObject(raw);
-                    if (json.optBoolean("success", false)) {
-                        String code = json.optString("login_code", "");
-                        if (!code.isEmpty()) {
-                            lastNetworkErrorDetail = "";
-                            return code;
-                        }
-                        errors.append(hostOf(base)).append(": server issued an empty login code; ");
-                    } else {
-                        // A valid API response saying no is not a transport
-                        // failure; trying another host cannot repair it.
-                        lastNetworkErrorDetail = "the server declined to issue a login code";
-                        return null;
-                    }
-                } else {
-                    errors.append(hostOf(base)).append(": HTTP ").append(status);
-                    if (raw.isEmpty()) errors.append(" with no body");
-                    errors.append("; ");
-                }
-            } catch (Exception e) {
-                NetworkTrace.write(ctx, "GET " + hostOf(base) + "/LoginCode failed: "
-                    + e.getClass().getSimpleName()
-                    + (e.getMessage() != null ? ": " + e.getMessage() : ""));
-                errors.append(hostOf(base)).append(": ").append(e.getClass().getSimpleName());
-                if (e.getMessage() != null) errors.append(": ").append(e.getMessage());
-                errors.append("; ");
-            } finally {
-                if (conn != null) conn.disconnect();
+            if (status < 200 || status >= 300 || raw.isEmpty()) {
+                lastNetworkErrorDetail = hostOf(API_BASE) + ": HTTP " + status
+                    + " requesting a login code";
+                return null;
+            }
+
+            JSONObject json = new JSONObject(raw);
+            if (!json.optBoolean("success", false)) {
+                lastNetworkErrorDetail = "the server declined to issue a login code";
+                return null;
+            }
+            String code = json.optString("login_code", "");
+            if (code.isEmpty()) {
+                lastNetworkErrorDetail = "the server issued an empty login code";
+                return null;
+            }
+            lastNetworkErrorDetail = "";
+            return code;
+        } catch (Exception e) {
+            NetworkTrace.write(ctx, "GET LoginCode failed: " + e.getClass().getSimpleName()
+                + (e.getMessage() != null ? ": " + e.getMessage() : ""));
+            lastNetworkErrorDetail = hostOf(API_BASE) + ": " + e.getClass().getSimpleName()
+                + (e.getMessage() != null ? ": " + e.getMessage() : "");
+            return null;
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
             }
         }
-
-        lastNetworkErrorDetail = errors.toString().trim();
-        NetworkTrace.write(ctx, "LoginCode failed on both API endpoints: " + lastNetworkErrorDetail);
-        return null;
     }
 
     // Runs on a background thread. Mirrors the reference client's
@@ -426,7 +403,6 @@ final class GeneralsOnlineSession {
             .putLong(PREF_USER_ID, result.userId)
             .putString(PREF_DISPLAY_NAME, result.displayName)
             .putString(PREF_WS_URI, result.wsUri)
-            .putString("api_base", result.apiBase)
             .apply();
 
         // Plain marker file for native code -- one "key=value" per line, no
@@ -437,7 +413,6 @@ final class GeneralsOnlineSession {
             w.write("user_id=" + result.userId + "\n");
             w.write("display_name=" + result.displayName + "\n");
             w.write("ws_uri=" + result.wsUri + "\n");
-            w.write("api_base=" + result.apiBase + "\n");
             // GeneralsX @bugfix Android port 13/09/2026 The engine makes its
             // own auth calls (session refresh, and the login flow if it ever
             // runs without the launcher), and the API now wants the same

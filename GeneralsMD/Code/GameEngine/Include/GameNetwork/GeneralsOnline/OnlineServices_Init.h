@@ -370,7 +370,6 @@ public:
 	#endif
 #endif
 	static std::string GetAPIEndpoint(const char* szEndpoint);
-	static void SetSessionAPIBase(const std::string& apiBase);
 
 	static void CreateInstance()
 	{

@@ -31,7 +31,6 @@ namespace
 		std::string userId;
 		std::string displayName;
 		std::string wsUri;
-		std::string apiBase;
 		std::string machineGuid;
 		std::string macAddr;
 		std::string volSerial;
@@ -85,7 +84,6 @@ namespace
 			else if (strcmp(key, "user_id") == 0) outSession.userId = value;
 			else if (strcmp(key, "display_name") == 0) outSession.displayName = value;
 			else if (strcmp(key, "ws_uri") == 0) outSession.wsUri = value;
-			else if (strcmp(key, "api_base") == 0) outSession.apiBase = value;
 			else if (strcmp(key, "machine_guid") == 0) outSession.machineGuid = value;
 			else if (strcmp(key, "mac_addr") == 0) outSession.macAddr = value;
 			else if (strcmp(key, "vol_serial") == 0) outSession.volSerial = value;
@@ -93,14 +91,9 @@ namespace
 		}
 		fclose(f);
 
-		char* userIdEnd = nullptr;
-		long long parsedUserId = std::strtoll(outSession.userId.c_str(), &userIdEnd, 10);
-		bool bValidUserId = !outSession.userId.empty() && userIdEnd != outSession.userId.c_str()
-			&& userIdEnd != nullptr && *userIdEnd == '\0' && parsedUserId > 0;
-		bool bValidWsUri = outSession.wsUri.rfind("wss://", 0) == 0;
-		bool bValid = !outSession.sessionToken.empty() && bValidWsUri && bValidUserId;
-		fprintf(stderr, "DEBUG-ONLINE: ReadAndroidSession parsed '%s' -- hasToken=%d validUserId=%d validWsUri=%d valid=%d\n",
-			markerPath, !outSession.sessionToken.empty(), (int)bValidUserId, (int)bValidWsUri, (int)bValid);
+		bool bValid = !outSession.sessionToken.empty() && !outSession.wsUri.empty();
+		fprintf(stderr, "DEBUG-ONLINE: ReadAndroidSession parsed '%s' -- hasToken=%d hasWsUri=%d valid=%d\n",
+			markerPath, !outSession.sessionToken.empty(), !outSession.wsUri.empty(), (int)bValid);
 		fflush(stderr);
 		return bValid;
 	}
@@ -273,15 +266,13 @@ bool TryStartGeneralsOnline()
 	AndroidSession session;
 	if (!ReadAndroidSession(session))
 	{
-		// Android uses the launcher's browser-authenticated session. Do not
-		// fall through to the retired GameSpy login path: it cannot create a
-		// valid session for the current online service.
-		fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- no valid launcher session; legacy fallback blocked\n");
+		// Not signed in yet -- the player needs to use the GeneralsOnline
+		// Account screen in the Settings app first. Fall through to the
+		// legacy path (which will show its own "can't connect" message);
+		// a friendlier prompt here is a follow-up.
+		fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- no valid session, falling through to legacy path\n");
 		fflush(stderr);
-		ClearGSMessageBoxes();
-		GSMessageBoxOk(UnicodeString(L"Generals Online"),
-			UnicodeString(L"Please sign in to Generals Online in the launcher, then reopen the game."), []() {});
-		return true;
+		return false;
 	}
 	fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- session found, userId=%s displayName=%s\n",
 		session.userId.c_str(), session.displayName.c_str());
@@ -293,14 +284,6 @@ bool TryStartGeneralsOnline()
 		NGMP_OnlineServicesManager::GetInstance()->Init();
 	}
 
-	// Bind REST calls (including token renewal) to the same API host that issued
-	// this session. Accept only the two known production contract roots.
-	if (session.apiBase == "https://api.playgenerals.online/env/prod/contract/1/"
-		|| session.apiBase == "https://api-ru.playgenerals.online/env/prod/contract/1/")
-	{
-		NGMP_OnlineServicesManager::SetSessionAPIBase(session.apiBase);
-	}
-
 	// GeneralsX @bugfix Android port 10/07/2026 the launcher already exchanged
 	// its device code for a session token before the game even started; that
 	// token was being read from the marker file and then silently discarded
@@ -309,16 +292,7 @@ bool TryStartGeneralsOnline()
 	// after WS connect below) went out with no Authorization header and got
 	// rejected 401 by the server (confirmed via a real device log).
 	NGMP_OnlineServices_AuthInterface* pAuthInterface = NGMP_OnlineServicesManager::GetInterface<NGMP_OnlineServices_AuthInterface>();
-	if (pAuthInterface == nullptr)
-	{
-		fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- auth interface unavailable; aborting\n");
-		fflush(stderr);
-		ClearGSMessageBoxes();
-		GSMessageBoxOk(UnicodeString(L"Generals Online"),
-			UnicodeString(L"Online services could not be initialized. Please return to the main menu and try again."), []() {});
-		return true;
-	}
-
+	if (pAuthInterface != nullptr)
 	{
 		int64_t userID = static_cast<int64_t>(std::strtoll(session.userId.c_str(), nullptr, 10));
 		pAuthInterface->SetExternalSession(session.sessionToken, userID, session.displayName);
