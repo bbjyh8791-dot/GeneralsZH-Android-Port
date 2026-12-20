@@ -310,3 +310,21 @@ On 2026-12-20, an original-ZH-based welcome layout was added at:
 Validation boundary:
 - This layout has not yet been rendered by the game engine or tested in an Android build.
 - The optional ButtonLadder callback path and actual Welcome-to-Lobby navigation still need runtime verification.
+
+
+## Android profile login layout integration
+
+On 2026-12-20, the original-ZH profile login layout was added at:
+`android/app/src/main/assets/gamedata/Window/Menus/GameSpyLoginProfile.wnd`
+
+Compatibility review against `WOLLoginMenu.cpp`:
+- The active profile namespace is `GameSpyLoginProfile.wnd:`; the separate quick-login namespace is `GameSpyLoginQuick.wnd:`. A generic Flux `WOLLoginMenu.wnd` is not a valid replacement.
+- The profile layout contains the root, Back/Login/Create Account, Terms of Service parent/list/OK, email and login-name combo boxes, password entry, remember-info checkbox, and date-of-birth entries required by the profile initialization path.
+- `ButtonUseAccount`, `ButtonDontUseAccount`, and `TextEntryLoginName` are referenced by shared/alternate-flow code but are not part of this original profile layout. The profile path does not assert these controls; the quick path does assert its own `ButtonUseAccount` and `TextEntryLoginName`. Therefore the quick layout was deliberately not installed in this change.
+- Kept the original profile WND lifecycle hooks and root callbacks. Applied a restrained cyan accent palette pass while preserving the original control structure and image/template references.
+- Static checks passed for FILE_VERSION, WOLLoginMenu init/update/shutdown hooks, root name, root system/input callbacks, required profile controls, and balanced WINDOW/END blocks (34 each).
+
+Validation boundary:
+- The login layout has not yet been parsed by the game engine or tested in an Android build.
+- The actual profile-login flow, saved credentials, TOS overlay, create-account flow, and transition to WOLWelcomeMenu still require runtime testing.
+- Quick/non-profile login remains intentionally untouched until its required controls and compile-time selection path are resolved.
