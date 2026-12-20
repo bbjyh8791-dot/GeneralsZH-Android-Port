@@ -495,3 +495,28 @@ Layout consequence:
 - Do not change matchmaking, slot assignment, ready-state, or network code to compensate for layout omissions.
 
 This is a source-contract audit only. No setup WND has been added and no Android build or device test is claimed.
+
+
+
+## Android multiplayer game setup layout added
+
+Added `android/app/src/main/assets/gamedata/Window/Menus/GameSpyGameOptionsMenu.wnd` to the Android runtime assets.
+
+Implementation:
+- Used the pinned original-ZH community layout as the structural base, not the Flux APK's private 1 MB layout.
+- Applied a restrained dark/cyan palette conversion to legacy blue/gold state colors while retaining the original control hierarchy, callback names, standard templates, and image identifiers.
+- Kept the original `WOLGameSetupMenuInit/Update/Shutdown`, `WOLGameSetupMenuSystem`, and `WOLGameSetupMenuInput` bindings.
+- Preserved the native setup control names and all eight instances of each active dynamic family: player, player label, color, faction/template, team, accept, ping, and map start position.
+- Preserved the separate `WOLMapSelectMenu.wnd` overlay path and did not modify C++ matchmaking or network behavior.
+
+Static compatibility checks on the committed WND:
+- 87 WINDOW blocks and 87 END blocks.
+- 87 Name entries.
+- All 11 fixed controls referenced by the setup screen are present.
+- All 64 dynamic controls across the eight required player-slot families are present.
+- No Flux-only GO* template names were introduced.
+
+Scope and validation:
+- This is the first functional layout integration step, based on the original engine menu structure with a light visual restyle; it is not yet a full redesign or proof of touch usability.
+- The referenced standard image identifiers still depend on the game's normal data assets being present.
+- No Android build, parser run, or in-game/device test has been performed yet. The next validation must confirm that the engine loads this layout and that the setup controls and map overlay render and respond correctly.
