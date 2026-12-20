@@ -93,9 +93,14 @@ namespace
 		}
 		fclose(f);
 
-		bool bValid = !outSession.sessionToken.empty() && !outSession.wsUri.empty();
-		fprintf(stderr, "DEBUG-ONLINE: ReadAndroidSession parsed '%s' -- hasToken=%d hasWsUri=%d valid=%d\n",
-			markerPath, !outSession.sessionToken.empty(), !outSession.wsUri.empty(), (int)bValid);
+		char* userIdEnd = nullptr;
+		long long parsedUserId = std::strtoll(outSession.userId.c_str(), &userIdEnd, 10);
+		bool bValidUserId = !outSession.userId.empty() && userIdEnd != outSession.userId.c_str()
+			&& userIdEnd != nullptr && *userIdEnd == '\\0' && parsedUserId > 0;
+		bool bValidWsUri = outSession.wsUri.rfind("wss://", 0) == 0;
+		bool bValid = !outSession.sessionToken.empty() && bValidWsUri && bValidUserId;
+		fprintf(stderr, "DEBUG-ONLINE: ReadAndroidSession parsed '%s' -- hasToken=%d validUserId=%d validWsUri=%d valid=%d\n",
+			markerPath, !outSession.sessionToken.empty(), (int)bValidUserId, (int)bValidWsUri, (int)bValid);
 		fflush(stderr);
 		return bValid;
 	}
@@ -268,13 +273,15 @@ bool TryStartGeneralsOnline()
 	AndroidSession session;
 	if (!ReadAndroidSession(session))
 	{
-		// Not signed in yet -- the player needs to use the GeneralsOnline
-		// Account screen in the Settings app first. Fall through to the
-		// legacy path (which will show its own "can't connect" message);
-		// a friendlier prompt here is a follow-up.
-		fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- no valid session, falling through to legacy path\n");
+		// Android uses the launcher's browser-authenticated session. Do not
+		// fall through to the retired GameSpy login path: it cannot create a
+		// valid session for the current online service.
+		fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- no valid launcher session; legacy fallback blocked\n");
 		fflush(stderr);
-		return false;
+		ClearGSMessageBoxes();
+		GSMessageBoxOk(UnicodeString(L"Generals Online"),
+			UnicodeString(L"Please sign in to Generals Online in the launcher, then reopen the game."));
+		return true;
 	}
 	fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- session found, userId=%s displayName=%s\n",
 		session.userId.c_str(), session.displayName.c_str());
@@ -302,7 +309,16 @@ bool TryStartGeneralsOnline()
 	// after WS connect below) went out with no Authorization header and got
 	// rejected 401 by the server (confirmed via a real device log).
 	NGMP_OnlineServices_AuthInterface* pAuthInterface = NGMP_OnlineServicesManager::GetInterface<NGMP_OnlineServices_AuthInterface>();
-	if (pAuthInterface != nullptr)
+	if (pAuthInterface == nullptr)
+	{
+		fprintf(stderr, "DEBUG-ONLINE: TryStartGeneralsOnline -- auth interface unavailable; aborting\n");
+		fflush(stderr);
+		ClearGSMessageBoxes();
+		GSMessageBoxOk(UnicodeString(L"Generals Online"),
+			UnicodeString(L"Online services could not be initialized. Please return to the main menu and try again."));
+		return true;
+	}
+
 	{
 		int64_t userID = static_cast<int64_t>(std::strtoll(session.userId.c_str(), nullptr, 10));
 		pAuthInterface->SetExternalSession(session.sessionToken, userID, session.displayName);
