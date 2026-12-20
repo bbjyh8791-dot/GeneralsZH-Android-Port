@@ -13,6 +13,10 @@
 // yet, or on any non-Android build.
 bool TryStartGeneralsOnline();
 
+// Sets the production REST API root recorded alongside the active Android session.
+// The implementation accepts only the known production contract endpoints.
+void GeneralsOnline_SetSessionAPIBase(const std::string& apiBase);
+
 // GeneralsX @bugfix Android port 13/09/2026 The GeneralsOnline auth API
 // replaced its three placeholder "reserved_N" fields with machine_guid /
 // mac_addr / vol_serial. On Windows those come from the registry MachineGuid,
