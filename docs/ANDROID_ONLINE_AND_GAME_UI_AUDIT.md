@@ -60,6 +60,23 @@ The tracked game-data tree also contains only the existing Extras menu override.
 
 The correct next step is to implement original, minimal WND overrides using the engine's supported window types, callbacks, and existing game resources. Do not copy complete third-party WND files or their visual identity into this repository. Each override must preserve the callback/name contract expected by the native menu code.
 
+### 5. Native WND control contract and Android override deployment
+
+The Android runtime copies the APK subtree `assets/gamedata/` into its writable game working directory. In `GeneralsZHActivity.copyAssetTree()`, the `Window/` subtree is explicitly configured to overwrite existing files on every launch. New menu overrides therefore belong under `android/app/src/main/assets/gamedata/Window/Menus/`.
+
+The native online welcome menu resolves these named controls from `WOLWelcomeMenu.wnd`:
+
+- Navigation/actions: `WOLWelcomeMenuParent`, `ButtonBack`, `ButtonOptions`, `ButtonQuickMatch`, `ButtonCustomMatch`, `ButtonBuddies`, `ButtonMyInfo`.
+- Information panel: `InfoListbox`.
+- Optional/legacy labels: `StaticTextServerName`, `StaticTextLastUpdated`, `StaticTextLadderWins`, `StaticTextLadderLosses`, `StaticTextLadderPoints`, `StaticTextLadderRank`, `StaticTextDisconnects`, `StaticTextHighscoreWins`, `StaticTextHighscoreLosses`, `StaticTextHighscorePoints`, `StaticTextHighscoreRank`.
+- The source also looks up `ButtonLadder`; its pointer and the statistics labels must remain optional unless all call sites are proven to require them.
+
+The native login source expects a different control contract, including `ButtonUseAccount`, `ButtonDontUseAccount`, `ButtonTOS`, `ParentTOS`, `ButtonTOSOK`, `ListboxTOS`, `ComboBoxEmail`, `ComboBoxLoginName`, `TextEntryLoginName`, `TextEntryPassword`, `CheckBoxRememberInfo`, and date-entry controls. The inspected packaged login definition exposes a materially different set of names, including `ComboBoxServer` and `CheckBoxAutoLogin`. Resolve this mismatch against the exact build configuration and native source before replacing the login screen.
+
+The packaged welcome definition also omits several optional labels that the current native source attempts to resolve. Many pointers are guarded, but each dereference and event route still needs a call-site audit before reducing or replacing the control tree.
+
+**Implementation decision:** start with the online welcome screen only. Preserve every active native control name and its parent/child relationship, retain optional legacy fields as harmless hidden controls when required, and change geometry/visual styling independently. Do not combine a login-flow rewrite with the first visual override.
+
 ## Next implementation sequence
 
 1. Resolve the legacy-vs-current online service target and obtain authoritative protocol/client requirements before changing authentication endpoints.
