@@ -328,3 +328,16 @@ Validation boundary:
 - The login layout has not yet been parsed by the game engine or tested in an Android build.
 - The actual profile-login flow, saved credentials, TOS overlay, create-account flow, and transition to WOLWelcomeMenu still require runtime testing.
 - Quick/non-profile login remains intentionally untouched until its required controls and compile-time selection path are resolved.
+
+
+## Login flow compile-path clarification
+
+A follow-up review of the current CMake compile-definition configuration found no definition of `ALLOW_NON_PROFILED_LOGIN`. Therefore the current Android build follows the profile-login path in `WOLLoginMenu.cpp`; the alternate quick/non-profiled branch guarded by that macro is not compiled into this build.
+
+Consequences for the installed profile layout:
+- `TextEntryLoginName` belongs to the guarded non-profiled path; its absence from `GameSpyLoginProfile.wnd` is expected and does not block the current profile path.
+- `ButtonUseAccount` and `ButtonDontUseAccount` are looked up in shared source, but the profile path does not assert either control. The required profile assertions are Back, Login, Create Account, email combo, login-name combo, and password entry.
+- The profile WND supplies those asserted controls and the additional TOS, remember-info, and date fields used by profile login/create-account.
+- `GameSpyLoginQuick.wnd` is intentionally not part of this Android integration while the macro remains undefined.
+
+This is a source/configuration review, not a runtime confirmation. If the build later enables `ALLOW_NON_PROFILED_LOGIN`, the quick layout must be completed and validated before enabling that macro.
