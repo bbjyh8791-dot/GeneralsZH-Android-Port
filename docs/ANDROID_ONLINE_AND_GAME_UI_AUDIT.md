@@ -425,3 +425,25 @@ Implementation gate still open:
 - The repository does not currently contain a committed WOLQuickMatchMenu.wnd in its Android asset tree, so this is not a one-line patch to an existing Android layout. The full original layout must be reviewed for art/template dependencies and redistribution constraints before it is adopted as a base.
 
 No WND asset or C++ behavior was changed in this follow-up. This records verified layout facts and keeps the UI implementation blocked until localization and asset provenance are resolved.
+
+
+## Game setup layout dependency audit (Flux reference)
+
+The Flux APK's assets/gamedata/Window/Menus/GameSpyGameOptionsMenu.wnd was extracted and inspected locally (1,079,356 bytes; 109 WINDOW blocks and 109 END blocks). This confirms that the Flux layout includes all fixed C++ NameKeys used by InitWOLGameGadgets, and all eight instances (0..7) of the dynamic player-row controls:
+- ComboBoxPlayer, StaticTextPlayer, ComboBoxColor, ComboBoxPlayerTemplate, ComboBoxTeam, ButtonAccept, GenericPing, and ButtonMapStartPosition.
+
+The native code contract was rechecked in WOLGameSetupMenu.cpp:
+- The setup screen resolves its parent and fixed controls by the GameSpyGameOptionsMenu.wnd namespace.
+- It asserts the presence of MapWindow and each player's player-template, team, accept, ping, and map-start-position controls. Missing any of these can cause a runtime assertion/failure, even if the screen appears visually complete.
+- It expects the map-start-position controls to be children of the map preview window and hides/disables them until positions are populated.
+- The map selector is an overlay using the separate WOLMapSelectMenu.wnd layout; its init hides underlying setup controls and restores them on exit. This overlay relationship must be preserved.
+
+Why the Flux file is not a safe drop-in:
+- Its layout references Flux-specific templates: GOButtonSmall, GOComboBoxEntry, GOLabelRegular, GOLabelSmall, GOMainButton, GOMinorTitle, GOTextEntry, and GOTitle. No matching definitions were found in the current repository search.
+- It references 64 distinct image identifiers, including custom ready-state and player-start art. Those assets and template definitions must be resolved before adopting the layout.
+- The file is very large and contains custom visual dependencies, so copying it into Android assets without the associated art/templates risks missing visuals or invalid layout behavior.
+
+Implementation decision:
+- Do not copy the Flux setup WND as-is.
+- Build an original, lightweight setup layout only after mapping the existing project templates and image assets, and keep every required fixed/dynamic NameKey and map-selector overlay contract intact.
+- No C++ networking, matchmaking, slot, or ready-state behavior was modified. No setup WND asset was added in this step.
