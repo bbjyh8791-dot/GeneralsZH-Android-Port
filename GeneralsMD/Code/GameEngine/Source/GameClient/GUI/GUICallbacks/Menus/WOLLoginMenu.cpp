@@ -453,18 +453,27 @@ void WOLLoginMenuInit( WindowLayout *layout, void *userData )
 	isShuttingDown = false;
 	loginAttemptTime = 0;
 
+	// NGMP: Resolve the online auth interface before showing the blocking
+	// progress dialog. If the manager is unavailable, fail visibly instead
+	// of leaving the player on an endless "Please wait..." screen.
+	NGMP_OnlineServices_AuthInterface* pAuthInterface = NGMP_OnlineServicesManager::GetInterface<NGMP_OnlineServices_AuthInterface>();
+	if (pAuthInterface == nullptr)
+	{
+		ClearGSMessageBoxes();
+		GSMessageBoxOk(UnicodeString(L"Generals Online"),
+			UnicodeString(L"Online services are not available. Please return to the main menu and try again."),
+			[]()
+			{
+				TheShell->pop();
+			});
+		return;
+	}
+
 	// NGMP
 	ClearGSMessageBoxes();
 	GSMessageBoxNoButtons(UnicodeString(L"Logging In"), UnicodeString(L"Please wait..."), true);
 
-	// NGMP: Register for login callback
-	NGMP_OnlineServices_AuthInterface* pAuthInterface = NGMP_OnlineServicesManager::GetInterface<NGMP_OnlineServices_AuthInterface>();
-	if (pAuthInterface == nullptr)
-	{
-		return;
-	}
-
-	// Now we can begin login
+	// Register for login callback and begin authentication.
 	pAuthInterface->RegisterForLoginCallback(NGMP_WOLLoginMenu_LoginCallback);
 	pAuthInterface->BeginLogin();
 
