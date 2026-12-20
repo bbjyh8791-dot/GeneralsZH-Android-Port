@@ -900,7 +900,13 @@ void NGMP_OnlineServicesManager::OnLogin(ELoginResult loginResult, const char* s
 		m_pWebSocket = std::make_shared<WebSocket>();
 
 		// TODO_NGMP: This should come from the service, if the service was russia-aware
-		std::string strWebsocketAddr = NGMP_OnlineServicesManager::Settings.Network_UseAlternativeEndpoint() ? "wss://api-ru.playgenerals.online/ws" : std::string(szWSAddr);
+		// Prefer the WebSocket address returned with the authenticated session.
+		// Only use a configured endpoint as a fallback when the service omitted it.
+		std::string strWebsocketAddr = (szWSAddr != nullptr && szWSAddr[0] != '\0')
+			? std::string(szWSAddr)
+			: (NGMP_OnlineServicesManager::Settings.Network_UseAlternativeEndpoint()
+				? "wss://api-ru.playgenerals.online/ws"
+				: "wss://api.playgenerals.online/ws");
 
         m_pWebSocket->Connect(strWebsocketAddr.c_str(), false, [=]()
             {
@@ -923,6 +929,11 @@ void NGMP_OnlineServicesManager::OnLogin(ELoginResult loginResult, const char* s
 
 void NGMP_OnlineServicesManager::Init()
 {
+	// Load persisted network preferences before any online interface or HTTP request is created.
+	// Init is entered after the Android game session has been handed to the engine,
+	// so TheGlobalData user-data path is available here.
+	Settings.Initialize();
+
 	g_MainThreadID = std::this_thread::get_id();
 
 	// initialize child classes, these need the platform handle
