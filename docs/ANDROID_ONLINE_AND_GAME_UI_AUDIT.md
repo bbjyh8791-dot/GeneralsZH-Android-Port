@@ -94,6 +94,18 @@ This corrects the earlier path assumption in this audit. The `GeneralsOnlineGame
 
 The native `WOLWelcomeMenu.cpp` on `main` resolves controls including `ButtonBack`, `ButtonOptions`, `ButtonQuickMatch`, `ButtonLobby`, `ButtonBuddies`, `ButtonLadder`, `ButtonMyInfo`, and `InfoListbox` (some builds/source revisions use `ButtonCustomMatch`; verify the exact active build's IDs before changing the layout). The WND must preserve the exact names and expected parent/child hierarchy used by the compiled callback code. The supplied Flux WND is a reference for its own matching binary, not proof that its control contract matches our current native build.
 
+### 7. Exact WOL welcome-layout compatibility check
+
+A control-name extraction was run against the packaged Flux `WOLWelcomeMenu.wnd` (35 named entries, including two empty-name entries) and compared with the current `WOLWelcomeMenu.cpp` lookups on `main`.
+
+**Present and aligned:** `WOLWelcomeMenuParent`, `ButtonBack`, `ButtonOptions`, `InfoListbox`, `StaticTextTitle`, `ButtonQuickMatch`, `ButtonCustomMatch`, `ButtonBuddies`, `ButtonMyInfo`, and `StaticTextNumPlayersOnline`.
+
+**Missing from the Flux WND:** `StaticTextUSALastWeek`, `StaticTextChinaLastWeek`, `StaticTextGLALastWeek`, `StaticTextUSAToday`, `StaticTextChinaToday`, and `StaticTextGLAToday`; also absent are the legacy server/ladder/highscore labels and `ButtonLadder`.
+
+This is more than cosmetic: the current `WOLWelcomeMenuInit()` calls `updateOverallStats()` unconditionally, and that function obtains the six missing faction-stat windows and passes each result to `GadgetStaticTextSetText()` without a null check. Installing the Flux welcome WND unchanged therefore risks a null-window failure during menu initialization. The missing legacy labels are looked up but not all are actively written in the current code; the six overall-stat controls are the immediate compatibility blockers.
+
+**Implementation consequence:** do not ship the Flux WND unchanged. A safe original welcome override must either preserve/add the six required stats controls under their exact NameKeys (they may be visually hidden/offscreen only if the engine safely supports that) or first harden the native update routine with null checks and verify that no other code path assumes those controls exist. Keep all active navigation IDs and the exact `WOLWelcomeMenu.wnd:` prefix.
+
 **Decision:** do not transplant Flux's complete visual assets. Use its package to identify screen coverage and layout capabilities, then create original, minimal WND overrides in the verified `Window/Menus/` path. Before enabling an override, compare every referenced name and callback against the exact native source/build and confirm that the runtime actually loads the replacement.
 
 ## Next implementation sequence
