@@ -149,3 +149,44 @@ The asset deployment path is now confirmed from the Android activity and native 
 **Implementation consequence:** adding a project-owned WND at `android/app/src/main/assets/gamedata/Window/Menus/<layout>.wnd` is the correct Android packaging route. The previous uncertainty about whether Java extracts the Window subtree is resolved. Before adding files, retain the exact relative directory and filename expected by the native menu push/callback code. Do not modify the community data-pack installer for UI deployment.
 
 Relevant source locations checked: `GeneralsZHActivity.java` (`onCreate`, `extractBundledRuntime`, `copyAssetTree`), `StdBIGFileSystem.cpp` (primary asset root setup), and `StdLocalFileSystem.cpp` (loose-file resolution). No WND UI file has been added yet; this is a verified deployment-path finding, not a device test.
+
+
+## Full native online-flow callback audit (2026-12-20)
+
+A second pass extracted the literal name-key lookups and screen transitions from the complete native source files. This resolves several important naming ambiguities before any WND override is added.
+
+### Welcome menu
+
+The active welcome callback source is `WOLWelcomeMenu.cpp`. Its active menu namespace is `WOLWelcomeMenu.wnd:`. The action contract includes `WOLWelcomeMenuParent`, `ButtonBack`, `ButtonOptions`, `ButtonQuickMatch`, `ButtonCustomMatch`, `ButtonBuddies`, `ButtonMyInfo`, `ButtonLadder`, and `InfoListbox`. Player/server/stat labels are optional lookups; the six faction win-rate labels are now null-guarded in the native update routine. The online count label is also guarded.
+
+### Login menu: two distinct native layouts
+
+The complete `WOLLoginMenu.cpp` source supports **two separate layout namespaces**:
+- `GameSpyLoginProfile.wnd:` for profile/account creation and the full registration flow.
+- `GameSpyLoginQuick.wnd:` for the quick-login flow.
+
+The profile layout requires the root and controls for Back/Login/Create Account/Use Account/Don't Use Account/TOS, the TOS parent/list/OK button, email and login-name combo boxes, login-name/password entries, remember-info checkbox, and month/day/year entries. The quick layout has its own matching root/action/TOS controls, login-name/password entries, and remember-password checkbox. The source transitions between `Menus/GameSpyLoginProfile.wnd`, `Menus/GameSpyLoginQuick.wnd`, and `Menus/WOLWelcomeMenu.wnd`.
+
+This confirms the Flux `WOLLoginMenu.wnd` is not the native login asset expected by this source. The correct files to audit and eventually override are the two `GameSpyLogin*.wnd` layouts, not a renamed Flux login file. Do not remove the profile or quick-login path while modernizing the visuals.
+
+### Lobby and game setup are separate native screens
+
+The lobby callback source is `WOLLobbyMenu.cpp`, using the `WOLCustomLobby.wnd:` namespace. Its literal control contract includes `WOLLobbyMenuParent`, `ButtonBack`, `ButtonHost`, `ButtonRefresh`, `ButtonJoin`, `ButtonBuddy`, `ButtonEmote`, `ButtonGameListToggle`, `SliderChatAdjust`, `TextEntryChat`, `ListboxPlayers`, `ListboxChat`, `ComboBoxGroupRooms`, and `GadgetParent`. The source pushes the game-setup screen as `Menus/GameSpyGameOptionsMenu.wnd` and returns to `Menus/WOLWelcomeMenu.wnd`.
+
+The setup callback source is `WOLGameSetupMenu.cpp`; it does **not** use `WOLCustomLobby.wnd` as its own layout namespace. Its principal controls are under `GameSpyGameOptionsMenu.wnd:`: `GameSpyGameOptionsMenuParent`, `ButtonBack`, `ButtonStart`, `ButtonCommunicator`, `TextEntryChat`, `TextEntryMapDisplay`, `ListboxChatWindowGameSpyGameSetup`, `ButtonEmote`, `ButtonSelectMap`, `MapWindow`, and `StaticTextGameName`. Map selection additionally uses `WOLMapSelectMenu.wnd:ListboxMap` and `WOLMapSelectMenu.wnd:WinMapPreview`. A separate score-screen chat lookup uses `ScoreScreen.wnd:ListboxChatWindowScoreScreen`.
+
+**Compatibility rule:** the lobby browser, staging lobby, game setup, map selector, profile login, and quick login are distinct WND contracts. A visual redesign must preserve each filename prefix, exact NameKeys, callback event routing, and the screen transition graph. A single Flux WND cannot replace several of these layouts.
+
+### Asset inventory follow-up
+
+The tracked Android override tree still has no project-owned online WND definitions. The Android extraction mechanism is known to deploy `Window/` assets, but no online override is considered complete until its source layout has been audited and the WND syntax has been checked against the engine's parser and existing project assets. No login, lobby, or networking behavior was changed in this pass.
+
+### Validation boundary
+
+- [x] Re-read the complete native welcome, login, lobby, and game-setup source files from `main`.
+- [x] Extracted literal NameKey namespaces and WND screen transitions.
+- [x] Confirmed profile-login and quick-login are separate native flows.
+- [x] Confirmed lobby and game setup use different WND filenames and namespaces.
+- [ ] Locate and audit the original `GameSpyLoginProfile.wnd`, `GameSpyLoginQuick.wnd`, `GameSpyGameOptionsMenu.wnd`, and `WOLCustomLobby.wnd` assets in the repository's source data.
+- [ ] Validate an original WND override with the engine parser/build.
+- [ ] Build and device-test welcome, login, lobby, host/join, and network behavior.
