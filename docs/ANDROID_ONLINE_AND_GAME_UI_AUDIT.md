@@ -361,3 +361,16 @@ Decision:
 
 Validation boundary:
 - This is a static comparison against the user-supplied APK and current C++ source. It is not a game-engine parse or an in-game test.
+
+
+## Android online map selection layout integration
+
+Added `android/app/src/main/assets/gamedata/Window/Menus/WOLMapSelectMenu.wnd` on 2026-12-20, based on the original-ZH community layout and restyled with the shared dark/cyan palette.
+
+Compatibility:
+- All 7 static NameKeys referenced by the current `WOLMapSelectMenu.cpp` are present: root, map preview, Back, OK, map list, system maps, and user maps.
+- All 8 dynamically generated `ButtonMapStartPosition0..7` controls are present.
+- Preserved `WOLMapSelectMenuInit/Update/Shutdown` and the original system/input callbacks.
+- Static checks passed: FILE_VERSION, all required keys, palette marker, and balanced WINDOW/END blocks (17 each).
+
+No C++ map-selection behavior was changed. The new layout is source-integrated only; rendering, map-list population, map preview, and start-position placement still need an in-game Android test.
