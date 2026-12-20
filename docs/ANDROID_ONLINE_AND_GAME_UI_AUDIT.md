@@ -62,7 +62,7 @@ The correct next step is to implement original, minimal WND overrides using the 
 
 ### 5. Native WND control contract and Android override deployment
 
-The Android runtime copies files under `assets/gamedata/` into the app-specific external-files directory, then selected runtime files are synchronized to their engine-owned destinations. `Window/` overrides are synchronized to the selected game folder. Online menu assets use a separate `GeneralsOnlineGameData/Menus/` staging path and must not be treated as ordinary `Window/` overrides.
+The Flux APK supplied for this audit packages its online WND layouts in the ordinary game-window namespace: `assets/gamedata/Window/Menus/`. In particular, it contains `WOLLoginMenu.wnd`, `WOLWelcomeMenu.wnd`, `WOLCustomLobby.wnd`, `WOLQuickMatchMenu.wnd`, `WOLMapSelectMenu.wnd`, and related online screens. This is distinct from the separate community data-pack directory `GeneralsOnlineGameData/`; the two paths must not be conflated. On our Android port, the supported `assets/gamedata/Window/` override/synchronization path is therefore the relevant deployment route to investigate for these WND files.
 
 The native online welcome menu resolves these named controls from `WOLWelcomeMenu.wnd`:
 
@@ -73,24 +73,26 @@ The native online welcome menu resolves these named controls from `WOLWelcomeMen
 
 The native login source expects a different control contract, including `ButtonUseAccount`, `ButtonDontUseAccount`, `ButtonTOS`, `ParentTOS`, `ButtonTOSOK`, `ListboxTOS`, `ComboBoxEmail`, `ComboBoxLoginName`, `TextEntryLoginName`, `TextEntryPassword`, `CheckBoxRememberInfo`, and date-entry controls. The inspected packaged login definition exposes a materially different set of names, including `ComboBoxServer` and `CheckBoxAutoLogin`. Resolve this mismatch against the exact build configuration and native source before replacing the login screen.
 
-The packaged welcome definition also omits several optional labels that the current native source attempts to resolve. Many pointers are guarded, but each dereference and event route still needs a call-site audit before reducing or replacing the control tree.
+The packaged login definition exposes a concrete set of login controls and callback bindings, but it must be compared against our exact `WOLLoginMenu.cpp` build before reuse. The same applies to the welcome definition: optional labels and action buttons differ between source revisions, so a visual resemblance alone is not sufficient. Every lookup, pointer guard, event ID, and callback route must be audited before replacing the control tree.
 
 **Implementation decision:** start with the online welcome screen only. Preserve every active native control name and its parent/child relationship, retain optional legacy fields as harmless hidden controls when required, and change geometry/visual styling independently. Do not combine a login-flow rewrite with the first visual override.
 
 ### 6. Existing online-menu work on the development line: compatibility review
 
-A review of the existing development line found two WND candidates:
+Inspection of the supplied Flux APK confirms that its online WND files are packaged directly under `assets/gamedata/Window/Menus/`, not under `GeneralsOnlineGameData/Menus/`. The package includes at least:
 
-- `GeneralsOnlineGameData/Menus/WOLWelcomeMenu.wnd`
-- `GeneralsOnlineGameData/Menus/WOLCustomLobby.wnd`
+- `WOLLoginMenu.wnd`
+- `WOLWelcomeMenu.wnd`
+- `WOLCustomLobby.wnd`
+- `WOLQuickMatchMenu.wnd`
+- `WOLMapSelectMenu.wnd`
+- `WOLBuddyOverlay.wnd`
 
-The accompanying Android-side work stages these files under the APK's `gamedata/GeneralsOnlineGameData/Menus/` tree and copies an explicit allowlist into `DataPackInstaller.userDataDir()/GeneralsOnlineGameData/Menus/` using a temporary file and atomic replacement. That deployment code is not present on `main`.
+This corrects the earlier path assumption in this audit. The `GeneralsOnlineGameData/` directory belongs to the community data-pack content and is not the path used by these menu definitions. The correct next step is to validate the existing `Window/Menus/` asset-copy and game-folder synchronization path on `main`, then prototype an original WND override there.
 
-The current native Android entry point still pushes `Menus/WOLWelcomeMenu.wnd`, while the staged files are stored under the separate `GeneralsOnlineGameData/Menus/` namespace. The source review did not establish a matching native path-resolution bridge on `main`. Do not transplant the WND files or their Java sync helper until this path contract is made explicit and verified; otherwise the game can continue failing to load the intended layout.
+The native `WOLWelcomeMenu.cpp` on `main` resolves controls including `ButtonBack`, `ButtonOptions`, `ButtonQuickMatch`, `ButtonLobby`, `ButtonBuddies`, `ButtonLadder`, `ButtonMyInfo`, and `InfoListbox` (some builds/source revisions use `ButtonCustomMatch`; verify the exact active build's IDs before changing the layout). The WND must preserve the exact names and expected parent/child hierarchy used by the compiled callback code. The supplied Flux WND is a reference for its own matching binary, not proof that its control contract matches our current native build.
 
-The candidate welcome WND also does not define `ButtonQuickMatch` or `ButtonLadder`, although the current `WOLWelcomeMenu.cpp` looks up both controls and routes their IDs. The pointers are guarded in some paths, but the missing controls mean those actions cannot be exposed by that layout. The custom-lobby WND has a substantially closer match to the native `WOLLobbyMenu.cpp` control contract, but its runtime loading path still needs resolution.
-
-**Decision:** retain these files as implementation references, not as ready-to-ship assets. First reconcile the pushed layout filename with the user-data staging location; then complete the welcome-screen control set and re-audit all lobby controls and callbacks before selectively applying anything to `main`.
+**Decision:** do not transplant Flux's complete visual assets. Use its package to identify screen coverage and layout capabilities, then create original, minimal WND overrides in the verified `Window/Menus/` path. Before enabling an override, compare every referenced name and callback against the exact native source/build and confirm that the runtime actually loads the replacement.
 
 ## Next implementation sequence
 
