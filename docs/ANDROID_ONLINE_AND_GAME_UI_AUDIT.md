@@ -254,3 +254,23 @@ This is a major improvement over the previous state: we now have real original-Z
 4. Only then add the verified, appropriately sourced WNDs to Android assets and run a real APK/device test.
 
 No WND files or multiplayer behavior have been changed by this audit update.
+
+
+### Native NameKey comparison results
+
+A direct string-key comparison was run between the current `main` C++ sources and the retrieved 1.04 original-data layouts:
+
+| Layout | Native unique keys checked | Keys present | Result |
+|---|---:|---:|---|
+| `WOLCustomLobby.wnd` | 14 | 14 | All direct native lobby keys are present |
+| `WOLWelcomeMenu.wnd` | 28 | 9 | Several server/player/ladder/stat keys are absent |
+| `GameSpyLoginProfile.wnd` | 20 | 17 | `ButtonUseAccount`, `ButtonDontUseAccount`, and `TextEntryLoginName` are absent |
+| `GameSpyLoginQuick.wnd` | 14 | 10 | `ButtonDontUseAccount`, `ComboBoxEmail`, `TextEntryPassword`, and `CheckBoxRememberPassword` are absent |
+
+Important interpretation:
+- The lobby WND is the strongest candidate: every direct NameKey referenced by the current lobby callback source is represented in the retrieved original layout.
+- Welcome has optional-looking statistics and ladder fields, but each missing key must be checked at its exact use site before treating it as safe. The current source already guards some optional statistics, but the missing `ButtonLadder` and online-count fields still need explicit review.
+- The two login layouts are **not yet safe to install as-is** for this port: their key sets do not fully match the current C++ references. Some references may be flow-specific or conditionally used, but the discrepancy must be resolved from the initialization and transition code before shipping.
+- The 1.04 original-data set is therefore a verified reference source, not a certified drop-in asset set for this Android port.
+
+The next implementation target should be the lobby screen because its direct control contract currently has a complete match. Login should remain untouched until the profile/quick flow-specific missing keys are reconciled. The game-setup layout remains unavailable and must be found separately.
