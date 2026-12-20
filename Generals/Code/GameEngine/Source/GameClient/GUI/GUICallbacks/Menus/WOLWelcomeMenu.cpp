@@ -347,22 +347,28 @@ static void updateOverallStats()
 	gla = calcPercent(s_statsGLA, STATS_LASTWEEK, TheGameText->fetch("SIDE:GLA"));
 	DEBUG_LOG(("Last Week: %ls %ls %ls", usa.str(), china.str(), gla.str()));
 	win = TheWindowManager->winGetWindowFromId( nullptr, NAMEKEY("WOLWelcomeMenu.wnd:StaticTextUSALastWeek") );
-	GadgetStaticTextSetText(win, usa);
+	if (win)
+		GadgetStaticTextSetText(win, usa);
 	win = TheWindowManager->winGetWindowFromId( nullptr, NAMEKEY("WOLWelcomeMenu.wnd:StaticTextChinaLastWeek") );
-	GadgetStaticTextSetText(win, china);
+	if (win)
+		GadgetStaticTextSetText(win, china);
 	win = TheWindowManager->winGetWindowFromId( nullptr, NAMEKEY("WOLWelcomeMenu.wnd:StaticTextGLALastWeek") );
-	GadgetStaticTextSetText(win, gla);
+	if (win)
+		GadgetStaticTextSetText(win, gla);
 
 	usa = calcPercent(s_statsUSA, STATS_TODAY, TheGameText->fetch("SIDE:America"));
 	china = calcPercent(s_statsChina, STATS_TODAY, TheGameText->fetch("SIDE:China"));
 	gla = calcPercent(s_statsGLA, STATS_TODAY, TheGameText->fetch("SIDE:GLA"));
 	DEBUG_LOG(("Today: %ls %ls %ls", usa.str(), china.str(), gla.str()));
 	win = TheWindowManager->winGetWindowFromId( nullptr, NAMEKEY("WOLWelcomeMenu.wnd:StaticTextUSAToday") );
-	GadgetStaticTextSetText(win, usa);
+	if (win)
+		GadgetStaticTextSetText(win, usa);
 	win = TheWindowManager->winGetWindowFromId( nullptr, NAMEKEY("WOLWelcomeMenu.wnd:StaticTextChinaToday") );
-	GadgetStaticTextSetText(win, china);
+	if (win)
+		GadgetStaticTextSetText(win, china);
 	win = TheWindowManager->winGetWindowFromId( nullptr, NAMEKEY("WOLWelcomeMenu.wnd:StaticTextGLAToday") );
-	GadgetStaticTextSetText(win, gla);
+	if (win)
+		GadgetStaticTextSetText(win, gla);
 }
 
 void HandleOverallStats( const OverallStats& USA, const OverallStats& China, const OverallStats& GLA )
