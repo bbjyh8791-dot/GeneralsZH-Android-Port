@@ -126,3 +126,12 @@ This is more than cosmetic: the current `WOLWelcomeMenuInit()` calls `updateOver
 - [ ] Native endpoint fallback or endpoint handoff.
 - [ ] Current-service protocol migration assessment.
 - [ ] Original in-game UI overrides and visual validation.
+
+
+## Custom lobby source and asset deployment follow-up
+
+- The native callback implementation is **`WOLLobbyMenu.cpp`**, not a file named `WOLCustomLobby.cpp`. The latter name is the WND layout/shell route; `WOLGameSetupMenu.cpp` also pushes `Menus/WOLCustomLobby.wnd`.
+- `WOLLobbyMenu.cpp` directly looks up these named controls in `WOLCustomLobby.wnd`: `WOLLobbyMenuParent`, `GadgetParent`, `SliderChatAdjust`, `TextEntryChat`, `ButtonGameListToggle`, `ButtonBack`, `ButtonHost`, `ButtonBuddy`, `ButtonEmote`, `ButtonJoin`, `ListboxPlayers`, `ListboxChat`, `ParentGameListLarge`, `ListboxGamesLarge`, `ComboBoxGroupRooms`, and `ButtonRefresh` (some are found through literal name-key lookups rather than the NAMEKEY macro).
+- Flux's `WOLCustomLobby.wnd` contains 50 NAME entries. Its core callback controls include the required names above, but this is not yet a full compatibility certification: setup/host/join flows and helper routines in `WOLGameSetupMenu.cpp` must be checked before changing the layout.
+- The repository's Android packaged Window overrides currently contain only `ExtrasMenu.wnd` and `GroupPanel.wnd`; there is no tracked `Window/Menus/` override for the online screens. The online community data installer is not the deployment mechanism for these WND assets: it extracts only `GeneralsOnlineGameData/` and `Maps/` into the user-data directory. Therefore adding a WOL WND under the Android asset tree alone must not be assumed to override the engine's active menu layout. The asset-copy/lookup route must be verified before shipping any online menu WND.
+- The native online lobby implementation remains engine-owned. Keep the existing callback contracts and lobby protocol untouched while designing any replacement layout.
