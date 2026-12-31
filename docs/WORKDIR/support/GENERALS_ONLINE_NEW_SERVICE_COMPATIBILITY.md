@@ -72,3 +72,45 @@ Compare the Android engine's NGMP protocol, WebSocket message handling,
 matchmaking, and peer-transport code with the current upstream GameClient
 after the 2026.12.0 migration. Identify the exact compatibility changes
 required before changing protocol constants, client IDs, or service hosts.
+
+## Follow-up source audit (31 December 2026)
+
+A direct comparison was made against the current public GeneralsOnline
+GameClient source, including `OnlineServices_Init.cpp`,
+`OnlineServices_Auth.cpp`, `NextGenMP_defines.h`, and
+`OnlineServices_MatchmakingInterface.cpp`.
+
+Important correction to the earlier notes: the Android engine source does
+contain the P2P implementation. `NetworkMesh.cpp` and
+`NextGenTransport.cpp` are appended to `GAMEENGINE_SRC` when
+`GENERALS_ONLINE_ENABLE_P2P_TRANSPORT` is enabled, and that option defaults
+to `ANDROID`. The Android CMake configuration also finds and links Valve
+GameNetworkingSockets. Therefore, it is inaccurate to describe P2P as
+"not ported" or the Android build as lobby-only. The CMake and source comments
+that made that claim have been corrected.
+
+What is established from source:
+- The engine and launcher use the same production contract-v1 API route shape.
+- The Android engine supports the same `gen_online_30hz` /
+  `gen_online_60hz` client identity family as upstream; the launcher selects
+  based on the engine variant it will launch.
+- The Android engine contains WebSocket, matchmaking, and P2P transport
+  implementations, including Android-specific GameNetworkingSockets wiring.
+- The source contains Android-specific packet framing and transport fixes;
+  source presence alone does not establish successful compatibility with
+  current desktop clients or live match transport.
+
+What remains unverified:
+- A successful Android build with the current P2P configuration.
+- A real-device sign-in followed by lobby entry.
+- A cross-platform match with a current Windows GeneralsOnline client,
+  including signalling, ICE/STUN/TURN route establishment, and game-packet
+  exchange.
+- Whether the current upstream service's WebSocket and matchmaking message
+  contracts have changed beyond the portions already ported.
+
+No protocol constants, client IDs, or endpoint values were changed during
+this audit. The next safe step is to compare the Android-specific P2P and
+WebSocket implementations against current upstream behavior and use existing
+device diagnostics to isolate any remaining mismatch before changing wire
+protocol code.
