@@ -238,7 +238,7 @@ final class GeneralsOnlineSession {
             String raw = in != null ? readAll(in) : "";
 
             NetworkTrace.write(ctx, "  <- HTTP " + status + " (" + ms + " ms)  "
-                + NetworkTrace.snippet(raw, 300));
+                + safeResponseSnippet(raw));
 
             if (raw.isEmpty()) {
                 // No body at all: nothing to interpret. This is the shape a
@@ -285,6 +285,20 @@ final class GeneralsOnlineSession {
         }
     }
 
+    // Session and refresh tokens are bearer credentials. Network traces are
+    // routinely shared for support, so keep useful response diagnostics but
+    // never persist those credentials in the log.
+    private static String safeResponseSnippet(String raw) {
+        try {
+            JSONObject safe = new JSONObject(raw);
+            if (safe.has("session_token")) safe.put("session_token", "[redacted]");
+            if (safe.has("refresh_token")) safe.put("refresh_token", "[redacted]");
+            if (safe.has("access_token")) safe.put("access_token", "[redacted]");
+            return NetworkTrace.snippet(safe.toString(), 300);
+        } catch (Exception notJson) {
+            return NetworkTrace.snippet(raw, 200);
+        }
+    }
     private static String hostOf(String base) {
         try {
             return new URL(base).getHost();
