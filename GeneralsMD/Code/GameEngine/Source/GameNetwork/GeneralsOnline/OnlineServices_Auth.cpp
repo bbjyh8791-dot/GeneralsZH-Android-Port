@@ -36,14 +36,16 @@ enum class EAuthResponseResult : int
 
 struct AuthResponse
 {
-	EAuthResponseResult result;
-	std::string session_token;
-	std::string refresh_token;
+	EAuthResponseResult result = EAuthResponseResult::FAILED;
+	std::string session_token = "";
+	std::string refresh_token = "";
 	int64_t user_id = -1;
 	std::string display_name = "";
 	std::string ws_uri = "";
 
-	NLOHMANN_DEFINE_TYPE_INTRUSIVE(AuthResponse, result, session_token, refresh_token, user_id, display_name, ws_uri)
+	// Refresh and other partial auth responses may omit profile/token fields.
+	// Keep the upstream service contract tolerant of those valid partial payloads.
+	NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(AuthResponse, result, session_token, refresh_token, user_id, display_name, ws_uri)
 };
 
 struct MOTDResponse
@@ -390,8 +392,10 @@ void NGMP_OnlineServices_AuthInterface::ScheduleTokenRefresh()
 
 void NGMP_OnlineServices_AuthInterface::OnRefreshTokenFailed(const char* szReason, const std::string& strBody, bool bFinal)
 {
-	NetworkLog(ELogVerbosity::LOG_RELEASE, "[AUTH] Token renewal attempt %d failed (%s): %s",
-		m_currentRefreshAttempt, szReason, strBody.substr(0, 256).c_str());
+	// Error bodies can include rotated refresh/session credentials. Never write
+	// response content to shared game logs; keep only its size for diagnostics.
+	NetworkLog(ELogVerbosity::LOG_RELEASE, "[AUTH] Token renewal attempt %d failed (%s; response %zu bytes)",
+		m_currentRefreshAttempt, szReason, strBody.size());
 
 	// The session token stays usable until its expiry, so keep trying until then; a renewal that
 	// fails once the token is gone (and has had a retry) ends the online session.
@@ -543,7 +547,9 @@ void NGMP_OnlineServices_AuthInterface::Tick()
 						// GeneralsX @bugfix Android port 02/10/2026 The auth reply carries the session and
 						// refresh tokens; players share these logs. Upstream dabb98b81.
 #if _DEBUG
-						NetworkLog(ELogVerbosity::LOG_RELEASE, "PageBody: %s", strBody.c_str());
+						// CheckLogin responses contain session/refresh credentials; log only
+						// the response size even in debug builds.
+						NetworkLog(ELogVerbosity::LOG_RELEASE, "LOGIN: Auth response received (%zu bytes)", strBody.size());
 #endif
 						if (authResp.result == EAuthResponseResult::CODE_INVALID)
 						{
