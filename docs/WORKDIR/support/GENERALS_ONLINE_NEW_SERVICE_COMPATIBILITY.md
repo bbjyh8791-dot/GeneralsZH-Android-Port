@@ -114,3 +114,23 @@ this audit. The next safe step is to compare the Android-specific P2P and
 WebSocket implementations against current upstream behavior and use existing
 device diagnostics to isolate any remaining mismatch before changing wire
 protocol code.
+
+## Authentication contract and credential-log audit (31 December 2026)
+
+A further comparison against the current upstream `OnlineServices_Auth.cpp`
+found two concrete differences relevant to the Android engine:
+
+- Upstream models `AuthResponse` with default values and
+  `NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT`. The Android port used the
+  strict macro, which can reject otherwise valid partial authentication
+  responses when optional fields are omitted. The Android model now matches
+  the tolerant upstream contract.
+- The Android port previously logged raw refresh error bodies and, in debug
+  builds, raw `CheckLogin` response bodies. Those responses can contain
+  rotated refresh/session credentials. Both paths now log response size and
+  error context only; response contents are not written to game logs.
+
+Static source checks confirm the tolerant JSON macro is present and no raw
+response body is passed to `NetworkLog` in `OnlineServices_Auth.cpp`. This is
+source-level verification only; compilation and live sign-in/refresh tests
+remain outstanding.
