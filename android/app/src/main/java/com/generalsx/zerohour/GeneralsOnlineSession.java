@@ -222,7 +222,7 @@ final class GeneralsOnlineSession {
 
             NetworkTrace.write(ctx, "POST " + hostOf(base) + "/" + endpoint
                 + "  body=" + NetworkTrace.snippet(body.toString(), 300)
-                + (bearerToken != null ? "  auth=Bearer " + bearerToken : "  auth=none"));
+                + (bearerToken != null ? "  auth=Bearer [redacted]" : "  auth=none"));
 
             try (OutputStream os = conn.getOutputStream()) {
                 os.write(body.toString().getBytes(StandardCharsets.UTF_8));
@@ -326,9 +326,33 @@ final class GeneralsOnlineSession {
      * mixed-case letters.
      */
     static String fetchLoginCode(Context ctx) {
+        StringBuilder errors = new StringBuilder();
+        String code = fetchLoginCodeOnce(ctx, API_BASE, errors);
+        if (code != null) {
+            lastNetworkErrorDetail = "";
+            return code;
+        }
+
+        // LoginCode used to be the one launcher request that did not share
+        // the native client's alternate-endpoint fallback. A device that
+        // could reach api-ru.playgenerals.online but not api.playgenerals.online
+        // could refresh/check a session yet could never begin a new sign-in.
+        NetworkTrace.write(ctx, "primary LoginCode endpoint failed; trying " + API_BASE_ALT);
+        code = fetchLoginCodeOnce(ctx, API_BASE_ALT, errors);
+        if (code != null) {
+            lastNetworkErrorDetail = "";
+            return code;
+        }
+
+        lastNetworkErrorDetail = errors.toString().trim();
+        NetworkTrace.write(ctx, "LoginCode failed on both endpoints: " + lastNetworkErrorDetail);
+        return null;
+    }
+
+    private static String fetchLoginCodeOnce(Context ctx, String base, StringBuilder errors) {
         HttpURLConnection conn = null;
         try {
-            URL url = new URL(API_BASE + "LoginCode");
+            URL url = new URL(base + "LoginCode");
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("GET");
             conn.setConnectTimeout(10000);
@@ -338,32 +362,46 @@ final class GeneralsOnlineSession {
             java.io.InputStream in = (status >= 200 && status < 300)
                 ? conn.getInputStream() : conn.getErrorStream();
             String raw = in != null ? readAll(in) : "";
-            NetworkTrace.write(ctx, "GET " + hostOf(API_BASE) + "/LoginCode -> HTTP " + status
-                + "  " + NetworkTrace.snippet(raw, 200));
+
+            // Never put the one-time login code in diagnostics/logs. Anyone
+            // who obtains it while it is pending could complete that sign-in.
+            NetworkTrace.write(ctx, "GET " + hostOf(base) + "/LoginCode -> HTTP " + status
+                + (raw.isEmpty() ? " (empty response)" : " (response received)"));
 
             if (status < 200 || status >= 300 || raw.isEmpty()) {
-                lastNetworkErrorDetail = hostOf(API_BASE) + ": HTTP " + status
-                    + " requesting a login code";
+                errors.append(hostOf(base)).append(": HTTP ").append(status)
+                    .append(raw.isEmpty() ? " with empty response; " : "; ");
                 return null;
             }
 
-            JSONObject json = new JSONObject(raw);
+            JSONObject json;
+            try {
+                json = new JSONObject(raw);
+            } catch (Exception notJson) {
+                errors.append(hostOf(base)).append(": HTTP ").append(status)
+                    .append(" returned a non-JSON response; ");
+                return null;
+            }
+
             if (!json.optBoolean("success", false)) {
-                lastNetworkErrorDetail = "the server declined to issue a login code";
+                errors.append(hostOf(base)).append(": server declined to issue a login code; ");
                 return null;
             }
             String code = json.optString("login_code", "");
             if (code.isEmpty()) {
-                lastNetworkErrorDetail = "the server issued an empty login code";
+                errors.append(hostOf(base)).append(": server issued an empty login code; ");
                 return null;
             }
-            lastNetworkErrorDetail = "";
             return code;
         } catch (Exception e) {
-            NetworkTrace.write(ctx, "GET LoginCode failed: " + e.getClass().getSimpleName()
+            NetworkTrace.write(ctx, "GET " + hostOf(base) + "/LoginCode failed: "
+                + e.getClass().getSimpleName()
                 + (e.getMessage() != null ? ": " + e.getMessage() : ""));
-            lastNetworkErrorDetail = hostOf(API_BASE) + ": " + e.getClass().getSimpleName()
-                + (e.getMessage() != null ? ": " + e.getMessage() : "");
+            errors.append(hostOf(base)).append(": ").append(e.getClass().getSimpleName());
+            if (e.getMessage() != null) {
+                errors.append(": ").append(e.getMessage());
+            }
+            errors.append("; ");
             return null;
         } finally {
             if (conn != null) {
