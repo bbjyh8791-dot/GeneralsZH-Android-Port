@@ -134,3 +134,21 @@ Static source checks confirm the tolerant JSON macro is present and no raw
 response body is passed to `NetworkLog` in `OnlineServices_Auth.cpp`. This is
 source-level verification only; compilation and live sign-in/refresh tests
 remain outstanding.
+
+## API host selection boundary
+
+The launcher now retries its own authentication requests against the alternate
+production API host when the primary host fails. The native engine, however,
+selects its API host independently through
+`GenOnlineSettings::Network_UseAlternativeEndpoint()`; its default is false.
+The selected host also influences the WebSocket address override. The
+launcher-side retry therefore does not automatically guarantee that later
+engine-owned requests (for example `ServiceConfig`, lobby, stats, and
+matchmaking calls) use the same reachable host.
+
+This is recorded as an outstanding integration gap, not silently treated as
+fixed. A safe solution needs to carry the successful host choice into native
+startup before the engine's first service request, or provide a bounded
+request-level fallback in the native HTTP layer. The correct lifecycle and
+settings initialization order must be established before implementing either
+approach; no host-selection behavior was changed in this audit.
