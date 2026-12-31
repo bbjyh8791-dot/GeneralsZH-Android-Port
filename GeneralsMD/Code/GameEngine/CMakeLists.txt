@@ -1119,17 +1119,16 @@ set(GAMEENGINE_SRC
 #    Source/GameNetwork/GameSpyOverlay.cpp
     Source/GameNetwork/GUIUtil.cpp
 
-    # GeneralsX @feature Android port 10/07/2026 GeneralsOnline (playgenerals.online)
-    # multiplayer backend, replacing the dead GameSpy servers behind MainMenu's
-    # Online button. First pass: auth (session bootstrap from the Android
-    # launcher's already-completed login) + lobby/rooms/social/stats/matchmaking
-    # over a single libcurl-backed WebSocket. The P2P match-transport layer
-    # (NetworkMesh/NetworkBitstream/NetworkPacket/NextGenTransport, built on
-    # Valve GameNetworkingSockets) is deliberately NOT ported yet -- see
-    # NGMP_include.h -- so this only gets you to "connected, browsing lobbies",
-    # not to an actual match. Ported from GeneralsOnlineDevelopmentTeam/SuperHackers_GO
-    # (branch go_int, commit 32ae5135), which is upstream TheSuperHackers/GeneralsGameCode
-    # plus one GO-integration commit, adapted here for a headless (non-Windows) build.
+    # GeneralsOnline (playgenerals.online) multiplayer backend for the
+    # Android port: launcher-provided auth/session bootstrap, lobby/rooms/
+    # social/stats/matchmaking over libcurl + WebSocket, and the P2P game
+    # transport (NetworkMesh/NetworkBitstream/NetworkPacket/NextGenTransport)
+    # using Valve GameNetworkingSockets. The P2P source files are appended to
+    # GAMEENGINE_SRC below when GENERALS_ONLINE_ENABLE_P2P_TRANSPORT is enabled
+    # (defaults to ANDROID). This confirms the transport is part of the Android
+    # build configuration; it does not by itself prove successful real-device
+    # or cross-platform match connectivity. Adapted from the GeneralsOnline
+    # integration snapshot and subsequent Android-specific fixes.
     Include/GameNetwork/GeneralsOnline/GeneralsOnline_AndroidGlue.h
     Include/GameNetwork/GeneralsOnline/GeneralsOnline_Settings.h
     Include/GameNetwork/GeneralsOnline/HTTP/HTTPManager.h
